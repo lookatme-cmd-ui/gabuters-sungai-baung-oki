@@ -943,8 +943,8 @@
         // SUPERBOSS BAWAAN — praktis mustahil dikalahkan: HP 5x lipat, hanya
         // menerima 25% kerusakan, serangan 1.8x, energi terisi jauh lebih cepat
         // (mekaniknya di maxHp / dmgCalc / applyHit / updateFighter via penanda boss).
-        // Plus BUFF SKILL 4 "Teleportasi Glitch": teleport otomatis menjauhi lawan
-        // setiap ±2,5 detik selama HP ≤30% (updateGlitchBuff / bossTeleport).
+        // Plus BUFF SKILL 4 "Tukar Posisi Glitch": bertukar posisi dengan lawan
+        // otomatis setiap ±2,5 detik selama HP ≤30% (updateGlitchBuff / bossSwap).
         // Statistik kartu tampil maksimal 10/10/10. Terkunci untuk pemain biasa
         // seperti karakter bawaan lain (BUILTIN_IDS otomatis memuatnya).
         id:"technowandri", name:"TECHNO-WANDRI", title:"SUPERBOSS — Raja Musik Bencana", style:"Cyberpunk",
@@ -1151,7 +1151,7 @@
       sonic(){ beep(58,0.34,"sine",0.30,-16); beep(117,0.2,"triangle",0.12,-38,0.01); noiseHit(0.22, 300, 0.7, 0.20, "lowpass", 90); },
       note(){ beep(620+Math.random()*460, 0.09, "square", 0.045, 140); },
       cyber(){ [523,659,784,1046,1318].forEach((fq,i)=>beep(fq, 0.12, "square", 0.05, 60, i*0.055)); noiseHit(0.5, 2400, 2, 0.06, "bandpass", 800); },
-      // suara teleport singkat untuk BUFF SKILL 4 (Teleportasi Glitch): zap digital turun-naik + desis pita neon
+      // suara teleport singkat untuk BUFF SKILL 4 (Tukar Posisi Glitch): zap digital turun-naik + desis pita neon
       teleport(){ beep(1250,0.15,"square",0.055,-980); beep(210,0.16,"sawtooth",0.05,1500,0.02); noiseHit(0.17, 3400, 3, 0.07, "bandpass", 480); },
       // fanfare kemenangan di layar hasil
       winTune(){ beep(392,0.16,"square",0.09); beep(523,0.16,"square",0.09,null,0.13); beep(659,0.16,"square",0.09,null,0.26); beep(784,0.45,"square",0.11,-60,0.39); noiseHit(0.5, 300, 0.6, 0.14, "lowpass", 90); },
@@ -1663,7 +1663,7 @@
             <span class="sk">SKILL 1</span> 👊 <b>${esc(c.light.name)}</b> — ${esc(c.light.desc)}<br/>
             <span class="sk">SKILL 2</span> 💥 <b>${esc(c.heavy.name)}</b> — ${esc(c.heavy.desc)}<br/>
             <span class="sk sp3">SKILL 3</span> <span class="sp">✦ <b>${esc(c.special.name)}</b> — ${esc(c.special.desc)}</span>${c.boss ? `<br/>
-            <span class="sk sp4">SKILL 4</span> ⚡ <b>Teleportasi Glitch</b> — BUFF OTOMATIS (bukan tombol): aktif sendiri saat HP ≤ 30% — berteleportasi ke posisi aman menjauhi lawan setiap ±2,5 detik, dan sekejap tak bisa kena pukul saat berpindah.` : ""}
+            <span class="sk sp4">SKILL 4</span> ⚡ <b>Tukar Posisi Glitch</b> — BUFF OTOMATIS (bukan tombol): aktif sendiri saat HP ≤ 30% — bertukar posisi dengan lawan secara otomatis setiap ±2,5 detik, dan sekejap tak bisa kena pukul sesudah bertukar.` : ""}
           </div>`;
         if(c.boss){ // lencana SUPERBOSS + bingkai neon cyberpunk di kartu roster
           b.classList.add("boss-card");
@@ -1980,9 +1980,9 @@
         // on = kemunculan 0..1, flash = pijar saat menangkis, ripples = riak benturan,
         // crackT/crackSeed/crackDx/crackDy = retakan cahaya untuk serangan berat
         shield:{ on:0, flash:0, ripples:[], crackT:0, crackSeed:1, crackDx:0, crackDy:0 },
-        // status BUFF SKILL 4 — TELEPORTASI GLITCH (khusus SUPERBOSS, penanda char.boss):
-        // tpOn = buff sudah menyala ronde ini, tpTimer = hitung mundur teleport berikutnya,
-        // invulnUntil = batas waktu tak bisa kena pukul sesudah berpindah, tpFxT = jendela efek glitch
+        // status BUFF SKILL 4 — TUKAR POSISI GLITCH (khusus SUPERBOSS, penanda char.boss):
+        // tpOn = buff sudah menyala ronde ini, tpTimer = hitung mundur tukar posisi berikutnya,
+        // invulnUntil = batas waktu tak bisa kena pukul sesudah bertukar, tpFxT = jendela efek glitch
         tpOn:false, tpTimer:0, invulnUntil:0, tpFxT:0, tpFromX:0, lastGlitchFloat:0
       };
     }
@@ -2122,7 +2122,7 @@
     }
     function applyHit(att, def, base, opts){
       opts = opts || {};
-      // BUFF SKILL 4 — TELEPORTASI GLITCH: sekejap sesudah berpindah tempat, TECHNO-WANDRI
+      // BUFF SKILL 4 — TUKAR POSISI GLITCH: sekejap sesudah bertukar posisi, TECHNO-WANDRI
       // tidak bisa kena pukul — serangan apa pun menembus tubuh glitch-nya tanpa kerusakan
       if(def.invulnUntil && performance.now() < def.invulnUntil){
         const nowG = performance.now();
@@ -2260,67 +2260,64 @@
       }
     }
     /* ============================================================
-       BUFF SKILL 4 — TELEPORTASI GLITCH (khusus SUPERBOSS TECHNO-WANDRI).
+       BUFF SKILL 4 — TUKAR POSISI GLITCH (khusus SUPERBOSS TECHNO-WANDRI).
        BUFF OTOMATIS, bukan tombol: menyala sendiri begitu HP TECHNO-WANDRI
-       tersisa ≤30%. Selama aktif, setiap ±2,5 detik ia berteleportasi ke
-       posisi acak yang aman menjauhi lawan, dengan efek glitch cyberpunk
-       (gema RGB-split, potongan digital, jejak cahaya — digambar di loop)
-       + suara teleport singkat, dan sekejap tidak bisa kena pukul sesudah
-       berpindah (penjagaan di applyHit). Menempel pada petarung berpenanda
+       tersisa ≤30%. Selama aktif, setiap ±2,5 detik ia BERTUKAR POSISI
+       seketika dengan lawannya — posisi x keduanya saling ditukar persis —
+       dengan efek glitch cyberpunk pada KEDUA petarung (gema RGB-split,
+       potongan digital, jejak cahaya — digambar di loop) + suara teleport
+       singkat, dan sekejap TECHNO-WANDRI tidak bisa kena pukul sesudah
+       bertukar (penjagaan di applyHit). Menempel pada petarung berpenanda
        char.boss, jadi berlaku sama dimainkan COM maupun Admin. Banner
        muncul sekali saat buff pertama menyala di setiap ronde (status
        petarung dibuat ulang tiap ronde). Sengaja TIDAK didokumentasikan
        di panel Aturan — bos tetap rahasia.
        ============================================================ */
-    function bossTeleport(f, opp){
-      const fromX = f.x;
-      // posisi acak yang aman: sejauh mungkin dari lawan (≥260px bila ada), tidak mepet tepi arena
-      let dest = null, bestDist = -1;
-      for(let i=0;i<14;i++){
-        const cand = 80 + Math.random()*(W-160);
-        const d = Math.abs(cand - opp.x);
-        if(d >= 260){ dest = cand; break; }
-        if(d > bestDist){ bestDist = d; dest = cand; }
-      }
-      if(dest === null) dest = opp.x < W/2 ? W-90 : 90;
-      f.tpFromX = fromX;
-      f.x = dest; f.y = FLOOR; f.jumpY = 0; f.vy = 0; f.vx = 0;
+    function bossSwap(f, opp){
+      const fFromX = f.x, oFromX = opp.x;
+      // BERTUKAR POSISI: posisi x TECHNO-WANDRI dan lawannya ditukar persis
+      f.x = oFromX; opp.x = fFromX;
+      f.tpFromX = fFromX;
+      f.y = FLOOR; f.jumpY = 0; f.vy = 0; f.vx = 0;
+      opp.y = FLOOR; opp.jumpY = 0; opp.vy = 0; opp.vx = 0;
       if(f.state==="attack" || f.state==="special"){ f.state = "idle"; f.atkType = null; } // muncul kembali dalam posisi bebas
+      if(opp.state==="attack" || opp.state==="special"){ opp.state = "idle"; opp.atkType = null; } // lawan pun terputus gerakannya oleh glitch
       f.facing = opp.x >= f.x ? 1 : -1;
-      f.invulnUntil = performance.now() + 450; // sekejap tak tersentuh pada momen berpindah
-      f.tpFxT = 300; // jendela efek glitch sesudah tiba di posisi baru
+      opp.facing = f.x >= opp.x ? 1 : -1;
+      f.invulnUntil = performance.now() + 450; // sekejap tak tersentuh pada momen bertukar
+      f.tpFxT = 300; opp.tpFxT = 300; // jendela efek glitch pada KEDUA petarung
       sfx.teleport();
-      // cincin energi + percikan neon di titik berangkat dan titik tiba
-      rings.push({x:fromX, y:FLOOR-100, t:0, life:380, color:"#ff2fd6"});
-      rings.push({x:dest, y:FLOOR-100, t:0, life:380, color:"#22e6ff"});
+      // cincin energi + percikan neon di kedua titik yang bertukar
+      rings.push({x:fFromX, y:FLOOR-100, t:0, life:380, color:"#ff2fd6"});
+      rings.push({x:oFromX, y:FLOOR-100, t:0, life:380, color:"#22e6ff"});
       for(let i=0;i<14;i++){
-        particles.push({x:fromX+(Math.random()-0.5)*46, y:FLOOR-30-Math.random()*150, vx:(Math.random()-0.5)*7, vy:(Math.random()-0.5)*3, life:300+Math.random()*260, t:0, color: i%2 ? "#22e6ff" : "#ff2fd6", r:1.8+Math.random()*2.4});
-        particles.push({x:dest+(Math.random()-0.5)*46, y:FLOOR-30-Math.random()*150, vx:(Math.random()-0.5)*7, vy:(Math.random()-0.5)*3, life:300+Math.random()*260, t:0, color: i%2 ? "#ff2fd6" : "#22e6ff", r:1.8+Math.random()*2.4});
+        particles.push({x:fFromX+(Math.random()-0.5)*46, y:FLOOR-30-Math.random()*150, vx:(Math.random()-0.5)*7, vy:(Math.random()-0.5)*3, life:300+Math.random()*260, t:0, color: i%2 ? "#22e6ff" : "#ff2fd6", r:1.8+Math.random()*2.4});
+        particles.push({x:oFromX+(Math.random()-0.5)*46, y:FLOOR-30-Math.random()*150, vx:(Math.random()-0.5)*7, vy:(Math.random()-0.5)*3, life:300+Math.random()*260, t:0, color: i%2 ? "#ff2fd6" : "#22e6ff", r:1.8+Math.random()*2.4});
       }
-      // jejak cahaya horizontal dari titik berangkat menuju titik tiba
+      // jejak cahaya horizontal menghubungkan kedua posisi yang bertukar
       for(let i=1;i<9;i++){
-        const gx = fromX + (dest-fromX)*i/9;
+        const gx = fFromX + (oFromX-fFromX)*i/9;
         particles.push({x:gx, y:FLOOR-95+Math.sin(i*1.7)*16, vx:0, vy:0, life:240+Math.random()*140, t:0, color: i%2 ? "#a5f7ff" : "#ff7ae8", r:2+Math.random()*1.6});
       }
     }
     function updateGlitchBuff(f, opp, dt){
+      if(f.tpFxT > 0) f.tpFxT -= dt; // jendela efek glitch memudar untuk KEDUA petarung (lawan ikut terkena efek saat bertukar)
       if(!f.char.boss) return; // Skill 4 ini khusus SUPERBOSS — karakter lain tidak berubah
-      if(f.tpFxT > 0) f.tpFxT -= dt;
       if(!F || F.phase!=="fight" || f.state==="ko" || f.hp<=0) return;
       if(!f.tpOn){
         if(f.hp <= f.maxHp * 0.30){ // BUFF MENYALA OTOMATIS saat HP tersisa ≤30%
           f.tpOn = true;
-          f.tpTimer = 1100; // teleport pertama menyusul tak lama setelah buff menyala
-          showBigMove("TELEPORTASI GLITCH", "⚡ SKILL 4", "#22e6ff", 1.05, 1500, 4);
-          floats.push({x:f.x, y:f.y-225, txt:"BUFF TELEPORTASI GLITCH AKTIF!", color:"#7df3ff", t:0, life:1100, size:19});
+          f.tpTimer = 1100; // tukar posisi pertama menyusul tak lama setelah buff menyala
+          showBigMove("TUKAR POSISI GLITCH", "⚡ SKILL 4", "#22e6ff", 1.05, 1500, 4);
+          floats.push({x:f.x, y:f.y-225, txt:"BUFF TUKAR POSISI GLITCH AKTIF!", color:"#7df3ff", t:0, life:1100, size:19});
           sfx.cyber();
         }
         return;
       }
       f.tpTimer -= dt;
       if(f.tpTimer <= 0){
-        f.tpTimer = 2250 + Math.random()*500; // jeda ±2,5 detik antar-teleport
-        bossTeleport(f, opp);
+        f.tpTimer = 2250 + Math.random()*500; // jeda ±2,5 detik antar-tukar posisi
+        bossSwap(f, opp);
       }
     }
     function disasterEnv(d){
@@ -2544,7 +2541,7 @@
       f.stateT += dt; f.cooldown = Math.max(0, f.cooldown - dt);
       // SUPERBOSS: energi ikut terisi pasif jauh lebih cepat selama ronde berjalan
       if(f.char.boss && F && F.phase==="fight" && f.state!=="ko") f.energy = Math.min(100, f.energy + dt*0.010);
-      updateGlitchBuff(f, opp, dt); // BUFF SKILL 4 — Teleportasi Glitch (khusus SUPERBOSS; no-op untuk karakter lain)
+      updateGlitchBuff(f, opp, dt); // BUFF SKILL 4 — Tukar Posisi Glitch (khusus SUPERBOSS; no-op untuk karakter lain)
       if(f.flash>0) f.flash -= dt;
       // animasi PERISAI ENERGI: muncul membesar cepat saat bertahan ditahan,
       // memudar halus saat dilepas; pijar, riak & retakan menua tiap frame
@@ -3501,7 +3498,7 @@
         ctx.beginPath(); ctx.ellipse(wv.x, FLOOR-4, 20, 12, 0, Math.PI, Math.PI*2); ctx.fill();
       }
       const order = F.p1.x <= F.p2.x ? [F.p1,F.p2] : [F.p2,F.p1];
-      // BUFF SKILL 4: gema glitch (salinan tubuh bergeser & tembus pandang) sesaat sesudah teleport
+      // BUFF SKILL 4: gema glitch (salinan tubuh bergeser & tembus pandang) sesaat sesudah bertukar posisi — berlaku untuk kedua petarung
       for(const f of order){
         if(f.tpFxT > 0){
           const ox = f.x;
@@ -3514,7 +3511,7 @@
         }
       }
       order.forEach(f=>drawFighter(ctx, f, ts));
-      // BUFF SKILL 4: potongan gambar digital (slice neon acak) + kedip neon selama jendela efek teleport
+      // BUFF SKILL 4: potongan gambar digital (slice neon acak) + kedip neon selama jendela efek tukar posisi
       for(const f of order){
         if(f.tpFxT > 0){
           const s = (f.char.tall||1) * (f.zoom||1);
