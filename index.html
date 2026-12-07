@@ -943,8 +943,11 @@
         // SUPERBOSS BAWAAN — praktis mustahil dikalahkan: HP 5x lipat, hanya
         // menerima 25% kerusakan, serangan 1.8x, energi terisi jauh lebih cepat
         // (mekaniknya di maxHp / dmgCalc / applyHit / updateFighter via penanda boss).
-        // Plus BUFF SKILL 4 "Tukar Posisi Glitch": bertukar posisi dengan lawan
-        // otomatis setiap ±2,5 detik selama HP ≤30% (updateGlitchBuff / bossSwap).
+        // Plus BUFF SKILL 4 "Tukar Posisi Glitch": aktif otomatis saat HP ≤50% —
+        // saat menyala memanggil 3 pet Skill 3 (komputer raksasa) sekaligus, lalu
+        // bertukar posisi dengan lawan otomatis setiap ±2,5 detik selama HP ≤50%,
+        // dan SETIAP tukar posisi membekukan lawan dalam es selama 3 detik
+        // (updateGlitchBuff / bossSwap / spawnGlitchPet).
         // Statistik kartu tampil maksimal 10/10/10. Terkunci untuk pemain biasa
         // seperti karakter bawaan lain (BUILTIN_IDS otomatis memuatnya).
         id:"technowandri", name:"TECHNO-WANDRI", title:"SUPERBOSS — Raja Musik Bencana", style:"Cyberpunk",
@@ -1153,6 +1156,9 @@
       cyber(){ [523,659,784,1046,1318].forEach((fq,i)=>beep(fq, 0.12, "square", 0.05, 60, i*0.055)); noiseHit(0.5, 2400, 2, 0.06, "bandpass", 800); },
       // suara teleport singkat untuk BUFF SKILL 4 (Tukar Posisi Glitch): zap digital turun-naik + desis pita neon
       teleport(){ beep(1250,0.15,"square",0.055,-980); beep(210,0.16,"sawtooth",0.05,1500,0.02); noiseHit(0.17, 3400, 3, 0.07, "bandpass", 480); },
+      // suara BEKU ES dari BUFF SKILL 4: kristal es membekukan lawan + es pecah saat beku berakhir
+      freeze(){ beep(1560,0.22,"sine",0.05,-900); beep(2340,0.3,"sine",0.035,-1500,0.05); noiseHit(0.28, 5200, 4, 0.05, "highpass", 2600); },
+      shatter(){ noiseHit(0.3, 4200, 3.5, 0.12, "highpass", 1800); beep(1180,0.14,"triangle",0.05,-760); beep(1760,0.1,"triangle",0.04,-900,0.04); },
       // fanfare kemenangan di layar hasil
       winTune(){ beep(392,0.16,"square",0.09); beep(523,0.16,"square",0.09,null,0.13); beep(659,0.16,"square",0.09,null,0.26); beep(784,0.45,"square",0.11,-60,0.39); noiseHit(0.5, 300, 0.6, 0.14, "lowpass", 90); },
       // bunyi UI menu utama: hover lirih & klik ringan (beep() menghormati saklar suara)
@@ -1645,25 +1651,36 @@
     function statRow(label, val, color){
       return `<div class="row"><span class="lbl">${label}</span><span class="bar"><span class="fill" style="display:block;width:${val*10}%;background:${color}"></span></span><span class="val">${val}</span></div>`;
     }
+    function statRowQ(label){ // baris statistik MISTERIUS "???" — keterangan SUPERBOSS disembunyikan dari pemain biasa
+      return `<div class="row"><span class="lbl">${label}</span><span class="bar"></span><span class="val">???</span></div>`;
+    }
     function buildRoster(){
       const r = $("roster"); r.innerHTML = "";
       CHARS.forEach(c=>{
         const b = document.createElement("button");
         b.className = "card"; b.dataset.id = c.id;
-        b.innerHTML = `
-          <canvas width="180" height="215"></canvas>
-          <h3>${esc(c.name)}</h3>
-          <div class="style-tag">Gaya: ${esc(c.style)}</div>
-          <div class="stat">
-            ${statRow("Kecepatan", c.speed, "#37b6ff")}
-            ${statRow("Kekuatan", c.power, "#e63946")}
-            ${statRow("Pertahanan", c.defense, "#37c978")}
-          </div>
-          <div class="moves">
+        // MODE MISTERIUS (pemain biasa, bukan Admin): keterangan SUPERBOSS di kartu —
+        // gaya, statistik, nama & keterangan semua skill — ditampilkan sebagai "???"
+        // saja. Nama TECHNO-WANDRI dan lencana SUPERBOSS tetap terlihat. Mode Admin
+        // melihat semua keterangan lengkap. Murni tampilan kartu; mekanik tidak berubah.
+        const masked = c.boss && !isAdmin;
+        const movesHtml = masked ? `
+            <span class="sk">SKILL 1</span> 👊 <b>???</b> — ???<br/>
+            <span class="sk">SKILL 2</span> 💥 <b>???</b> — ???<br/>
+            <span class="sk sp3">SKILL 3</span> <span class="sp">✦ <b>???</b> — ???</span><br/>
+            <span class="sk sp4">SKILL 4</span> ⚡ <b>???</b> — ???` : `
             <span class="sk">SKILL 1</span> 👊 <b>${esc(c.light.name)}</b> — ${esc(c.light.desc)}<br/>
             <span class="sk">SKILL 2</span> 💥 <b>${esc(c.heavy.name)}</b> — ${esc(c.heavy.desc)}<br/>
             <span class="sk sp3">SKILL 3</span> <span class="sp">✦ <b>${esc(c.special.name)}</b> — ${esc(c.special.desc)}</span>${c.boss ? `<br/>
-            <span class="sk sp4">SKILL 4</span> ⚡ <b>Tukar Posisi Glitch</b> — BUFF OTOMATIS (bukan tombol): aktif sendiri saat HP ≤ 30% — bertukar posisi dengan lawan secara otomatis setiap ±2,5 detik, dan sekejap tak bisa kena pukul sesudah bertukar.` : ""}
+            <span class="sk sp4">SKILL 4</span> ⚡ <b>Tukar Posisi Glitch</b> — BUFF OTOMATIS (bukan tombol): aktif sendiri saat HP ≤ 50% — saat menyala langsung memanggil 3 pet Skill 3 (komputer raksasa canggih) yang tinggal 10 detik dan menabrak lawan berkali-kali, bertukar posisi dengan lawan secara otomatis setiap ±2,5 detik selama HP ≤ 50% — setiap kali bertukar posisi, lawan membeku dalam es selama 3 detik (tidak bisa bergerak, menyerang, atau menangkis) — dan sekejap tak bisa kena pukul sesudah bertukar.` : ""}`;
+        b.innerHTML = `
+          <canvas width="180" height="215"></canvas>
+          <h3>${esc(c.name)}</h3>
+          <div class="style-tag">Gaya: ${masked ? "???" : esc(c.style)}</div>
+          <div class="stat">
+            ${masked ? statRowQ("Kecepatan") + statRowQ("Kekuatan") + statRowQ("Pertahanan") : statRow("Kecepatan", c.speed, "#37b6ff") + statRow("Kekuatan", c.power, "#e63946") + statRow("Pertahanan", c.defense, "#37c978")}
+          </div>
+          <div class="moves">${movesHtml}
           </div>`;
         if(c.boss){ // lencana SUPERBOSS + bingkai neon cyberpunk di kartu roster
           b.classList.add("boss-card");
@@ -1982,8 +1999,12 @@
         shield:{ on:0, flash:0, ripples:[], crackT:0, crackSeed:1, crackDx:0, crackDy:0 },
         // status BUFF SKILL 4 — TUKAR POSISI GLITCH (khusus SUPERBOSS, penanda char.boss):
         // tpOn = buff sudah menyala ronde ini, tpTimer = hitung mundur tukar posisi berikutnya,
-        // invulnUntil = batas waktu tak bisa kena pukul sesudah bertukar, tpFxT = jendela efek glitch
-        tpOn:false, tpTimer:0, invulnUntil:0, tpFxT:0, tpFromX:0, lastGlitchFloat:0
+        // invulnUntil = batas waktu tak bisa kena pukul sesudah bertukar, tpFxT = jendela efek glitch,
+        // tpPets = sisa pet Skill 3 yang masih harus dimunculkan saat buff menyala, tpPetT = jeda antar-pet
+        tpOn:false, tpTimer:0, invulnUntil:0, tpFxT:0, tpFromX:0, lastGlitchFloat:0, tpPets:0, tpPetT:0,
+        // BEKU ES dari Skill 4: sisa waktu (ms) petarung ini membeku dalam es — selama > 0
+        // ia tidak bisa bergerak, menyerang, atau menangkis (diisi pada LAWAN bos tiap tukar posisi)
+        freezeT:0
       };
     }
     function startMatch(){
@@ -2092,7 +2113,7 @@
     /* ---------- serangan ---------- */
     function busy(f){ return f.state==="attack" || f.state==="special" || f.state==="hit" || f.state==="ko"; }
     function tryAttack(f, type){
-      if(!F || F.phase!=="fight" || busy(f) || f.cooldown>0) return;
+      if(!F || F.phase!=="fight" || busy(f) || f.cooldown>0 || f.freezeT>0) return; // membeku dalam es: tidak bisa menyerang
       const mv = f.char[type];
       f.state = "attack"; f.atkType = type; f.stateT = 0; f.atkP = 0; f.hitDone = false; f.fruitN = 0; f.shotN = 0; f.noteN = 0; f.sonicDone = false;
       f.cooldown = mv.cd;
@@ -2103,7 +2124,7 @@
       voice(f.char, type==="light" ? "s1" : "s2"); // teriakan serangan sesuai skill
     }
     function trySpecial(f){
-      if(!F || F.phase!=="fight" || busy(f) || f.cooldown>0) return;
+      if(!F || F.phase!=="fight" || busy(f) || f.cooldown>0 || f.freezeT>0) return; // membeku dalam es: tidak bisa memakai Skill 3
       if(f.energy < 100){
         floats.push({x:f.x, y:f.y-190, txt:"ENERGI BELUM PENUH!", color:"#ff8080", t:0, life:800, size:17});
         return;
@@ -2262,12 +2283,25 @@
     /* ============================================================
        BUFF SKILL 4 — TUKAR POSISI GLITCH (khusus SUPERBOSS TECHNO-WANDRI).
        BUFF OTOMATIS, bukan tombol: menyala sendiri begitu HP TECHNO-WANDRI
-       tersisa ≤30%. Selama aktif, setiap ±2,5 detik ia BERTUKAR POSISI
+       tersisa ≤50%. Saat PERTAMA menyala di sebuah ronde, ia OTOMATIS
+       mengeluarkan 3 PET SKILL 3 sekaligus (spawnGlitchPet — untuk dia:
+       3 komputer raksasa canggih) yang berperilaku seperti Peliharaan
+       Hidup Skill 3: tinggal di arena selama durasi pet Skill 3 yang
+       berlaku (10 detik) dan menabrak lawan berkali-kali; ketiganya muncul
+       berurutan cepat berjeda sepersekian detik agar tidak menumpuk.
+       Selama aktif, setiap ±2,5 detik ia BERTUKAR POSISI
        seketika dengan lawannya — posisi x keduanya saling ditukar persis —
        dengan efek glitch cyberpunk pada KEDUA petarung (gema RGB-split,
        potongan digital, jejak cahaya — digambar di loop) + suara teleport
        singkat, dan sekejap TECHNO-WANDRI tidak bisa kena pukul sesudah
-       bertukar (penjagaan di applyHit). Menempel pada petarung berpenanda
+       bertukar (penjagaan di applyHit). SETIAP tukar posisi juga MEMBEKUKAN
+       LAWAN dalam es selama 3 detik (BEKU ES): lawan membeku di tempat —
+       tidak bisa bergerak, menyerang, atau menangkis (penjagaan di
+       updateFighter / tryAttack / trySpecial) — digambar terbungkus blok es
+       tembus pandang kebiruan berkristal dengan hitung mundur & retakan yang
+       makin tampak menjelang beku berakhir (drawIceBlock di loop gambar);
+       saat 3 detik habis es pecah berpecahan (iceShatter) dan lawan bebas.
+       TECHNO-WANDRI sendiri TIDAK ikut membeku. Menempel pada petarung berpenanda
        char.boss, jadi berlaku sama dimainkan COM maupun Admin. Banner
        muncul sekali saat buff pertama menyala di setiap ronde (status
        petarung dibuat ulang tiap ronde). Sengaja TIDAK didokumentasikan
@@ -2287,6 +2321,16 @@
       f.invulnUntil = performance.now() + 450; // sekejap tak tersentuh pada momen bertukar
       f.tpFxT = 300; opp.tpFxT = 300; // jendela efek glitch pada KEDUA petarung
       sfx.teleport();
+      // BEKU ES: SETIAP tukar posisi membekukan LAWAN selama 3 detik — membeku
+      // total di tempat (keadaan disetel diam; penjagaan gerak/serang/tangkis
+      // ada di updateFighter, tryAttack & trySpecial). Bos sendiri tidak membeku.
+      opp.freezeT = 3000;
+      opp.state = "idle"; opp.atkType = null; opp.blocking = false;
+      opp.aiPlan = null; opp.aiMove = 0; opp.aiBlock = false; opp.aiT = 0;
+      sfx.freeze();
+      floats.push({x:opp.x, y:opp.y-225, txt:"❄ BEKU ES! 3 DETIK", color:"#aee6ff", t:0, life:1100, size:19});
+      for(let i=0;i<16;i++) // semburan kristal es saat lawan membeku
+        particles.push({x:opp.x+(Math.random()-0.5)*70, y:FLOOR-10-Math.random()*180, vx:(Math.random()-0.5)*3.4, vy:(Math.random()-0.7)*2.6, life:320+Math.random()*300, t:0, color: i%3 ? "#bfeaff" : "#e8fbff", r:1.8+Math.random()*2.6});
       // cincin energi + percikan neon di kedua titik yang bertukar
       rings.push({x:fFromX, y:FLOOR-100, t:0, life:380, color:"#ff2fd6"});
       rings.push({x:oFromX, y:FLOOR-100, t:0, life:380, color:"#22e6ff"});
@@ -2300,19 +2344,54 @@
         particles.push({x:gx, y:FLOOR-95+Math.sin(i*1.7)*16, vx:0, vy:0, life:240+Math.random()*140, t:0, color: i%2 ? "#a5f7ff" : "#ff7ae8", r:2+Math.random()*1.6});
       }
     }
+    // ES PECAH: beku berakhir — pecahan es beterbangan dan lawan bebas kembali
+    function iceShatter(f){
+      sfx.shatter();
+      floats.push({x:f.x, y:f.y-215, txt:"ES PECAH!", color:"#dff6ff", t:0, life:800, size:17});
+      for(let i=0;i<20;i++)
+        particles.push({x:f.x+(Math.random()-0.5)*76, y:FLOOR-8-Math.random()*185, vx:(Math.random()-0.5)*6.4, vy:-(0.5+Math.random()*3.6), life:340+Math.random()*340, t:0, color: i%3 ? "#aee6ff" : "#ffffff", r:1.8+Math.random()*2.8});
+    }
+    // PET SKILL 3 dari BUFF SKILL 4: satu KOMPUTER RAKSASA CANGGIH (bentuk pet
+    // khusus TECHNO-WANDRI — digambar drawGiantPC karena att.char.boss) yang
+    // berperilaku persis seperti Peliharaan Hidup Skill 3: tinggal di arena
+    // selama durasi pet Skill 3 yang berlaku dan menabrak lawan berkali-kali.
+    // idx menggeser titik muncul ke belakang tuannya agar ketiga pet yang
+    // muncul berurutan tidak menumpuk di titik yang sama.
+    function spawnGlitchPet(f, opp, idx){
+      const durSec = [5,10,15].includes(+f.char.s3dur) ? +f.char.s3dur : 10; // durasi pet Skill 3 yang berlaku (bawaan: 10 detik)
+      const px = f.x - f.facing*(54 + idx*62);
+      summons.push({mode:"pet", x:px, y:FLOOR-36, dir:f.facing, att:f, def:opp,
+        t:0, durMs:durSec*1000, phase:"wait", phaseT:0, vx:0, hitDone:false, gotHit:false,
+        spin:0, spinT:0, yOff:0, chargeFrom:f.x,
+        ramDmg: Math.max(1, f.char.special.dmg * 0.85 / durSec)});
+      rings.push({x:px, y:FLOOR-70, t:0, life:340, color:"#22e6ff"});
+      for(let i=0;i<10;i++)
+        particles.push({x:px+(Math.random()-0.5)*60, y:FLOOR-20-Math.random()*110, vx:(Math.random()-0.5)*5, vy:(Math.random()-0.5)*2.4, life:260+Math.random()*240, t:0, color: i%2 ? "#22e6ff" : "#ff2fd6", r:1.8+Math.random()*2.2});
+      sfx.heavy();
+    }
     function updateGlitchBuff(f, opp, dt){
       if(f.tpFxT > 0) f.tpFxT -= dt; // jendela efek glitch memudar untuk KEDUA petarung (lawan ikut terkena efek saat bertukar)
       if(!f.char.boss) return; // Skill 4 ini khusus SUPERBOSS — karakter lain tidak berubah
       if(!F || F.phase!=="fight" || f.state==="ko" || f.hp<=0) return;
       if(!f.tpOn){
-        if(f.hp <= f.maxHp * 0.30){ // BUFF MENYALA OTOMATIS saat HP tersisa ≤30%
+        if(f.hp <= f.maxHp * 0.50){ // BUFF MENYALA OTOMATIS saat HP tersisa ≤50%
           f.tpOn = true;
           f.tpTimer = 1100; // tukar posisi pertama menyusul tak lama setelah buff menyala
+          f.tpPets = 3; f.tpPetT = 300; // 3 pet Skill 3 dimunculkan berurutan cepat begitu buff menyala
           showBigMove("TUKAR POSISI GLITCH", "⚡ SKILL 4", "#22e6ff", 1.05, 1500, 4);
-          floats.push({x:f.x, y:f.y-225, txt:"BUFF TUKAR POSISI GLITCH AKTIF!", color:"#7df3ff", t:0, life:1100, size:19});
+          floats.push({x:f.x, y:f.y-225, txt:"BUFF GLITCH AKTIF! + 3 PET SKILL 3!", color:"#7df3ff", t:0, life:1200, size:19});
           sfx.cyber();
         }
         return;
+      }
+      // antrean pet pembuka buff: muncul satu per satu berjeda sepersekian detik
+      if(f.tpPets > 0){
+        f.tpPetT -= dt;
+        if(f.tpPetT <= 0){
+          spawnGlitchPet(f, opp, 3 - f.tpPets);
+          f.tpPets--;
+          f.tpPetT = 350; // jeda ±0,35 detik antar-pet agar tidak menumpuk di titik yang sama
+        }
       }
       f.tpTimer -= dt;
       if(f.tpTimer <= 0){
@@ -2552,6 +2631,16 @@
         sh.flash = Math.max(0, sh.flash - dt/240);
         sh.crackT = Math.max(0, sh.crackT - dt);
         for(let i=sh.ripples.length-1;i>=0;i--){ sh.ripples[i].t += dt; if(sh.ripples[i].t >= sh.ripples[i].life) sh.ripples.splice(i,1); }
+      }
+      // BEKU ES (dari Skill 4 bos): selama freezeT > 0 petarung ini membeku total
+      // di tempat — tidak bergerak, tidak menyerang, tidak menangkis. Hitungan
+      // mundurnya berjalan di sini; saat habis, es pecah (iceShatter) dan ia bebas.
+      // TECHNO-WANDRI sendiri tidak pernah dibekukan (freezeT hanya diisi pada lawannya).
+      if(f.freezeT > 0 && f.state!=="ko"){
+        f.freezeT -= dt;
+        f.blocking = false; f.vx = 0;
+        if(f.freezeT <= 0){ f.freezeT = 0; iceShatter(f); }
+        return;
       }
       // hadap lawan saat bebas
       if(!busy(f) && f.jumpY===0) f.facing = opp.x >= f.x ? 1 : -1;
@@ -3253,6 +3342,71 @@
     }
 
     /* ---------- loop utama ---------- */
+    // BEKU ES (Skill 4 TECHNO-WANDRI): gambar blok es tembus pandang kebiruan yang
+    // membungkus petarung yang membeku — kristal es di sudut-sudutnya, retakan yang
+    // makin banyak & jelas menjelang beku berakhir, plus penanda hitung mundur
+    // (angka detik + bilah sisa waktu) di atas blok.
+    function drawIceBlock(c2, f){
+      const s = (f.char.tall||1) * (f.zoom||1);
+      const p = Math.min(1, Math.max(0, 1 - f.freezeT/3000)); // 0 = baru membeku → 1 = hampir pecah
+      const hw = 48*s, top = f.y - 202*s, bot = f.y + 3, cx = f.x;
+      c2.save();
+      // badan blok es: gradasi biru pucat tembus pandang + bingkai terang
+      const g = c2.createLinearGradient(cx, top, cx, bot);
+      g.addColorStop(0, "rgba(190,232,255,.34)");
+      g.addColorStop(0.55, "rgba(130,200,250,.26)");
+      g.addColorStop(1, "rgba(90,165,235,.32)");
+      c2.fillStyle = g;
+      roundRect(c2, cx-hw, top, hw*2, bot-top, 13*s); c2.fill();
+      c2.strokeStyle = "rgba(225,246,255,.8)"; c2.lineWidth = 2;
+      roundRect(c2, cx-hw, top, hw*2, bot-top, 13*s); c2.stroke();
+      // kilau diagonal di permukaan es
+      c2.fillStyle = "rgba(255,255,255,.13)";
+      c2.beginPath();
+      c2.moveTo(cx-hw+10*s, bot-6); c2.lineTo(cx-hw+34*s, top+4); c2.lineTo(cx-hw+50*s, top+4); c2.lineTo(cx-hw+24*s, bot-6);
+      c2.closePath(); c2.fill();
+      c2.beginPath();
+      c2.moveTo(cx+6*s, bot-6); c2.lineTo(cx+30*s, top+4); c2.lineTo(cx+40*s, top+4); c2.lineTo(cx+16*s, bot-6);
+      c2.closePath(); c2.fill();
+      // kristal es mencuat di sudut & sisi blok (posisi tetap agar tidak berkedip)
+      c2.fillStyle = "rgba(205,240,255,.85)"; c2.strokeStyle = "rgba(255,255,255,.9)"; c2.lineWidth = 1.2;
+      const spikes = [[-hw+4,top+16,-1],[hw-4,top+10,1],[-hw+2,bot-34,-1],[hw-2,bot-52,1],[-hw+12,top+2,-1],[hw-14,top+2,1]];
+      for(const sp of spikes){
+        const bx = cx + sp[0]*s, by = sp[1], d = sp[2];
+        c2.beginPath();
+        c2.moveTo(bx, by); c2.lineTo(bx + d*11*s, by - 15*s); c2.lineTo(bx + d*3*s, by + 7*s);
+        c2.closePath(); c2.fill(); c2.stroke();
+      }
+      // retakan es: makin tampak (lebih pekat & lebih banyak) menjelang beku berakhir
+      const cracks = [
+        [[-10,-192],[-4,-162],[-14,-140],[-8,-114]],
+        [[14,-198],[8,-170],[20,-148],[12,-122],[20,-100]],
+        [[-32,-152],[-19,-141],[-25,-119]],
+        [[30,-162],[19,-149],[27,-129]],
+        [[0,-178],[2,-151],[-6,-129],[2,-105],[-4,-80]],
+        [[-24,-196],[-16,-176],[-26,-158]]
+      ];
+      const nCr = Math.max(1, Math.round(p * cracks.length));
+      c2.strokeStyle = "rgba(240,252,255," + (0.25 + p*0.65) + ")"; c2.lineWidth = 1.4; c2.lineCap = "round";
+      for(let i=0;i<nCr;i++){
+        const path = cracks[i];
+        c2.beginPath();
+        path.forEach((pt,j)=>{ const px = cx + pt[0]*s, py = f.y + pt[1]*s; if(j===0) c2.moveTo(px,py); else c2.lineTo(px,py); });
+        c2.stroke();
+      }
+      // penanda hitung mundur: angka detik tersisa + bilah sisa waktu di atas blok
+      const secs = Math.ceil(f.freezeT/1000);
+      c2.font = "bold " + Math.round(16*s) + "px sans-serif";
+      c2.textAlign = "center";
+      c2.fillStyle = "#eafaff";
+      c2.strokeStyle = "rgba(20,60,110,.85)"; c2.lineWidth = 3.5;
+      const label = "❄ " + secs;
+      c2.strokeText(label, cx, top - 14*s); c2.fillText(label, cx, top - 14*s);
+      const bw = 56*s, bx = cx - bw/2, by = top - 10*s;
+      c2.fillStyle = "rgba(16,48,86,.65)"; roundRect(c2, bx, by, bw, 5.5, 3); c2.fill();
+      c2.fillStyle = "#9fe0ff"; roundRect(c2, bx, by, bw * (f.freezeT/3000), 5.5, 3); c2.fill();
+      c2.restore();
+    }
     function loop(ts){
       if(!F) return;
       rafId = requestAnimationFrame(loop);
@@ -3528,6 +3682,9 @@
           ctx.restore();
         }
       }
+      // BEKU ES (Skill 4): blok es tembus pandang membungkus lawan yang sedang
+      // membeku — kristal, retakan yang makin tampak & hitung mundur (drawIceBlock)
+      for(const f of order){ if(f.freezeT > 0) drawIceBlock(ctx, f); }
       // buah sawit yang beterbangan — foto asli untuk Herman, gambar kode sebagai cadangan
       for(const fr of fruits){
         const swImg = skillImg(fr.att.char, "s2");
