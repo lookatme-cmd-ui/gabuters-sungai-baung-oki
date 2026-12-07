@@ -598,6 +598,7 @@
                   <button type="button" class="btn secondary small" id="cf-photo-clear" style="display:none">Hapus Foto</button>
                 </div>
                 <div class="hint" id="cf-photo-name">Belum ada foto — kepala digambar, pilih warna kulit &amp; gaya rambutnya di bawah.</div>
+                <div class="hint">PNG berlatar transparan didukung penuh — tampil apa adanya sebagai kepala. Catatan: foto wajah yang tersimpan dari versi sebelumnya berlatar hitam perlu diunggah ulang dari berkas PNG aslinya, karena latar hitam pada data lama sudah menyatu permanen dan tidak bisa dipulihkan.</div>
               </div>
               <div class="field">
                 <label>Galeri Kepala — Latar Transparan</label>
@@ -3819,7 +3820,7 @@
     /* ============================================================
        KARAKTER KUSTOM — mode Buat Karakter.
        Tersimpan di localStorage perangkat ini (kunci gf_custom_chars_v1)
-       sebagai data karakter + foto wajah yang diperkecil (JPEG 240px),
+       sebagai data karakter + foto wajah yang diperkecil (PNG maks 240px, alfa utuh),
        lalu digabung ke CHARS sehingga bisa dipilih P1, P2, dan CPU.
        ============================================================ */
     function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
@@ -4509,13 +4510,17 @@
       rd.onload = ()=>{
         const im = new Image();
         im.onload = ()=>{
-          // perkecil ke kotak 240px (crop tengah) agar hemat penyimpanan lokal
-          const cvx = document.createElement("canvas"); cvx.width = 240; cvx.height = 240;
-          const cx2 = cvx.getContext("2d");
-          const sc = Math.max(240 / im.width, 240 / im.height);
-          const w = im.width * sc, h = im.height * sc;
-          cx2.drawImage(im, (240 - w) / 2, (240 - h) / 2, w, h);
-          draftPhoto = cvx.toDataURL("image/jpeg", 0.85);
+          // perkecil seperlunya (maks 240px) dengan RASIO ASLI dipertahankan di
+          // atas canvas transparan TANPA isian latar apa pun, lalu SIMPAN SEBAGAI
+          // PNG — jangan JPEG: JPEG tidak punya saluran alfa sehingga latar
+          // transparan PNG berubah menjadi HITAM. drawFighter menggambar kepala
+          // mengikuti rasio gambar, jadi cutout tampil dalam bentuk aslinya.
+          const MAXP = 240, scp = Math.min(1, MAXP / Math.max(im.width, im.height));
+          const cvx = document.createElement("canvas");
+          cvx.width = Math.max(1, Math.round(im.width * scp));
+          cvx.height = Math.max(1, Math.round(im.height * scp));
+          cvx.getContext("2d").drawImage(im, 0, 0, cvx.width, cvx.height);
+          draftPhoto = cvx.toDataURL("image/png");
           draftHeadKey = null; // foto unggahan terbaru menang atas pilihan galeri kepala
           refreshHeadGallerySel();
           const pim = new Image(); pim.onload = ()=>updatePreview(); pim.src = draftPhoto;
