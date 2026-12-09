@@ -131,6 +131,7 @@
       #screen-title .menu .btn:nth-child(4){animation-delay:.45s}
       #screen-title .menu .btn:nth-child(5){animation-delay:.55s}
       #screen-title .menu .btn:nth-child(6){animation-delay:.65s}
+      #screen-title .menu .btn:nth-child(7){animation-delay:.75s}
       #screen-title .menu .btn.secondary{box-shadow:0 5px 0 #0c1017, 0 0 0 1px rgba(140,180,255,.30), 0 12px 26px rgba(0,0,0,.45), 0 0 16px rgba(80,140,255,.14)}
       #screen-title .menu .btn:hover{
         transform:translateY(-2px);
@@ -384,6 +385,14 @@
       }
       .rules-link:hover{color:#7fd0ff}
 
+      /* ---------- PANEL GAME LAINNYA ---------- */
+      .game-links{display:flex; flex-direction:column; gap:12px; margin-top:16px}
+      .game-links a.btn{display:block; margin:0; text-decoration:none; text-align:center}
+      .game-links a.btn .gl-sub{
+        display:block; margin-top:2px; font-family:"Barlow Condensed",sans-serif; font-weight:600;
+        letter-spacing:1.5px; font-size:13.5px; text-transform:uppercase; opacity:.85;
+      }
+
       /* ---------- KODE AKSES / MODE ADMIN ---------- */
       .admin-row{display:flex; justify-content:center; align-items:center; gap:10px; margin-top:16px; flex-wrap:wrap}
       .admin-badge{
@@ -447,6 +456,7 @@
             <button class="btn secondary" id="btn-howto">❓ &nbsp;Cara Bermain</button>
             <button class="btn secondary" id="btn-rules">📜 &nbsp;Aturan</button>
             <button class="btn secondary" id="btn-video-scene">🎬 &nbsp;Video Scene</button>
+            <button class="btn secondary" id="btn-games">🎮 &nbsp;Game Lainnya</button>
           </div>
           <div class="admin-row">
             <button class="btn secondary small" id="btn-access" type="button">🔑 &nbsp;Kode Akses</button>
@@ -833,6 +843,20 @@
             </ul>
           </div>
           <button class="btn" id="btn-rules-close">✔ Mengerti</button>
+        </div>
+      </div>
+
+      <!-- ================= PANEL GAME LAINNYA ================= -->
+      <div class="rules-overlay" id="games-modal" hidden>
+        <div class="rules-card" role="dialog" aria-modal="true" aria-labelledby="games-title">
+          <h3 id="games-title">🎮 GAME LAINNYA</h3>
+          <p class="rules-sub">Game-game lain dari keluarga GABUT'ers — klik tombolnya, game terbuka di tab baru.</p>
+          <div class="game-links">
+            <a class="btn" href="https://muse.ai/s/gabut-downhill-xpxb77bxbrx0xcxxxl/HfJ0xNN1w3U_4-T1-S6Q_iK2XoKIVFR39iHeWgiIRjc" target="_blank" rel="noopener">🚵 &nbsp;GABUT DOWNHILL<span class="gl-sub">Game downhill tampak samping</span></a>
+            <a class="btn secondary" href="https://muse.ai/s/gabut-downhill-run-an75xxxpxjixyqo/EBpAWnpu4sfqphd_kU4zj51GuPNzDaywZbhYuIKXGl8" target="_blank" rel="noopener">🏃 &nbsp;GABUT'ers SUNGAI BAUNG KABUR<span class="gl-sub">Runner kamera belakang</span></a>
+            <a class="btn secondary" href="https://muse.ai/s/pusat-game-gabut-ers-exd77bxpxgg99xw/DrUKeWRdfern_I8lMxoJ0aUB5cf5fhnyC4HooCQjeys" target="_blank" rel="noopener">🎮 &nbsp;Pusat Game GABUT'ers<span class="gl-sub">Halaman hub semua game</span></a>
+          </div>
+          <button class="btn secondary" id="btn-games-close">← Kembali</button>
         </div>
       </div>
 
@@ -1871,6 +1895,14 @@
     document.addEventListener("keydown", e=>{ if(e.key === "Escape" && !$("rules-modal").hidden) closeRules(); });
     $("link-rules-form").addEventListener("click", openRules);
     $("link-rules-arena").addEventListener("click", openRules);
+
+    /* ---------- PANEL GAME LAINNYA ---------- */
+    function openGames(){ $("games-modal").hidden = false; }
+    function closeGames(){ $("games-modal").hidden = true; }
+    $("btn-games").addEventListener("click", ()=>{ ac(); openGames(); });
+    $("btn-games-close").addEventListener("click", closeGames);
+    $("games-modal").addEventListener("click", e=>{ if(e.target === $("games-modal")) closeGames(); });
+    document.addEventListener("keydown", e=>{ if(e.key === "Escape" && !$("games-modal").hidden) closeGames(); });
 
     /* ============================================================
        KODE AKSES ADMIN & BATAS PLAYER
