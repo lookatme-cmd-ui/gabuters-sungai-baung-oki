@@ -445,8 +445,8 @@
             <dl class="keys">
               <dt><kbd>D</kbd> / <kbd>→</kbd></dt><dd>Ketuk: pindah jalur ke <b>kanan</b> • Tahan: kayuh / gas (di udara: condong ke depan)</dd>
               <dt><kbd>A</kbd> / <kbd>←</kbd></dt><dd>Ketuk: pindah jalur ke <b>kiri</b> • Tahan: rem (di udara: condong ke belakang)</dd>
-              <dt><kbd>W</kbd> / <kbd>↑</kbd></dt><dd>Condong ke belakang — angkat roda depan, putar badan di udara</dd>
-              <dt><kbd>S</kbd> / <kbd>↓</kbd></dt><dd>Condong ke depan — tundukkan roda depan di udara</dd>
+              <dt><kbd>W</kbd> / <kbd>↑</kbd></dt><dd>Condong ke belakang — di tanah jadi <b>wheelie</b> (roda depan terangkat), di udara memutar badan ke belakang</dd>
+              <dt><kbd>S</kbd> / <kbd>↓</kbd></dt><dd>Condong ke depan — di tanah menundukkan hidung &amp; membantu mengerem, di udara memutar badan ke depan</dd>
               <dt><kbd>1</kbd></dt><dd>Skill 1 — Lempar Botol menyamping, <b>hanya</b> ke lawan di jalur <b>kiri/kanan</b> (biaya 20 energi)</dd>
               <dt><kbd>2</kbd></dt><dd>Skill 2 — Gelombang Kejut menyusuri jalurmu, <b>hanya</b> mengenai lawan <b>satu jalur</b> di depan/belakang (biaya 50 energi)</dd>
               <dt><kbd>3</kbd></dt><dd>Skill 3 — Roket meluncur <b>mengikuti jalurmu</b> ke depan, mengenai lawan <b>pada jalur itu</b> (biaya 100 energi)</dd>
@@ -520,7 +520,7 @@
         </div>
       </div>
 
-      <p class="hint">Kontrol keyboard: ketuk <b>A/←</b> &amp; <b>D/→</b> pindah jalur kiri/kanan (tahan = rem/kayuh) • <b>W/↑</b> &amp; <b>S/↓</b> condong badan di udara • <b>1</b> Botol ke lawan jalur kiri/kanan (20) • <b>2</b> Kejut ke lawan satu jalur (50) • <b>3</b> Roket menyusuri jalurmu (100) • <b>R</b> restart dari checkpoint • <b>M</b> bisu. Ambil tabung energi yang jatuh berparasut (10%/30%/50%/100%), jaga bar nyawamu, dan jatuhkan 3 COM sebelum mereka menjatuhkanmu. Setiap flip yang selamat memotong waktu 0,5 detik. Peta lintasan di kanan atas menunjukkan posisimu (titik emas KAMU), COM, checkpoint, dan tabung energi terdekat; tekan <b>P</b>/<b>Esc</b> untuk jeda + peta besar.</p>
+      <p class="hint">Kontrol keyboard: ketuk <b>A/←</b> &amp; <b>D/→</b> pindah jalur kiri/kanan (tahan = rem/kayuh) • <b>W/↑</b> &amp; <b>S/↓</b> condong badan (di tanah: wheelie / tunduk rem, di udara: putar badan) • <b>1</b> Botol ke lawan jalur kiri/kanan (20) • <b>2</b> Kejut ke lawan satu jalur (50) • <b>3</b> Roket menyusuri jalurmu (100) • <b>R</b> restart dari checkpoint • <b>M</b> bisu. Ambil tabung energi yang jatuh berparasut (10%/30%/50%/100%), jaga bar nyawamu, dan jatuhkan 3 COM sebelum mereka menjatuhkanmu. Setiap flip yang selamat memotong waktu 0,5 detik. Peta lintasan di kanan atas menunjukkan posisimu (titik emas KAMU), COM, checkpoint, dan tabung energi terdekat; tekan <b>P</b>/<b>Esc</b> untuk jeda + peta besar.</p>
     </main>
 
     <script>
@@ -798,7 +798,7 @@
         x: x, y: groundY(x) + RIDE_H,
         lane: lane || 0, laneVis: lane || 0,
         vx: 0, vy: 0, speed: 0,
-        angle: slopeAngle(x), omega: 0,
+        angle: slopeAngle(x), omega: 0, leanAmt: 0,
         grounded: true, airRot: 0, airTime: 0,
         pedalPhase: Math.random() * 6, dust: 0,
         name: name, jersey: jersey, frame: frame, isPlayer: !!isPlayer,
@@ -939,6 +939,9 @@
       r.laneVis += clamp(laneDiff, -laneStep, laneStep);
       var down = r.downT > 0;
       if (down) ctrl = { gas: false, brake: false, lean: 0 };
+      // condong badan terhalus -1..1 (cepat merespons, tidak meloncat)
+      var leanTarget = down ? 0 : ctrl.lean;
+      r.leanAmt += clamp(leanTarget - r.leanAmt, -11 * dt, 11 * dt);
       if (r.grounded) {
         var phi = slopeAngle(r.x);
         if (down) {
@@ -955,6 +958,10 @@
           var a = -GRAV * Math.sin(phi);
           if (ctrl.gas) a += (r.speed < 27 ? 7.5 : 0) * (r.wobbleT > 0 ? 0.45 : 1);
           if (ctrl.brake) a -= (r.speed > 0.4 ? 17 : r.speed / dt * 0.9);
+          // condong di tanah ikut bekerja: belakang = wheelie (sedikit dorongan),
+          // depan = beban ke roda depan (membantu mengerem)
+          if (r.leanAmt > 0 && r.speed > 3) a += r.leanAmt * 1.8;
+          else if (r.leanAmt < 0 && r.speed > 0.4) a += r.leanAmt * 4.5;
           a -= 0.35 * Math.sign(r.speed) + 0.0075 * r.speed * Math.abs(r.speed); // gesekan + hambatan udara
           if (r.speed < 0.5 && !ctrl.gas && a < 0) a = Math.max(a, -r.speed / dt);
           r.speed += a * dt;
@@ -968,12 +975,16 @@
             r.grounded = false;
             r.vx = Math.cos(phi) * r.speed;
             r.vy = Math.sin(phi) * r.speed;
-            r.omega = clamp((slopeAngle(aheadX) - phi) * 2.2, -1.2, 1.2);
+            r.omega = clamp((slopeAngle(aheadX) - phi) * 2.2, -1.2, 1.2) + r.leanAmt * 1.5;
             r.airRot = 0; r.airTime = 0;
           } else {
             r.x = nx;
-            r.y = groundY(r.x) + RIDE_H;
-            var target = slopeAngle(r.x);
+            // condong di tanah terlihat jelas: belakang mengangkat roda depan
+            // (wheelie ±33°), depan menundukkan hidung (stoppie ±25°);
+            // pusat sepeda naik seperlunya agar roda tumpu tetap menyentuh tanah
+            var leanOff = r.leanAmt * (r.leanAmt > 0 ? 0.58 : 0.44);
+            r.y = groundY(r.x) + RIDE_H + Math.abs(Math.sin(leanOff)) * (WHEELBASE / 2) * 0.85;
+            var target = slopeAngle(r.x) + leanOff;
             var diff = wrapAngle(target - r.angle);
             r.angle += diff * Math.min(1, dt * 11);
             r.omega = diff * 4;
@@ -989,7 +1000,7 @@
       }
       if (!r.grounded) {
         // balistik + kendali udara lewat condong badan
-        r.omega += ctrl.lean * 6.2 * dt;
+        r.omega += ctrl.lean * 7.6 * dt;
         r.omega *= (1 - 0.12 * dt);
         r.omega = clamp(r.omega, -9, 9);
         r.angle += r.omega * dt;
@@ -1715,7 +1726,7 @@
       ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo((hipX + p1x) / 2 + 0.09, (hipY + p1y) / 2); ctx.lineTo(p1x, p1y); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo((hipX + p2x) / 2 + 0.09, (hipY + p2y) / 2); ctx.lineTo(p2x, p2y); ctx.stroke();
       // badan condong mengikuti kemiringan + input condong
-      var leanVis = clamp(((r.isPlayer ? inputLean() : 0) * 0.14) + r.omega * 0.02, -0.3, 0.3);
+      var leanVis = clamp(r.leanAmt * 0.27 + r.omega * 0.02, -0.42, 0.42);
       var shX = hipX + 0.3 - leanVis, shY = hipY + 0.42;
       ctx.strokeStyle = r.flashT > 0 ? "#ffffff" : r.jersey; ctx.lineWidth = 0.13;
       ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(shX, shY); ctx.stroke();
@@ -2385,12 +2396,16 @@
     /* ---------- input sentuh ---------- */
     function bindTouch(id, prop) {
       var b = el(id);
-      function on(e) { e.preventDefault(); touch[prop] = true; b.classList.add("active"); AudioSys.init(); }
+      function on(e) {
+        e.preventDefault();
+        // tangkap pointer: tombol tetap aktif selama ditahan walau jari bergeser
+        try { b.setPointerCapture(e.pointerId); } catch (err) {}
+        touch[prop] = true; b.classList.add("active"); AudioSys.init();
+      }
       function off(e) { e.preventDefault(); touch[prop] = false; b.classList.remove("active"); }
       b.addEventListener("pointerdown", on);
       b.addEventListener("pointerup", off);
       b.addEventListener("pointercancel", off);
-      b.addEventListener("pointerleave", off);
       b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     }
     [["tcLaneLeft", -1], ["tcLaneRight", 1]].forEach(function (pair) {
