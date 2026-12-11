@@ -729,8 +729,9 @@ const AudioSys = {
 const SEG_LEN = 200;            // panjang 1 segmen (unit dunia)
 const RUMBLE = 3;               // segmen per belang warna
 const DRAW_DIST = 130;          // segmen yang digambar ke depan
-const CAM_H = 1050;             // tinggi kamera
+const CAM_H = 1225;             // tinggi kamera (agak dinaikkan agar lintasan di depan lebih terlihat)
 const CAM_DEPTH = 0.84;         // kedalaman kamera (dari FOV)
+const CHAR_SCALE = 0.70;        // ukuran render karakter pemain & COM (30% lebih kecil agar tidak menutup lintasan depan)
 const ROAD_W = 2200;            // lebar jalan (unit dunia)
 const PLAYER_Z = CAM_H * CAM_DEPTH;
 const MAX_SPEED = 13500;
@@ -2306,7 +2307,7 @@ function render() {
       const rsc = lerp(seg.p1.screen.scale, seg.p2.screen.scale, pct);
       const rx = lerp(seg.p1.screen.x, seg.p2.screen.x, pct) + rsc * r.offset * ROAD_W * W / 2;
       const ry = lerp(seg.p1.screen.y, seg.p2.screen.y, pct);
-      const rs = 882 * rsc * H / 2;
+      const rs = PLAYER_Z * CHAR_SCALE * rsc * H / 2;
       if (rs < 9 || ry > seg.clip + 4) continue;
       r.screenX = rx; r.screenY = ry; r.screenSize = rs;
       ctx.save();
@@ -2322,7 +2323,7 @@ function render() {
       char = prevChar;
       ctx.globalAlpha = 1;
       // label nama + health bar kecil di atas kepala COM
-      ctx.font = '800 ' + Math.round(clamp(rs * 0.17, 9, 22)) + 'px Nunito, sans-serif';
+      ctx.font = '800 ' + Math.round(clamp(rs * 0.21, 10, 22)) + 'px Nunito, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,25,12,0.7)';
       const lbl = r.ch.name + ' (COM)' + (r.downT > 0 ? ' • JATUH' : '');
@@ -2330,7 +2331,7 @@ function render() {
       ctx.strokeText(lbl, rx, labelY);
       ctx.fillStyle = r.downT > 0 ? '#ff9d5c' : '#ffe9a8';
       ctx.fillText(lbl, rx, labelY);
-      drawMiniHealth(rx, labelY + 3, clamp(rs * 0.72, 34, 96), r.health);
+      drawMiniHealth(rx, labelY + 3, clamp(rs * 0.88, 40, 96), r.health);
       ctx.restore();
     }
   }
@@ -2355,7 +2356,7 @@ function render() {
   const roadHalfAtPlayer = pScale * ROAD_W * W / 2;
   const pcx = (playerCx !== null ? playerCx : W / 2 - playerX * roadHalfAtPlayer) + playerX * roadHalfAtPlayer;
   const pBaseY = H * 0.94;
-  const pSize = clamp(H * 0.42, 150, 430);
+  const pSize = clamp(H * 0.42 * CHAR_SCALE, 120, 430 * CHAR_SCALE);
   const jumpPx = jumpY * (H * 0.00042);
   if (invulnT > 0 && playerDownT <= 0 && Math.floor(time * 12) % 2 === 0) ctx.globalAlpha = 0.45;
   drawCyclist(pcx, pBaseY, pSize, {
@@ -2599,7 +2600,7 @@ function setEntEnergy(ent, v) {
   if (ent === 'player') energy = v; else ent.energy = v;
 }
 function entScreenPos(ent) {
-  if (ent === 'player') return { x: W / 2, y: H * 0.48, size: clamp(H * 0.42, 150, 430) };
+  if (ent === 'player') return { x: W / 2, y: H * 0.60, size: clamp(H * 0.42 * CHAR_SCALE, 120, 430 * CHAR_SCALE) };
   if (ent.screenX != null && Math.abs(ent.distM - distM) < 45) return { x: ent.screenX, y: ent.screenY - ent.screenSize * 0.75, size: ent.screenSize };
   return { x: W / 2, y: H * 0.34, size: 120 };
 }
