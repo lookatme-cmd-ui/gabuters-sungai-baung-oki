@@ -210,6 +210,7 @@
       .en-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.85); }
       .skill-btns { display: flex; gap: 7px; pointer-events: auto; flex: none; }
       .skill-btn {
+        position: relative;
         width: 52px; height: 52px; min-height: 52px; border-radius: 12px;
         border: 2px solid rgba(255,255,255,0.45);
         background: rgba(10, 30, 18, 0.62); color: #cfd8cf;
@@ -224,6 +225,15 @@
         background: rgba(146, 96, 0, 0.78);
         box-shadow: 0 0 12px rgba(255, 217, 77, 0.75);
       }
+      .skill-btn.notarget {
+        opacity: 0.95; color: #ffe98a; border: 2px dashed #ffd94d;
+        background: rgba(80, 60, 0, 0.55); box-shadow: none;
+      }
+      .skill-btn .sk-no {
+        display: none; position: absolute; top: 0; right: 4px;
+        font-size: 0.85rem; font-weight: 800; color: #ffd94d; line-height: 1.2;
+      }
+      .skill-btn.notarget .sk-no { display: block; }
       .skill-btn:active { transform: translateY(2px); }
       @media (max-width: 560px) {
         .bar-name { flex-basis: 48px; font-size: 0.62rem; }
@@ -249,6 +259,19 @@
       .tc-btn.active { background: rgba(226, 72, 61, 0.85); }
       .tc-btn.gas.active { background: rgba(31, 157, 85, 0.9); }
       @media (pointer: fine) and (min-width: 760px) { #touchControls { display: none !important; } }
+      #laneControls {
+        position: absolute; left: 0; right: 0; bottom: 198px; display: none;
+        justify-content: center; gap: 10px; pointer-events: none;
+      }
+      #laneControls.on { display: flex; }
+      .lane-btn {
+        pointer-events: auto; min-height: 44px; padding: 8px 18px; border-radius: 999px;
+        border: 2px solid rgba(255,255,255,0.55); background: rgba(10, 30, 18, 0.62);
+        color: #fff; font-weight: 800; font-size: 0.82rem; letter-spacing: 0.04em;
+        touch-action: none; font-family: inherit;
+      }
+      .lane-btn:active { background: rgba(226, 72, 61, 0.88); }
+      @media (pointer: fine) and (min-width: 760px) { #laneControls { display: none !important; } }
 
       .hint { font-size: 0.85rem; line-height: 1.6; opacity: 0.9; margin: 0 2px; }
       @media (max-width: 560px) {
@@ -272,6 +295,7 @@
               <div class="chip">FLIP<b id="hudFlip">0</b></div>
               <div class="chip gold">KOIN<b id="hudCoin">0</b></div>
               <div class="chip">POSISI<b id="hudPos">1/4</b></div>
+              <div class="chip">JALUR<b id="hudLane">TENGAH</b></div>
             </div>
             <div class="hud-right">
               <button class="icon-btn" id="muteBtn" aria-label="Bisukan / suarakan">
@@ -302,13 +326,16 @@
                 </div>
               </div>
               <div class="skill-btns">
-                <button class="skill-btn" id="skillBtn1" aria-label="Skill 1: lempar botol, biaya 20 energi">
+                <button class="skill-btn" id="skillBtn1" aria-label="Skill 1: lempar botol ke lawan di jalur kiri atau kanan, biaya 20 energi">
+                  <span class="sk-no" aria-hidden="true">⊘</span>
                   <span class="sk-ico">1</span><span class="sk-cost">BOTOL 20</span>
                 </button>
-                <button class="skill-btn" id="skillBtn2" aria-label="Skill 2: gelombang kejut, biaya 50 energi">
+                <button class="skill-btn" id="skillBtn2" aria-label="Skill 2: gelombang kejut ke lawan satu jalur, biaya 50 energi">
+                  <span class="sk-no" aria-hidden="true">⊘</span>
                   <span class="sk-ico">2</span><span class="sk-cost">KEJUT 50</span>
                 </button>
-                <button class="skill-btn" id="skillBtn3" aria-label="Skill 3: roket, biaya 100 energi">
+                <button class="skill-btn" id="skillBtn3" aria-label="Skill 3: roket menyusuri jalurmu ke lawan di jalur yang sama di depan, biaya 100 energi">
+                  <span class="sk-no" aria-hidden="true">⊘</span>
                   <span class="sk-ico">3</span><span class="sk-cost">ROKET 100</span>
                 </button>
               </div>
@@ -346,6 +373,12 @@
           </div>
         </div>
 
+        <!-- Tombol pindah jalur (sentuh) -->
+        <div id="laneControls">
+          <button class="lane-btn" id="tcLaneLeft" aria-label="Pindah jalur ke kiri">◀ KIRI</button>
+          <button class="lane-btn" id="tcLaneRight" aria-label="Pindah jalur ke kanan">KANAN ▶</button>
+        </div>
+
         <!-- MENU -->
         <div class="overlay on" id="menuOverlay">
           <div class="menu-box">
@@ -366,27 +399,28 @@
             <h2>CARA BERMAIN</h2>
             <p>Meluncur dari puncak Gunung Sungai Baung sampai garis FINISH secepat mungkin. Gravitasi adalah mesinmu — tugasmu membaca medan, mengatur rem, dan mendarat dengan rapi.</p>
             <dl class="keys">
-              <dt><kbd>D</kbd> / <kbd>→</kbd></dt><dd>Kayuh / gas (menambah kecepatan di tanah)</dd>
-              <dt><kbd>A</kbd> / <kbd>←</kbd></dt><dd>Rem (di udara: condong ke belakang)</dd>
+              <dt><kbd>D</kbd> / <kbd>→</kbd></dt><dd>Ketuk: pindah jalur ke <b>kanan</b> • Tahan: kayuh / gas (di udara: condong ke depan)</dd>
+              <dt><kbd>A</kbd> / <kbd>←</kbd></dt><dd>Ketuk: pindah jalur ke <b>kiri</b> • Tahan: rem (di udara: condong ke belakang)</dd>
               <dt><kbd>W</kbd> / <kbd>↑</kbd></dt><dd>Condong ke belakang — angkat roda depan, putar badan di udara</dd>
               <dt><kbd>S</kbd> / <kbd>↓</kbd></dt><dd>Condong ke depan — tundukkan roda depan di udara</dd>
-              <dt><kbd>1</kbd></dt><dd>Skill 1 — Lempar Botol ke depan (biaya 20 energi)</dd>
-              <dt><kbd>2</kbd></dt><dd>Skill 2 — Gelombang Kejut ke belakang (biaya 50 energi)</dd>
-              <dt><kbd>3</kbd></dt><dd>Skill 3 — Roket ke lawan terdekat di depan (biaya 100 energi)</dd>
+              <dt><kbd>1</kbd></dt><dd>Skill 1 — Lempar Botol menyamping, <b>hanya</b> ke lawan di jalur <b>kiri/kanan</b> (biaya 20 energi)</dd>
+              <dt><kbd>2</kbd></dt><dd>Skill 2 — Gelombang Kejut menyusuri jalurmu, <b>hanya</b> mengenai lawan <b>satu jalur</b> di depan/belakang (biaya 50 energi)</dd>
+              <dt><kbd>3</kbd></dt><dd>Skill 3 — Roket meluncur <b>mengikuti jalurmu</b> ke depan, mengenai lawan <b>pada jalur itu</b> (biaya 100 energi)</dd>
               <dt><kbd>R</kbd></dt><dd>Restart instan dari checkpoint terakhir</dd>
               <dt><kbd>M</kbd></dt><dd>Bisu / suarakan</dd>
             </dl>
             <ul>
               <li><b>Balapan lawan COM:</b> kamu berlomba melawan 3 pembalap COM (Bimo, Sari, Joko) di lintasan yang sama. Posisi balapanmu tampil di HUD; panah di tepi layar menunjukkan COM yang jauh.</li>
+              <li><b>3 jalur:</b> trek punya jalur <b>kiri, tengah, kanan</b> — garis panduan samar mengikuti permukaan trek, jalurmu menyala emas dan labelnya tampil di HUD (JALUR). Ketuk <kbd>A</kbd>/<kbd>D</kbd> atau panah kiri/kanan untuk pindah jalur (tahan tetap rem/kayuh); di HP pakai tombol ◀ KIRI / KANAN ▶. COM juga sesekali pindah jalur.</li>
               <li><b>Nyawa:</b> semua pembalap punya nyawa 100. Nyawa berkurang saat mendarat miring/kepala dulu dan saat kena serangan. Kalau nyawa habis, pembalap <b>jatuh dan melambat</b> sampai hampir berhenti ±2,5 detik, lalu bangun dengan nyawa 40 dan kebal sesaat.</li>
               <li><b>Tabung energi:</b> energi HANYA terisi dari tabung yang jatuh acak dari langit berparasut — tabung kecil <b>10%</b>, hijau <b>30%</b>, ungu <b>50%</b>, emas besar <b>100%</b>. Sentuh tabung untuk mengambilnya sebelum hilang. COM juga bisa merebutnya!</li>
-              <li><b>Serang lawan:</b> pakai skill 1/2/3 (atau ketuk tombol skill di layar) untuk menguras nyawa lawan sampai mereka jatuh melambat. COM juga bisa menyerangmu, jadi jaga nyawamu.</li>
+              <li><b>Serang lawan sesuai jalur:</b> skill 1 Botol hanya untuk lawan di jalur kiri/kananmu, skill 2 Kejut hanya lawan satu jalur, skill 3 Roket menyusuri jalurmu dan hanya mengenai lawan di jalur itu di depan. Kalau tidak ada target yang sah, skill <b>ditolak dan energi tidak berkurang</b> — tombol skill bergaris putus-putus kuning dengan tanda ⊘ bila energi cukup tapi belum ada target; pindah jalur atau tunggu lawan masuk jangkauan. Lawan yang pindah jalur bisa menghindari botol/roket yang sedang meluncur! COM menyerang dengan aturan yang sama.</li>
               <li><b>Aturan jatuh:</b> saat mendarat, sudut sepeda harus mengikuti sudut turunan. Mendarat miring = nyawa berkurang dan kecepatan anjlok!</li>
               <li><b>Flip:</b> satu putaran penuh (backflip/frontflip) yang mendarat selamat memotong waktu <b>0,5 detik</b>.</li>
               <li><b>Checkpoint:</b> lewati semua pos untuk mencatat waktu split; jatuh berarti kembali ke pos terakhir.</li>
               <li><b>Koin:</b> ambil koin di jalur berisiko untuk menambah skor (+10 per koin).</li>
               <li><b>Medali:</b> kejar waktu sasaran Emas / Perak / Perunggu di akhir lintasan.</li>
-              <li>Di HP, pakai 4 tombol sentuh: condong di kiri, rem &amp; kayuh di kanan, plus tombol skill 1/2/3 di kanan bawah (menyala emas bila energi cukup).</li>
+              <li>Di HP, pakai tombol sentuh: condong di kiri, rem &amp; kayuh di kanan, tombol ◀ KIRI / KANAN ▶ untuk pindah jalur, plus tombol skill 1/2/3 di kanan bawah (menyala emas bila energi cukup <b>dan</b> ada target sah).</li>
             </ul>
             <div class="btn-row"><button class="btn primary" id="btnHowBack">MENGERTI, GAS!</button></div>
           </div>
@@ -424,7 +458,7 @@
         </div>
       </div>
 
-      <p class="hint">Kontrol keyboard: <b>D/→</b> kayuh • <b>A/←</b> rem • <b>W/↑</b> &amp; <b>S/↓</b> condong badan di udara • <b>1/2/3</b> skill serang (20/50/100 energi) • <b>R</b> restart dari checkpoint • <b>M</b> bisu. Ambil tabung energi yang jatuh berparasut (10%/30%/50%/100%), jaga bar nyawamu, dan jatuhkan 3 COM sebelum mereka menjatuhkanmu. Setiap flip yang selamat memotong waktu 0,5 detik.</p>
+      <p class="hint">Kontrol keyboard: ketuk <b>A/←</b> &amp; <b>D/→</b> pindah jalur kiri/kanan (tahan = rem/kayuh) • <b>W/↑</b> &amp; <b>S/↓</b> condong badan di udara • <b>1</b> Botol ke lawan jalur kiri/kanan (20) • <b>2</b> Kejut ke lawan satu jalur (50) • <b>3</b> Roket menyusuri jalurmu (100) • <b>R</b> restart dari checkpoint • <b>M</b> bisu. Ambil tabung energi yang jatuh berparasut (10%/30%/50%/100%), jaga bar nyawamu, dan jatuhkan 3 COM sebelum mereka menjatuhkanmu. Setiap flip yang selamat memotong waktu 0,5 detik.</p>
     </main>
 
     <script>
@@ -679,6 +713,7 @@
     var floaters = [];      // teks melayang (+30%, -12, KO!)
     var SKILL_COST = [0, 20, 50, 100];
     var SKILL_DMG = [0, 12, 22, 45];
+    var LANE_NAMES = ["KIRI", "TENGAH", "KANAN"]; // jalur -1, 0, +1
     var CRASH_DMG = 15;
     var DOWN_TIME = 2.5;    // detik jatuh melambat saat nyawa habis
     var REVIVE_HP = 40;
@@ -695,9 +730,10 @@
     var keys = {};
     var touch = { leanBack: false, leanFwd: false, brake: false, gas: false };
 
-    function baseRacer(x, name, jersey, frame, isPlayer) {
+    function baseRacer(x, name, jersey, frame, isPlayer, lane) {
       return {
         x: x, y: groundY(x) + RIDE_H,
+        lane: lane || 0, laneVis: lane || 0,
         vx: 0, vy: 0, speed: 0,
         angle: slopeAngle(x), omega: 0,
         grounded: true, airRot: 0, airTime: 0,
@@ -708,14 +744,28 @@
         finished: false, finishTime: 0
       };
     }
-    function resetRider(x) {
-      rider = baseRacer(x, "KAMU", "#ffcf3f", "#e2483d", true);
+    function resetRider(x, lane) {
+      rider = baseRacer(x, "KAMU", "#ffcf3f", "#e2483d", true, lane || 0);
     }
     var COM_DEFS = [
-      { name: "BIMO", jersey: "#2e9be6", frame: "#155e8a", pace: 1.0, startX: 11 },
-      { name: "SARI", jersey: "#e65da0", frame: "#8a2a5e", pace: 0.96, startX: 5 },
-      { name: "JOKO", jersey: "#37b24d", frame: "#1e6b30", pace: 1.04, startX: 2 }
+      { name: "BIMO", jersey: "#2e9be6", frame: "#155e8a", pace: 1.0, startX: 11, lane: 1 },
+      { name: "SARI", jersey: "#e65da0", frame: "#8a2a5e", pace: 0.96, startX: 5, lane: -1 },
+      { name: "JOKO", jersey: "#37b24d", frame: "#1e6b30", pace: 1.04, startX: 2, lane: 0 }
     ];
+    function shiftLane(r, dir) {
+      if (!r || r.downT > 0 || r.finished) return false;
+      var nl = clamp(r.lane + dir, -1, 1);
+      if (nl === r.lane) {
+        if (r.isPlayer && game.state === "playing") showToast(dir < 0 ? "Sudah di jalur paling kiri" : "Sudah di jalur paling kanan");
+        return false;
+      }
+      r.lane = nl;
+      if (r.isPlayer) {
+        AudioSys.beep(dir < 0 ? 440 : 587, 0.09, "triangle", 0.1);
+        addFloater(r.x, r.y + 2.5, "JALUR " + LANE_NAMES[nl + 1], "#ffd94d", 0.85, nl);
+      }
+      return true;
+    }
     function resetRace(seed) {
       game.seed = seed;
       track = buildTrack(seed);
@@ -725,9 +775,10 @@
       ragdoll = []; particles = []; tubes = []; projectiles = []; effects = []; floaters = [];
       resetRider(8);
       coms = COM_DEFS.map(function (d) {
-        var c = baseRacer(d.startX, d.name, d.jersey, d.frame, false);
+        var c = baseRacer(d.startX, d.name, d.jersey, d.frame, false, d.lane);
         c.pace = d.pace;
         c.aiTimer = 0.6 + Math.random() * 1.2;
+        c.laneTimer = 2 + Math.random() * 3;
         c.flipWish = 0;
         return c;
       });
@@ -766,8 +817,8 @@
       return { gas: inputGas(), brake: inputBrake(), lean: inputLean() };
     }
 
-    function addFloater(x, y, text, col) {
-      floaters.push({ x: x, y: y, text: text, col: col || "#ffffff", t: 0, max: 1.15 });
+    function addFloater(x, y, text, col, size, lane) {
+      floaters.push({ x: x, y: y, text: text, col: col || "#ffffff", t: 0, max: 1.15, size: size || 1, lane: lane || 0 });
     }
     function nearPlayer(x) { return Math.abs(x - rider.x) < 45; }
 
@@ -776,7 +827,7 @@
       if (target.downT > 0 || target.invulnT > 0 || target.finished) return false;
       target.hp -= amt;
       target.flashT = 0.25;
-      addFloater(target.x, target.y + 2.1, "-" + amt, "#ff5a47");
+      addFloater(target.x, target.y + 2.1, "-" + amt, "#ff5a47", 1.35, target.laneVis);
       if (target.hp <= 0) knockDown(target, source);
       else if (target.isPlayer) game.shake = Math.max(game.shake, 0.35);
       return true;
@@ -785,8 +836,8 @@
       r.hp = 0;
       r.downT = DOWN_TIME;
       r.wobbleT = 0;
-      addFloater(r.x, r.y + 2.6, "JATUH!", "#ffd94d");
-      spawnBurst(r.x, r.y + 0.5, "#c98d5e");
+      addFloater(r.x, r.y + 2.6, "JATUH!", "#ffd94d", 1.3, r.laneVis);
+      spawnBurst(r.x, r.y + 0.5, "#c98d5e", 20, r.laneVis, true);
       if (r.isPlayer || nearPlayer(r.x)) AudioSys.knockdown();
       if (source && source.isPlayer && !r.isPlayer) {
         game.kos++;
@@ -808,7 +859,7 @@
         r.downT = 0;
         r.hp = REVIVE_HP;
         r.invulnT = 2; // kebal sesaat supaya tidak langsung jatuh lagi
-        addFloater(r.x, r.y + 2.4, "BANGUN!", "#57cc6a");
+        addFloater(r.x, r.y + 2.4, "BANGUN!", "#57cc6a", 1.1, r.laneVis);
         if (r.isPlayer) showToast("Bangun! Nyawa " + REVIVE_HP + " — kebal sesaat");
       }
     }
@@ -820,6 +871,9 @@
       if (r.flashT > 0) r.flashT -= dt;
       if (r.skillCd > 0) r.skillCd -= dt;
       reviveCheck(r, dt);
+      // perpindahan jalur halus menyamping
+      var laneDiff = r.lane - r.laneVis, laneStep = 2.4 * dt;
+      r.laneVis += clamp(laneDiff, -laneStep, laneStep);
       var down = r.downT > 0;
       if (down) ctrl = { gas: false, brake: false, lean: 0 };
       if (r.grounded) {
@@ -865,7 +919,7 @@
             r.dust -= dt;
             if (r.speed > 14 && r.dust <= 0) {
               r.dust = 0.05;
-              particles.push({ x: r.x - 0.5, y: r.y - 0.25, vx: -r.speed * 0.25 + (Math.random() - 0.5) * 2, vy: 1 + Math.random() * 1.6, life: 0.5, max: 0.5, size: 0.16 + Math.random() * 0.2, kind: "dust" });
+              particles.push({ x: r.x - 0.5, y: r.y - 0.25, vx: -r.speed * 0.25 + (Math.random() - 0.5) * 2, vy: 1 + Math.random() * 1.6, life: 0.5, max: 0.5, size: 0.16 + Math.random() * 0.2, kind: "dust", lane: r.laneVis });
             }
           }
         }
@@ -913,9 +967,9 @@
           AudioSys.flip();
           showToast(fullFlips > 1 ? ("FLIP ×" + fullFlips + " — potong " + (fullFlips * FLIP_BONUS).toFixed(1).replace(".", ",") + " detik!") : "FLIP! — potong 0,5 detik");
         } else {
-          addFloater(r.x, r.y + 2.3, "FLIP!", "#ffd94d");
+          addFloater(r.x, r.y + 2.3, "FLIP!", "#ffd94d", 1.1, r.laneVis);
         }
-        spawnBurst(r.x, r.y + 0.6, "#ffd94d");
+        spawnBurst(r.x, r.y + 0.6, "#ffd94d", 16, r.laneVis, true);
       }
       r.airRot = 0;
     }
@@ -930,14 +984,23 @@
       r.omega = 0; r.airTime = 0; r.airRot = 0;
       r.speed = Math.max(0, r.vx * tx + r.vy * ty) * 0.3; // kecepatan anjlok
       r.wobbleT = 1.2;
-      spawnBurst(r.x, r.y + 0.4, "#c98d5e");
+      spawnBurst(r.x, r.y + 0.4, "#c98d5e", 18, r.laneVis, true);
       if (r.isPlayer) { game.crashes++; game.shake = Math.max(game.shake, 0.55); }
       if (r.isPlayer || nearPlayer(r.x)) AudioSys.crash();
-      if (headFirst) addFloater(r.x, r.y + 2.5, "KEPALA DULU!", "#ff5a47");
+      if (headFirst) addFloater(r.x, r.y + 2.5, "KEPALA DULU!", "#ff5a47", 1.2, r.laneVis);
       damageRacer(r, headFirst ? CRASH_DMG + 7 : CRASH_DMG, null);
     }
 
-    /* ---------- Skill serang 1 / 2 / 3 ---------- */
+    /* ---------- Skill serang 1 / 2 / 3 — aturan jalur ----------
+       Jalur: -1 kiri, 0 tengah, +1 kanan.
+       1 BOTOL : HANYA lawan di jalur kiri/kanan (bersebelahan), jarak dekat.
+                 Botol dilempar menyamping ke jalur lawan itu.
+       2 KEJUT : HANYA lawan satu jalur, di depan/belakang dalam jangkauan.
+                 Gelombang menyusuri jalur penyerang.
+       3 ROKET : meluncur MENGIKUTI JALUR penyerang ke depan menyusuri trek;
+                 hanya lawan pada jalur itu di depan yang bisa kena.
+       Tanpa target sah: skill ditolak, energi TIDAK berkurang. */
+    var SKILL_RANGE = [0, 16, 14, 70];
     function opponentsOf(r) {
       return allRacers().filter(function (o) { return o !== r && !o.finished; });
     }
@@ -950,105 +1013,154 @@
       }
       return best;
     }
+    function skillTargets(r, n) {
+      var out = [];
+      var opps = opponentsOf(r);
+      for (var i = 0; i < opps.length; i++) {
+        var o = opps[i], dx = o.x - r.x;
+        if (o.downT > 0) continue;
+        if (n === 1 && Math.abs(o.lane - r.lane) === 1 && Math.abs(dx) <= SKILL_RANGE[1]) out.push(o);
+        else if (n === 2 && o.lane === r.lane && Math.abs(dx) <= SKILL_RANGE[2]) out.push(o);
+        else if (n === 3 && o.lane === r.lane && dx > 2 && dx <= SKILL_RANGE[3]) out.push(o);
+      }
+      out.sort(function (a, b) { return Math.abs(a.x - r.x) - Math.abs(b.x - r.x); });
+      return out;
+    }
+    function skillTarget(r, n) {
+      var t = skillTargets(r, n);
+      return t.length ? t[0] : null;
+    }
+    function noTargetMsg(n) {
+      if (n === 1) return "Tidak ada lawan di kiri/kanan!";
+      if (n === 2) return "Tidak ada lawan satu jalur!";
+      return "Tidak ada lawan di jalurmu di depan!";
+    }
     function useSkill(r, n) {
       if (game.state !== "playing" || r.downT > 0 || r.skillCd > 0 || r.finished) return false;
       if (r.energy < SKILL_COST[n]) {
         if (r.isPlayer) showToast("Energi kurang — skill " + n + " butuh " + SKILL_COST[n] + "% (ambil tabung!)");
         return false;
       }
-      var target = null;
-      if (n === 3) {
-        target = nearestAhead(r, 65);
-        if (!target) {
-          if (r.isPlayer) showToast("Tidak ada lawan di depan untuk roket!");
-          return false;
-        }
+      var targets = skillTargets(r, n);
+      if (!targets.length) {
+        if (r.isPlayer) showToast(noTargetMsg(n));
+        return false; // ditolak: energi tidak berkurang
       }
       r.energy -= SKILL_COST[n];
       r.skillCd = 0.7;
-      var baseVx = r.grounded ? Math.cos(r.angle) * r.speed : r.vx;
-      var baseVy = r.grounded ? Math.sin(r.angle) * r.speed : r.vy;
       if (n === 1) {
+        var t1 = targets[0];
+        var dur = clamp(0.42 + Math.abs(t1.x - r.x) * 0.02, 0.45, 0.8);
         projectiles.push({
-          kind: "bottle", owner: r, dmg: SKILL_DMG[1],
-          x: r.x + 0.9, y: r.y + 1.1,
-          vx: baseVx + 17, vy: baseVy + 5.5,
-          ang: 0, va: 11, life: 3
+          kind: "bottle", owner: r, target: t1, dmg: SKILL_DMG[1],
+          x: r.x, y: r.y + 1.1, sx: r.x, sy: r.y + 1.1,
+          laneFrom: r.laneVis, laneTo: t1.lane, laneVis: r.laneVis,
+          t: 0, dur: dur, ang: 0, va: 16, life: dur + 0.1, trail: 0
         });
+        if (r.isPlayer) showToast("Botol ke " + t1.name + " di jalur " + (t1.lane < r.lane ? "kiri" : "kanan") + "!");
         if (r.isPlayer || nearPlayer(r.x)) AudioSys.throwBottle();
       } else if (n === 2) {
-        effects.push({ kind: "ring", x: r.x - 1.5, y: r.y + 0.5, t: 0, max: 0.55, col: "#4dd8ff" });
-        spawnBurst(r.x - 1.5, r.y + 0.5, "#4dd8ff");
-        var opps = opponentsOf(r);
-        for (var i = 0; i < opps.length; i++) {
-          var o = opps[i], dx = o.x - r.x, dy = o.y - r.y;
-          if (dx >= -11 && dx <= 2.5 && Math.abs(dy) < 4.5 && o.downT <= 0) {
-            o.speed *= 0.42;
-            if (!o.grounded) o.vx -= 7;
-            o.wobbleT = Math.max(o.wobbleT, 1.4);
-            if (o.isPlayer) game.shake = Math.max(game.shake, 0.6);
-            damageRacer(o, SKILL_DMG[2], r);
-          }
+        effects.push({ kind: "laneWave", x: r.x, y: r.y + 0.5, lane: r.lane, t: 0, max: 0.65, col: "#4dd8ff" });
+        spawnBurst(r.x, r.y + 0.5, "#4dd8ff", 26, r.laneVis, true);
+        for (var i = 0; i < targets.length; i++) {
+          var o = targets[i];
+          o.speed *= 0.42;
+          if (!o.grounded) o.vx -= 7;
+          o.wobbleT = Math.max(o.wobbleT, 1.4);
+          if (o.isPlayer) game.shake = Math.max(game.shake, 0.6);
+          damageRacer(o, SKILL_DMG[2], r);
         }
         if (r.isPlayer || nearPlayer(r.x)) AudioSys.shock();
         if (r.isPlayer) game.shake = Math.max(game.shake, 0.3);
       } else if (n === 3) {
+        var baseVx = r.grounded ? Math.cos(r.angle) * r.speed : r.vx;
         projectiles.push({
-          kind: "rocket", owner: r, target: target, dmg: SKILL_DMG[3],
-          x: r.x + 0.9, y: r.y + 1.4,
-          vx: baseVx + 14, vy: baseVy + 7,
-          ang: 0.4, va: 0, life: 4
+          kind: "rocket", owner: r, dmg: SKILL_DMG[3],
+          lane: r.lane, laneVis: r.lane,
+          x: r.x + 0.9, y: groundY(r.x + 0.9) + 1.15,
+          vx: Math.max(31, baseVx + 17), vy: 0,
+          ang: slopeAngle(r.x), va: 0, life: 4, travel: 0, trail: 0
         });
+        if (r.isPlayer) showToast("Roket menyusuri jalur " + LANE_NAMES[r.lane + 1].toLowerCase() + "!");
         if (r.isPlayer || nearPlayer(r.x)) AudioSys.rocket();
       }
       return true;
+    }
+
+    function hitByProjectile(p, o) {
+      var rocket = p.kind === "rocket";
+      effects.push({ kind: "boom", x: p.x, y: p.y, lane: o.laneVis, t: 0, max: rocket ? 0.75 : 0.55, col: rocket ? "#ff7847" : "#bfe8ff" });
+      spawnBurst(p.x, p.y, rocket ? "#ff7847" : "#bfe8ff", rocket ? 34 : 22, o.laneVis, true);
+      spawnBurst(p.x, p.y, "#ffd94d", rocket ? 18 : 10, o.laneVis, true);
+      o.wobbleT = Math.max(o.wobbleT, rocket ? 1.6 : 1.0);
+      o.speed *= rocket ? 0.35 : 0.82;
+      if (!o.grounded && rocket) o.vx *= 0.4;
+      if (p.owner.isPlayer || o.isPlayer) {
+        game.hitStop = Math.max(game.hitStop, rocket ? 0.09 : 0.05);
+        game.shake = Math.max(game.shake, rocket ? 0.7 : 0.4);
+      }
+      if (nearPlayer(p.x)) { if (rocket) AudioSys.explode(); else AudioSys.hit(); }
+      damageRacer(o, p.dmg, p.owner);
     }
 
     function stepProjectiles(dt) {
       for (var i = projectiles.length - 1; i >= 0; i--) {
         var p = projectiles[i];
         p.life -= dt;
-        if (p.kind === "bottle") {
-          p.vy -= 18 * dt;
-          p.ang += p.va * dt;
-        } else if (p.kind === "rocket") {
-          var tx = p.target.x, ty = p.target.y + 0.7;
-          var dx = tx - p.x, dy = ty - p.y;
-          var dist = Math.max(0.001, Math.hypot(dx, dy));
-          var spd = 33;
-          p.vx += (dx / dist * spd - p.vx) * Math.min(1, dt * 5);
-          p.vy += (dy / dist * spd - p.vy) * Math.min(1, dt * 5);
-          p.ang = Math.atan2(p.vy, p.vx);
-          particles.push({ x: p.x, y: p.y, vx: -p.vx * 0.15, vy: -p.vy * 0.15 + 1, life: 0.35, max: 0.35, size: 0.14, kind: "dust" });
-        }
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
         var dead = p.life <= 0;
-        // kena lawan?
-        var opps = opponentsOf(p.owner);
-        for (var j = 0; j < opps.length && !dead; j++) {
-          var o = opps[j];
-          var ddx = o.x - p.x, ddy = (o.y + 0.6) - p.y;
-          if (ddx * ddx + ddy * ddy < 2.6 && o.downT <= 0) {
-            effects.push({ kind: "boom", x: p.x, y: p.y, t: 0, max: p.kind === "rocket" ? 0.6 : 0.4, col: p.kind === "rocket" ? "#ff7847" : "#bfe8ff" });
-            spawnBurst(p.x, p.y, p.kind === "rocket" ? "#ff7847" : "#bfe8ff");
-            o.wobbleT = Math.max(o.wobbleT, p.kind === "rocket" ? 1.6 : 1.0);
-            o.speed *= p.kind === "rocket" ? 0.35 : 0.82;
-            if (!o.grounded && p.kind === "rocket") o.vx *= 0.4;
-            if (p.owner.isPlayer || o.isPlayer) {
-              game.hitStop = Math.max(game.hitStop, p.kind === "rocket" ? 0.09 : 0.05);
-              game.shake = Math.max(game.shake, p.kind === "rocket" ? 0.7 : 0.4);
+        if (p.kind === "bottle") {
+          // botol meluncur menyamping ke jalur target (terkunci di jalur itu)
+          p.t += dt / p.dur;
+          var k = Math.min(1, p.t);
+          p.x = lerp(p.sx, p.target.x, k);
+          p.y = lerp(p.sy, p.target.y + 0.7, k) + Math.sin(k * Math.PI) * 2.4;
+          p.laneVis = lerp(p.laneFrom, p.laneTo, k);
+          p.ang += p.va * dt;
+          p.trail -= dt;
+          if (p.trail <= 0) {
+            p.trail = 0.03;
+            particles.push({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 1.5, vy: (Math.random() - 0.5) * 1.5, life: 0.32, max: 0.32, size: 0.17, kind: "spark", col: "#bfe8ff", lane: p.laneVis });
+          }
+          if (k >= 1) {
+            var t = p.target;
+            if (t.downT <= 0 && !t.finished && t.lane === p.laneTo) {
+              hitByProjectile(p, t);
+            } else {
+              // lawan pindah jalur / sudah jatuh: botol melesat
+              effects.push({ kind: "boom", x: p.x, y: p.y, lane: p.laneVis, t: 0, max: 0.4, col: "#bfe8ff" });
+              spawnBurst(p.x, p.y, "#bfe8ff", 14, p.laneVis, true);
+              if (t.downT <= 0 && !t.finished) addFloater(t.x, t.y + 2.4, "MELESAT!", "#bfe8ff", 1.1, t.laneVis);
+              if (nearPlayer(p.x)) AudioSys.hit();
             }
-            if (nearPlayer(p.x)) { if (p.kind === "rocket") AudioSys.explode(); else AudioSys.hit(); }
-            damageRacer(o, p.dmg, p.owner);
             dead = true;
           }
-        }
-        if (!dead && p.y <= groundY(p.x) + 0.15) {
-          effects.push({ kind: "boom", x: p.x, y: p.y, t: 0, max: 0.35, col: "#c98d5e" });
-          spawnBurst(p.x, p.y, "#c98d5e");
-          if (p.kind === "rocket" && nearPlayer(p.x)) AudioSys.explode();
-          dead = true;
+        } else if (p.kind === "rocket") {
+          // roket menyusuri jalur penyerang, mengikuti bentuk trek ke depan
+          p.x += p.vx * dt;
+          p.travel += p.vx * dt;
+          p.y = groundY(p.x) + 1.15;
+          p.ang = slopeAngle(p.x);
+          p.trail -= p.vx * dt;
+          while (p.trail <= 0) {
+            p.trail += 0.55;
+            particles.push({ x: p.x - Math.cos(p.ang) * 0.9, y: p.y - Math.sin(p.ang) * 0.9, vx: -4 - Math.random() * 2, vy: 1.2 + Math.random() * 1.4, life: 0.7, max: 0.7, size: 0.3, kind: "smoke", lane: p.laneVis });
+            particles.push({ x: p.x - Math.cos(p.ang) * 0.7, y: p.y - Math.sin(p.ang) * 0.7, vx: -6, vy: 0.6, life: 0.4, max: 0.4, size: 0.2, kind: "spark", col: "#ff7847", lane: p.laneVis });
+          }
+          var opps = opponentsOf(p.owner);
+          for (var j = 0; j < opps.length && !dead; j++) {
+            var o = opps[j];
+            if (o.lane === p.lane && o.downT <= 0 &&
+                Math.abs(o.x - p.x) < 1.7 && Math.abs((o.y + 0.6) - p.y) < 2.8) {
+              hitByProjectile(p, o);
+              dead = true;
+            }
+          }
+          if (!dead && (p.travel > 78 || p.x >= TRACK_LEN - 1)) {
+            effects.push({ kind: "boom", x: p.x, y: p.y, lane: p.laneVis, t: 0, max: 0.55, col: "#ff7847" });
+            spawnBurst(p.x, p.y, "#ff7847", 24, p.laneVis, true);
+            if (nearPlayer(p.x)) AudioSys.explode();
+            dead = true;
+          }
         }
         if (dead) projectiles.splice(i, 1);
       }
@@ -1173,23 +1285,39 @@
         if (!c.finished && c.x >= TRACK_LEN) {
           c.finished = true;
           c.finishTime = game.time;
-          addFloater(c.x, c.y + 2.6, "FINISH!", "#ffd94d");
+          addFloater(c.x, c.y + 2.6, "FINISH!", "#ffd94d", 1.2, c.laneVis);
           if (!rider.finished) showToast(c.name + " sudah finish!");
         }
-        // pakai skill sesekali (tidak terlalu agresif)
+        // sesekali pindah jalur (mengejar posisi skill yang sah)
+        c.laneTimer -= dt;
+        if (c.laneTimer <= 0) {
+          c.laneTimer = 2.2 + Math.random() * 3.5;
+          if (c.downT <= 0 && !c.finished) {
+            var near = null, nearDx = 1e9, oppsL = opponentsOf(c);
+            for (var li = 0; li < oppsL.length; li++) {
+              var ldx = Math.abs(oppsL[li].x - c.x);
+              if (oppsL[li].downT <= 0 && ldx < nearDx) { near = oppsL[li]; nearDx = ldx; }
+            }
+            var desired = c.lane;
+            if (near && c.energy >= 50 && nearDx < 65) {
+              desired = near.lane; // sejajar untuk kejut / roket
+            } else if (near && c.energy >= 20 && nearDx < 22) {
+              // bersebelahan untuk botol
+              if (Math.abs(near.lane - c.lane) !== 1) desired = near.lane === 0 ? (Math.random() < 0.5 ? -1 : 1) : 0;
+            } else if (Math.random() < 0.55) {
+              desired = clamp(c.lane + (Math.random() < 0.5 ? -1 : 1), -1, 1);
+            }
+            if (desired !== c.lane) shiftLane(c, desired > c.lane ? 1 : -1);
+          }
+        }
+        // pakai skill sesekali, sesuai aturan jalur (tidak terlalu agresif)
         c.aiTimer -= dt;
         if (c.aiTimer <= 0) {
           c.aiTimer = 0.8 + Math.random() * 1.1;
           if (c.downT <= 0 && !c.finished && Math.random() < 0.55) {
-            var opps = opponentsOf(c), behind = false, aheadNear = false;
-            for (var j = 0; j < opps.length; j++) {
-              var dx = opps[j].x - c.x;
-              if (dx >= -11 && dx <= 2.5 && opps[j].downT <= 0) behind = true;
-              if (dx > 2 && dx < 28 && opps[j].downT <= 0) aheadNear = true;
-            }
-            if (c.energy >= 100 && nearestAhead(c, 60)) useSkill(c, 3);
-            else if (c.energy >= 50 && behind) useSkill(c, 2);
-            else if (c.energy >= 20 && aheadNear) useSkill(c, 1);
+            if (c.energy >= 100 && skillTarget(c, 3)) useSkill(c, 3);
+            else if (c.energy >= 50 && c.energy < 100 && skillTarget(c, 2)) useSkill(c, 2);
+            else if (c.energy >= 20 && c.energy < 50 && skillTarget(c, 1)) useSkill(c, 1);
           }
         }
       }
@@ -1207,8 +1335,8 @@
     }
 
     function respawn() {
-      var hp = Math.max(rider.hp, REVIVE_HP), energy = rider.energy;
-      resetRider(game.respawnX + 0.5);
+      var hp = Math.max(rider.hp, REVIVE_HP), energy = rider.energy, lane = rider.lane;
+      resetRider(game.respawnX + 0.5, lane);
       rider.hp = hp; rider.energy = energy;
       rider.invulnT = 1.5;
       ragdoll = [];
@@ -1216,10 +1344,12 @@
       hideBanner();
     }
 
-    function spawnBurst(x, y, col) {
-      for (var i = 0; i < 12; i++) {
-        particles.push({ x: x, y: y, vx: (Math.random() - 0.5) * 6, vy: Math.random() * 5, life: 0.55, max: 0.55, size: 0.09 + Math.random() * 0.1, kind: "spark", col: col });
+    function spawnBurst(x, y, col, count, lane, big) {
+      var n = count || 12, spread = big ? 10 : 6;
+      for (var i = 0; i < n; i++) {
+        particles.push({ x: x, y: y, vx: (Math.random() - 0.5) * spread, vy: Math.random() * (big ? 7.5 : 5), life: big ? 0.75 : 0.55, max: big ? 0.75 : 0.55, size: (0.09 + Math.random() * 0.1) * (big ? 2 : 1), kind: "spark", col: col, lane: lane || 0 });
       }
+      if (particles.length > 520) particles.splice(0, particles.length - 520);
     }
     function stepParticles(dt) {
       for (var i = particles.length - 1; i >= 0; i--) {
@@ -1376,6 +1506,24 @@
       }
       ctx.stroke();
       drawDecor(x0, x1);
+      // tiga garis panduan jalur mengikuti permukaan trek
+      var playerLane = rider ? rider.lane : 0;
+      ctx.lineCap = "round";
+      for (var li = -1; li <= 1; li++) {
+        var off = -li * 0.95;
+        var mine = li === playerLane && game.state !== "menu";
+        ctx.strokeStyle = mine ? "rgba(255,217,77,0.9)" : "rgba(255,255,255,0.38)";
+        ctx.lineWidth = mine ? Math.max(3, z * 0.2) : Math.max(2, z * 0.11);
+        ctx.setLineDash([z * 0.75, z * 0.55]);
+        ctx.lineDashOffset = -(cam.x * z) % (z * 1.3);
+        ctx.beginPath();
+        for (var lx2 = x0; lx2 <= x1; lx2 += 2.2) {
+          var lpx = sx(lx2), lpy = sy(groundY(lx2) + off + 0.06);
+          if (lx2 === x0) ctx.moveTo(lpx, lpy); else ctx.lineTo(lpx, lpy);
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
     }
 
     function drawDecor(x0, x1) {
@@ -1455,13 +1603,22 @@
 
     function drawBike(r) {
       var z = zoom();
-      var px = sx(r.x), py = sy(r.y);
+      var laneOff = -r.laneVis * 0.95; // kiri = jauh (atas layar), kanan = dekat (bawah)
+      var laneScale = 1 + r.laneVis * 0.1;
+      var px = sx(r.x), py = sy(r.y + laneOff);
+      // bayangan di permukaan jalur
+      var shY = sy(groundY(r.x) + laneOff + 0.04);
+      var airH = clamp((r.y - groundY(r.x)) / 6, 0, 1);
+      ctx.fillStyle = "rgba(20,40,20," + (0.32 - airH * 0.18) + ")";
+      ctx.beginPath();
+      ctx.ellipse(px, shY, z * 1.05 * laneScale * (1 - airH * 0.3), z * 0.16 * laneScale, 0, 0, TAU);
+      ctx.fill();
       ctx.save();
       ctx.translate(px, py);
       ctx.scale(1, -1); // dunia y-ke-atas
       if (r.invulnT > 0 && Math.floor(game.time * 10) % 2 === 0) ctx.globalAlpha = 0.45;
       ctx.rotate(r.angle + (r.wobbleT > 0 ? Math.sin(game.time * 26) * 0.09 * r.wobbleT : 0));
-      ctx.scale(z, z);
+      ctx.scale(z * laneScale, z * laneScale);
       ctx.lineCap = "round"; ctx.lineJoin = "round";
       var hw = WHEELBASE / 2;
       // roda (dua sampel roda)
@@ -1510,7 +1667,7 @@
       ctx.fillRect(shX - 0.06, shY + 0.19, 0.28, 0.035);
       ctx.restore();
       // nama + health bar kecil di atas pembalap
-      var lx = sx(r.x), ly = sy(r.y) - z * 2.15;
+      var lx = px, ly = py - z * 2.15 * laneScale;
       if (lx > -60 && lx < view.w + 60) {
         ctx.font = "800 " + Math.max(10, z * 0.55) + "px Rubik, sans-serif";
         ctx.textAlign = "center";
@@ -1550,8 +1707,10 @@
       var z = zoom();
       for (var i = 0; i < particles.length; i++) {
         var p = particles[i], a = clamp(p.life / p.max, 0, 1);
-        ctx.fillStyle = p.kind === "dust" ? "rgba(190,160,120," + (a * 0.55) + ")" : (p.col || "#ffd94d");
-        ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), Math.max(1.5, p.size * z * (p.kind === "dust" ? (1.6 - a * 0.6) : 1)), 0, TAU); ctx.fill();
+        ctx.fillStyle = p.kind === "dust" ? "rgba(190,160,120," + (a * 0.55) + ")"
+          : p.kind === "smoke" ? "rgba(125,135,145," + (a * 0.5) + ")" : (p.col || "#ffd94d");
+        var grow = (p.kind === "dust" || p.kind === "smoke") ? (1.9 - a * 0.9) : 1;
+        ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y - (p.lane || 0) * 0.95), Math.max(1.5, p.size * z * grow), 0, TAU); ctx.fill();
       }
     }
 
@@ -1616,13 +1775,14 @@
       var z = zoom();
       for (var i = 0; i < projectiles.length; i++) {
         var p = projectiles[i];
-        var px = sx(p.x), py = sy(p.y);
-        if (px < -60 || px > view.w + 60) continue;
+        var px = sx(p.x), py = sy(p.y - (p.laneVis || 0) * 0.95);
+        if (px < -80 || px > view.w + 80) continue;
         ctx.save();
         ctx.translate(px, py);
         if (p.kind === "bottle") {
           ctx.rotate(-p.ang);
-          var s = z * 0.5;
+          ctx.shadowColor = "rgba(127,212,193,0.95)"; ctx.shadowBlur = 16;
+          var s = z * 0.98;
           ctx.fillStyle = "#7fd4c1";
           ctx.strokeStyle = "#2a7a68"; ctx.lineWidth = 1.6;
           ctx.beginPath();
@@ -1635,13 +1795,14 @@
           ctx.fillRect(-s * 0.32, -s * 0.12, s * 0.64, s * 0.34); // label
         } else { // roket
           ctx.rotate(-p.ang);
-          var rs = z * 0.85;
+          ctx.shadowColor = "rgba(255,120,71,0.95)"; ctx.shadowBlur = 18;
+          var rs = z * 1.45;
           ctx.fillStyle = "#ff7847"; // api ekor
           ctx.beginPath();
           ctx.moveTo(-rs * 0.75, 0);
-          ctx.lineTo(-rs * (1.25 + Math.random() * 0.4), rs * 0.22);
+          ctx.lineTo(-rs * (1.7 + Math.random() * 0.6), rs * 0.3);
           ctx.lineTo(-rs * 0.95, 0);
-          ctx.lineTo(-rs * (1.25 + Math.random() * 0.4), -rs * 0.22);
+          ctx.lineTo(-rs * (1.7 + Math.random() * 0.6), -rs * 0.3);
           ctx.closePath(); ctx.fill();
           ctx.fillStyle = "#e8edf2"; // badan
           ctx.strokeStyle = "#8d99a6"; ctx.lineWidth = 1.6;
@@ -1664,26 +1825,56 @@
       var z = zoom();
       for (var i = 0; i < effects.length; i++) {
         var e = effects[i], k = e.t / e.max;
-        var px = sx(e.x), py = sy(e.y);
-        if (e.kind === "ring") {
+        var off = -(e.lane || 0) * 0.95;
+        var px = sx(e.x), py = sy(e.y + off);
+        if (e.kind === "laneWave") {
+          // gelombang kejut besar menyusuri jalur penyerang, dua arah
+          var R = 2 + k * 13;
+          ctx.globalAlpha = (1 - k) * 0.55;
+          ctx.strokeStyle = e.col;
+          ctx.lineWidth = Math.max(4, z * 0.4 * (1 - k * 0.5));
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          for (var wx = e.x - R; wx <= e.x + R; wx += 1.6) {
+            var wpx = sx(wx), wpy = sy(groundY(wx) + off + 0.18);
+            if (wx === e.x - R) ctx.moveTo(wpx, wpy); else ctx.lineTo(wpx, wpy);
+          }
+          ctx.stroke();
+          ctx.globalAlpha = 1 - k;
+          ctx.lineWidth = Math.max(3, z * 0.3 * (1 - k * 0.4));
+          [-R, 0, R].forEach(function (d) {
+            var ex = sx(e.x + d), ey = sy(groundY(e.x + d) + off + 1.05);
+            var rr = 0.55 + k * 0.85;
+            ctx.beginPath();
+            ctx.ellipse(ex, ey, z * (d === 0 ? 1.35 : 0.95) * rr, z * 2.5 * rr, 0, 0, TAU);
+            ctx.stroke();
+          });
+          ctx.globalAlpha = 1;
+        } else if (e.kind === "ring") {
           ctx.strokeStyle = e.col;
           ctx.globalAlpha = 1 - k;
           ctx.lineWidth = Math.max(2, z * 0.22 * (1 - k));
           ctx.beginPath(); ctx.arc(px, py, (1 + k * 10) * z, 0, TAU); ctx.stroke();
           ctx.beginPath(); ctx.arc(px, py, (0.5 + k * 6.5) * z, 0, TAU); ctx.stroke();
           ctx.globalAlpha = 1;
-        } else { // boom
-          var R = (0.6 + k * 2.6) * z;
+        } else { // boom besar: kilatan + gumpalan + cincin
+          var R2 = (0.9 + k * 4.4) * z;
+          ctx.globalAlpha = (1 - k) * 0.9;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(px, py, R2 * 0.5, 0, TAU); ctx.fill();
           ctx.globalAlpha = 1 - k;
           ctx.fillStyle = e.col;
-          for (var j = 0; j < 8; j++) {
-            var a = j * TAU / 8 + k * 1.5;
+          for (var j = 0; j < 12; j++) {
+            var a = j * TAU / 12 + k * 1.5;
             ctx.beginPath();
-            ctx.arc(px + Math.cos(a) * R * 0.55, py + Math.sin(a) * R * 0.55, R * 0.34, 0, TAU);
+            ctx.arc(px + Math.cos(a) * R2 * 0.58, py + Math.sin(a) * R2 * 0.58, R2 * 0.36, 0, TAU);
             ctx.fill();
           }
           ctx.fillStyle = "#ffd94d";
-          ctx.beginPath(); ctx.arc(px, py, R * 0.42, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.arc(px, py, R2 * 0.46, 0, TAU); ctx.fill();
+          ctx.strokeStyle = e.col;
+          ctx.lineWidth = Math.max(3, z * 0.24 * (1 - k));
+          ctx.beginPath(); ctx.arc(px, py, R2 * 1.05, 0, TAU); ctx.stroke();
           ctx.globalAlpha = 1;
         }
       }
@@ -1692,13 +1883,13 @@
     function drawFloaters() {
       var z = zoom();
       ctx.textAlign = "center";
-      ctx.font = "800 " + Math.max(13, z * 0.85) + "px Rubik, sans-serif";
       for (var i = 0; i < floaters.length; i++) {
         var f = floaters[i];
+        ctx.font = "800 " + Math.max(13, z * 0.85 * (f.size || 1)) + "px Rubik, sans-serif";
         ctx.globalAlpha = clamp(1 - f.t / f.max, 0, 1);
         ctx.shadowColor = "rgba(0,0,0,0.65)"; ctx.shadowBlur = 4;
         ctx.fillStyle = f.col;
-        ctx.fillText(f.text, sx(f.x), sy(f.y));
+        ctx.fillText(f.text, sx(f.x), sy(f.y - (f.lane || 0) * 0.95));
       }
       ctx.globalAlpha = 1; ctx.shadowBlur = 0;
     }
@@ -1710,7 +1901,7 @@
         var px = sx(c.x);
         if (px >= 24 && px <= view.w - 24) continue;
         var ahead = px > view.w - 24;
-        var mx = ahead ? view.w - 26 : 26;
+        var mx = ahead ? view.w - 48 : 48;
         var my = clamp(sy(c.y) + (i - 1) * 62, 96, view.h - 170);
         var dist = Math.round(Math.abs(c.x - rider.x));
         ctx.save();
@@ -1726,7 +1917,8 @@
         ctx.shadowColor = "rgba(0,0,0,0.65)"; ctx.shadowBlur = 4;
         ctx.fillStyle = "#ffffff";
         ctx.fillText(c.name, 0, -20);
-        ctx.fillText(dist + " m", 0, 28);
+        ctx.font = "800 10px Rubik, sans-serif";
+        ctx.fillText(dist + " m • " + LANE_NAMES[c.lane + 1], 0, 28);
         ctx.shadowBlur = 0;
         // health mini di bawah panah
         ctx.fillStyle = "rgba(10,30,18,0.65)"; ctx.fillRect(-17, 33, 34, 6);
@@ -1754,9 +1946,11 @@
       if (game.state !== "menu") {
         drawTubes(t);
         drawEffects();
-        for (var ci = 0; ci < coms.length; ci++) drawBike(coms[ci]);
+        var racersDraw = coms.slice();
+        if (game.state !== "crashed") racersDraw.push(rider);
+        racersDraw.sort(function (a, b) { return a.laneVis - b.laneVis; });
+        for (var ci = 0; ci < racersDraw.length; ci++) drawBike(racersDraw[ci]);
         if (game.state === "crashed") drawRagdoll();
-        else drawBike(rider);
         drawProjectiles();
       }
       drawParticles();
@@ -1807,6 +2001,7 @@
       });
       hud.classList.toggle("on", !id && game.state !== "menu");
       el("touchControls").classList.toggle("on", !id && game.state !== "menu");
+      el("laneControls").classList.toggle("on", !id && game.state !== "menu");
     }
 
     function startRace(seed, freshSeed) {
@@ -1861,8 +2056,15 @@
       var en = clamp(Math.round(rider.energy), 0, 100);
       el("enFill").style.width = en + "%";
       el("enVal").textContent = en + "%";
+      el("hudLane").textContent = LANE_NAMES[rider.lane + 1];
       for (var si = 1; si <= 3; si++) {
-        el("skillBtn" + si).classList.toggle("ready", en >= SKILL_COST[si] && rider.downT <= 0);
+        var btn = el("skillBtn" + si);
+        var enough = en >= SKILL_COST[si] && rider.downT <= 0;
+        var hasTarget = enough && skillTargets(rider, si).length > 0;
+        btn.classList.toggle("ready", hasTarget);
+        btn.classList.toggle("notarget", enough && !hasTarget);
+        btn.title = !enough ? ("Butuh " + SKILL_COST[si] + "% energi")
+          : hasTarget ? "Ada target — siap serang!" : noTargetMsg(si);
       }
       var pct = clamp(rider.x / TRACK_LEN * 100, 0, 100);
       el("progressFill").style.width = pct + "%";
@@ -1924,6 +2126,9 @@
       var k = e.key.toLowerCase();
       if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
       keys[k] = true;
+      // ketuk A/D atau panah kiri/kanan: pindah jalur (tahan tetap rem/kayuh)
+      if ((k === "a" || k === "arrowleft") && game.state === "playing" && !e.repeat) shiftLane(rider, -1);
+      if ((k === "d" || k === "arrowright") && game.state === "playing" && !e.repeat) shiftLane(rider, 1);
       if (k === "r" && (game.state === "playing" || game.state === "crashed")) respawn();
       if (k === "m") toggleMute();
       if ((k === "1" || k === "2" || k === "3") && game.state === "playing" && !e.repeat) {
@@ -1946,6 +2151,13 @@
       b.addEventListener("pointerleave", off);
       b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     }
+    [["tcLaneLeft", -1], ["tcLaneRight", 1]].forEach(function (pair) {
+      el(pair[0]).addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        AudioSys.init();
+        if (game.state === "playing") { shiftLane(rider, pair[1]); updateHUD(); }
+      });
+    });
     bindTouch("tcLeanBack", "leanBack");
     bindTouch("tcLeanFwd", "leanFwd");
     bindTouch("tcBrake", "brake");
