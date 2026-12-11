@@ -207,17 +207,22 @@
       #chipChar { padding: 0.22rem 0.7rem 0.22rem 0.3rem; }
       #hudFace { width: 2rem; height: 2rem; border-radius: 50%; background: #dcefe0; border: 2px solid rgba(255,255,255,0.5); flex: none; }
       #chipEnergy { min-width: 7.2rem; }
-      .energy-track {
-        width: 5.6rem; height: 0.62rem; border-radius: 999px;
+      #chipHealth { min-width: 7.2rem; }
+      .bar-track {
+        position: relative; width: 5.6rem; height: 0.68rem; border-radius: 999px;
         background: rgba(255,255,255,0.18); overflow: hidden; flex: none;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25);
       }
-      #energyFill {
-        height: 100%; width: 0%;
-        background: linear-gradient(90deg, #37b6ff, #7CFC98);
-        border-radius: 999px; transition: width 0.15s ease;
-      }
+      .bar-fill { display: block; height: 100%; width: 100%; border-radius: 999px; transition: width 0.15s ease, background-color 0.15s ease; }
+      #healthFill { background: #57cc5e; }
+      #chipHealth.warn #healthFill { background: #ffd23f; }
+      #chipHealth.danger { border-color: #ff5a47; box-shadow: 0 0 12px rgba(255, 90, 71, 0.55); }
+      #chipHealth.danger #healthFill { background: #ff5a47; }
+      #energyFill { width: 0%; background: linear-gradient(90deg, #37b6ff, #7CFC98); }
       #chipEnergy.full #energyFill { background: linear-gradient(90deg, #ffd23f, #ff7847); }
       #chipEnergy.full { border-color: #ffd23f; box-shadow: 0 0 12px rgba(255, 210, 63, 0.65); }
+      .energy-tick { position: absolute; top: -2px; bottom: -2px; width: 2px; background: rgba(10,25,12,0.75); z-index: 2; }
+      .bar-val { font-family: "Bungee", "Nunito", sans-serif; font-size: 0.82rem; min-width: 2.1rem; text-align: right; }
 
       /* ---------- Tombol skill sentuh ---------- */
       .t-cluster.skills { gap: 0.45rem; }
@@ -225,9 +230,23 @@
         width: 3.4rem; height: 3.4rem; flex-direction: column; line-height: 1.02;
         font-size: 0.95rem; background: rgba(20, 40, 80, 0.62);
       }
-      .t-btn.skill small { font-size: 0.52rem; letter-spacing: 0.04em; opacity: 0.85; }
+      .t-btn.skill small { font-size: 0.5rem; letter-spacing: 0.02em; opacity: 0.85; white-space: nowrap; }
       .t-btn.skill.cd { opacity: 0.42; }
       .t-btn.skill.ready { background: rgba(255, 183, 3, 0.8); color: #2a1503; border-color: #ffd23f; box-shadow: 0 0 14px rgba(255, 210, 63, 0.7); }
+      .t-btn.skill.notarget { border: 3px dashed #ffd23f; background: rgba(90, 62, 0, 0.72); color: #ffe9a8; opacity: 1; }
+      .t-btn.skill .no-target { display: none; font-size: 0.72rem; line-height: 0.8; color: #ffd23f; }
+      .t-btn.skill.notarget .no-target { display: block; }
+      .link-btn { display: inline-block; text-decoration: none; text-align: center; }
+      #toast {
+        position: absolute; left: 50%; bottom: calc(6.4rem + env(safe-area-inset-bottom));
+        transform: translateX(-50%) translateY(0.4rem);
+        max-width: min(92vw, 30rem); padding: 0.45rem 0.9rem; border-radius: 999px;
+        background: rgba(6, 24, 13, 0.82); border: 1px solid rgba(255,210,63,0.65);
+        color: #fff8e7; font-weight: 900; font-size: 0.88rem; text-align: center;
+        opacity: 0; pointer-events: none; transition: opacity 0.15s ease, transform 0.15s ease;
+        z-index: 5;
+      }
+      #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
       @media (max-width: 600px) {
         .t-btn { width: 3.1rem; height: 3.1rem; font-size: 1.05rem; }
         .t-btn.wide { width: 3.5rem; height: 3.5rem; }
@@ -235,8 +254,9 @@
         .t-cluster { gap: 0.4rem; }
         .t-cluster.skills { gap: 0.3rem; }
         #chipChar .val { font-size: 0.82rem; }
-        #chipEnergy { min-width: 0; }
-        .energy-track { width: 3.6rem; }
+        #chipEnergy, #chipHealth { min-width: 0; }
+        .bar-track { width: 3.6rem; }
+        .bar-val { min-width: 1.7rem; font-size: 0.72rem; }
       }
 
       /* ---------- Penanda nama skill ---------- */
@@ -367,7 +387,8 @@
           <span class="chip"><span><small>JARAK</small><span class="val" id="hudDist">0</span> m</span></span>
           <span class="chip"><span><small>SKOR</small><span class="val" id="hudScore">0</span></span></span>
           <span class="chip"><span class="coin-dot"></span><span class="val" id="hudCoins">0</span></span>
-          <span class="chip" id="chipEnergy"><span><small>ENERGI SKILL 3</small></span><span class="energy-track"><span id="energyFill" style="display:block"></span></span></span>
+          <span class="chip" id="chipHealth"><span><small>NYAWA</small></span><span class="bar-track"><span class="bar-fill" id="healthFill"></span></span><span class="bar-val" id="healthVal">100</span></span>
+          <span class="chip" id="chipEnergy"><span><small>ENERGI</small></span><span class="bar-track"><span class="bar-fill" id="energyFill"></span><span class="energy-tick" style="left:20%"></span><span class="energy-tick" style="left:50%"></span></span><span class="bar-val" id="energyVal">0%</span></span>
           <span class="hud-spacer"></span>
           <button class="icon-btn" id="btnPause" aria-label="Jeda">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
@@ -387,6 +408,7 @@
 
       <!-- Teriakan skill -->
       <div id="shout"></div>
+      <div id="toast" role="status" aria-live="polite"></div>
 
       <!-- Touch controls -->
       <div id="touch">
@@ -395,9 +417,9 @@
           <button class="t-btn" id="tRight" aria-label="Pindah jalur ke kanan">▶</button>
         </div>
         <div class="t-cluster skills">
-          <button class="t-btn skill" id="tSkill1" aria-label="Skill 1"><span>J<br /><small>SKILL 1</small></span></button>
-          <button class="t-btn skill" id="tSkill2" aria-label="Skill 2"><span>K<br /><small>SKILL 2</small></span></button>
-          <button class="t-btn skill" id="tSkill3" aria-label="Skill 3"><span>L<br /><small>SKILL 3</small></span></button>
+          <button class="t-btn skill" id="tSkill1" aria-label="Skill 1, biaya 20 energi, hanya lawan di jalur kiri atau kanan"><span>J·20<br /><small>SKILL 1</small><span class="no-target">⊘</span></span></button>
+          <button class="t-btn skill" id="tSkill2" aria-label="Skill 2, biaya 50 energi, hanya lawan satu jalur"><span>K·50<br /><small>SKILL 2</small><span class="no-target">⊘</span></span></button>
+          <button class="t-btn skill" id="tSkill3" aria-label="Skill 3, biaya 100 energi, meluncur mengikuti jalurmu ke lawan satu jalur di depan"><span>L·100<br /><small>SKILL 3</small><span class="no-target">⊘</span></span></button>
         </div>
         <div class="t-cluster">
           <button class="t-btn" id="tBrake" aria-label="Rem"><span>▼<br /><small>REM</small></span></button>
@@ -409,7 +431,7 @@
       <div class="overlay" id="menu">
         <div class="panel">
           <h1 class="game-title">GABUT'ers<br />SUNGAI BAUNG <span class="kabur">KABUR!</span></h1>
-          <p class="tagline">Turun gunung kamera belakang — meluncur sejauh-jauhnya, pungut koin, hindari rintangan!</p>
+          <p class="tagline">Turun gunung kamera belakang — balapan 2.500 m lawan 3 COM, rebut tabung energi, serang sesuai jalur, dan capai garis finish!</p>
           <div class="diff-box">
             <small>MODE KESULITAN</small>
             <div class="diff-grid" id="diffGrid">
@@ -424,6 +446,7 @@
             <button class="btn secondary" id="btnChars">UBAH KARAKTER</button>
             <button class="btn secondary" id="btnArena">ARENA &amp; EFEK</button>
             <button class="btn secondary" id="btnHow">CARA BERMAIN</button>
+            <a class="btn secondary link-btn" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/">← KEMBALI KE MENU FIGHTING</a>
           </div>
           <div class="best-box">
             <small>REKOR TERBAIK</small>
@@ -537,15 +560,17 @@
             <li><b>Pindah jalur:</b> <kbd>◀</kbd> <kbd>▶</kbd> atau <kbd>A</kbd> <kbd>D</kbd> — di HP: sapu kiri/kanan atau tombol panah. Pesepeda <b>tidak bisa keluar dari badan jalan</b> — menempel tepi jalan memercikkan gesekan!</li>
             <li><b>Lompat:</b> <kbd>▲</kbd> / <kbd>W</kbd> / <kbd>Spasi</kbd> — bisa melompati kayu &amp; pembatas, tapi <b>batu besar tidak bisa dilompati</b>, harus menghindar!</li>
             <li><b>Rem:</b> tahan <kbd>▼</kbd> / <kbd>S</kbd> untuk melambat sesaat sebelum tikungan tajam.</li>
-            <li><b>Skill 1</b> <kbd>J</kbd>: ayunan senjata menghancurkan <b>satu rintangan</b> tepat di depan di jalurmu.</li>
-            <li><b>Skill 2</b> <kbd>K</kbd>: proyektil karakter melesat ke depan menghancurkan rintangan (yang bertubi-tubi menyebar ke <b>3 jalur</b>).</li>
-            <li><b>Skill 3</b> <kbd>L</kbd>: butuh <b>energi penuh</b> — summon karakter menabrak semua rintangan di depan selama beberapa detik. Energi terisi dari koin &amp; bonus NYARIS.</li>
-            <li>Rintangan yang hancur oleh skill = <b>+30 poin</b>. Menabrak tanpa skill tetap membuat jatuh!</li>
-            <li><b>Koin:</b> pungut deretan koin emas, tiap koin <b>+10 poin</b>.</li>
-            <li><b>Bonus NYARIS!:</b> lewat sangat dekat di samping rintangan tanpa menabrak = <b>+25 poin</b>.</li>
-            <li><b>Skor</b> = jarak (meter) + koin + bonus nyaris + rintangan hancur. Kecepatan naik sendiri seiring jarak — makin jauh, makin ngebut!</li>
-            <li>Menabrak rintangan = jatuh dan permainan selesai. Di tikungan, sepedamu terdorong ke luar — lawan dengan pindah jalur!</li>
-            <li><b>Lawan COM:</b> pembalap komputer ikut berlomba dan sesekali menyerang dengan skill mereka — serangan yang kena membuatmu melambat sesaat. Hindari dengan pindah jalur!</li>
+            <li><b>Nyawa:</b> kamu dan tiap COM punya nyawa <b>100</b>. Nyawa berkurang saat menabrak rintangan dan kena skill lawan. Kalau habis, pembalap <b>jatuh dan melambat drastis ±2,5 detik</b> (tidak bisa pindah jalur/skill), lalu bangun dengan nyawa <b>40</b> dan kebal sesaat berkedip.</li>
+            <li><b>Tabung energi jatuh:</b> energi <b>hanya</b> dari tabung acak yang jatuh berparasut — biru kecil <b>10%</b>, hijau <b>30%</b>, ungu <b>50%</b>, emas besar <b>100%</b>. Sentuh untuk mengambil; COM bisa merebutnya!</li>
+            <li><b>Skill 1</b> <kbd>J</kbd> (20 energi): <b>hanya</b> lawan di jalur <b>kiri/kananmu</b>.</li>
+            <li><b>Skill 2</b> <kbd>K</kbd> (50 energi): <b>hanya</b> lawan <b>satu jalur</b> denganmu; proyektil besar karakter juga menghancurkan rintangan yang dilewatinya.</li>
+            <li><b>Skill 3</b> <kbd>L</kbd> (100 energi): summon besar meluncur <b>mengikuti jalurmu</b> ke depan dan hanya mengenai lawan pada jalur itu, sambil menghancurkan rintangan di jalurnya.</li>
+            <li>Tanpa target yang sah, skill <b>ditolak dan energi tidak berkurang</b>. Tombol skill bergaris putus kuning bertanda <b>⊘</b> bila energi cukup tapi belum ada target.</li>
+            <li>Rintangan yang hancur oleh skill = <b>+30 poin</b>; menjatuhkan COM (KO) = <b>+150 poin</b>.</li>
+            <li><b>Koin:</b> pungut deretan koin emas, tiap koin <b>+10 poin</b>. <b>Bonus NYARIS!</b> lewat sangat dekat di samping rintangan = <b>+25 poin</b>. Koin dan bonus tidak lagi mengisi energi.</li>
+            <li><b>Balapan &amp; peta:</b> capai garis finish <b>2.500 m</b>. Peta kecil di kanan menunjukkan posisimu, COM, tabung energi, posisi balapan, dan jarak tersisa ke finish.</li>
+            <li><b>Skor</b> = jarak (meter) + koin + bonus nyaris + rintangan hancur + KO. Di tikungan, sepedamu terdorong ke luar — lawan dengan pindah jalur!</li>
+            <li><b>Lawan COM:</b> 3 pembalap komputer berlomba, merebut tabung, menghindari rintangan, dan menyerang dengan aturan jalur yang sama. Pindah jalur untuk menghindar!</li>
             <li><b>Mode &amp; arena:</b> pilih mode kesulitan di menu utama; atur rintangan, latar &amp; efek suasana (badai, romantis, perang, salju, kembang api) di menu ARENA &amp; EFEK. Mode <b>Training (Di Ospek Dulu)</b> tanpa game over — menabrak hanya memperlambat, pas untuk latihan skill.</li>
           </ul>
           <div class="btn-row">
@@ -558,11 +583,13 @@
       <!-- GAME OVER -->
       <div class="overlay" id="over" hidden>
         <div class="panel">
-          <h2 class="over-title">💥 JATUH!</h2>
+          <h2 class="over-title" id="overTitle">🏁 FINISH!</h2>
           <div class="new-record" id="newRecord">★ REKOR BARU! ★</div>
           <div class="stat-grid">
+            <div class="stat"><small>POSISI AKHIR</small><span class="v gold" id="ovPos">—</span></div>
             <div class="stat"><small>SKOR AKHIR</small><span class="v gold" id="ovScore">0</span></div>
             <div class="stat"><small>JARAK</small><span class="v" id="ovDist">0 m</span></div>
+            <div class="stat"><small>COM DIJATUHKAN (KO)</small><span class="v" id="ovKO">0×</span></div>
             <div class="stat"><small>KOIN</small><span class="v" id="ovCoins">0</span></div>
             <div class="stat"><small>NYARIS!</small><span class="v" id="ovNear">0×</span></div>
           </div>
@@ -573,6 +600,7 @@
           <div class="btn-row">
             <button class="btn" id="btnAgain">↻ MAIN LAGI</button>
             <button class="btn secondary" id="btnMenu">MENU</button>
+            <a class="btn secondary link-btn" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/">← KEMBALI KE MENU FIGHTING</a>
           </div>
         </div>
       </div>
@@ -585,6 +613,7 @@
           <div class="btn-row">
             <button class="btn" id="btnResume">▶ LANJUT</button>
             <button class="btn secondary" id="btnPauseMenu">MENU</button>
+            <a class="btn secondary link-btn" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/">← KEMBALI KE MENU FIGHTING</a>
           </div>
         </div>
       </div>
@@ -683,6 +712,11 @@ const AudioSys = {
   skill() { this.tone(340, 880, 0.16, 'triangle', 0.16); this.noiseBurst(0.12, 3000, 0.10); },
   summonSound() { this.tone(180, 720, 0.4, 'sawtooth', 0.14); this.tone(720, 1080, 0.3, 'square', 0.08, 0.12); },
   scrape() { this.noiseBurst(0.07, 4200, 0.06); },
+  pickup(big) { this.tone(big ? 660 : 880, big ? 1320 : 1174, 0.16, 'triangle', 0.16); this.tone(1320, 1760, 0.18, 'sine', 0.12, 0.07); },
+  reject() { this.tone(220, 165, 0.13, 'square', 0.08); },
+  hit() { this.noiseBurst(0.22, 1500, 0.34); this.tone(240, 70, 0.2, 'square', 0.18); },
+  explode() { this.noiseBurst(0.55, 650, 0.55); this.tone(150, 38, 0.5, 'sawtooth', 0.28); this.tone(720, 180, 0.28, 'triangle', 0.12, 0.03); },
+  knockdown() { this.noiseBurst(0.45, 800, 0.45); this.tone(300, 55, 0.45, 'sawtooth', 0.22); },
   click() { this.tone(520, 660, 0.07, 'triangle', 0.12); },
   count(final) { this.tone(final ? 880 : 440, final ? 1180 : 440, final ? 0.3 : 0.12, 'square', 0.12); },
   setMuted(m) {
@@ -869,16 +903,26 @@ function saveSettings() {
 /* ---------------- lawan COM & efek guncangan ---------------- */
 let rivals = [], atkProjectiles = [], invulnT = 0, shakeT = 0;
 
-/* ---------------- state skill ---------------- */
+/* ---------------- balapan tempur: nyawa, energi, tabung, skill ---------------- */
 const ROAD_LIMIT = 0.78;        // batas tegas badan jalan (relatif setengah lebar jalan)
-const SKILL1_CD = 1.3, SKILL2_CD = 3.2, SUMMON_DUR = 5;
-let energy = 0;                 // 0..100 — penuh untuk Skill 3
-let cd1 = 0, cd2 = 0, meleeT = 0;
+const FINISH_DIST = 2500;       // garis finish (meter)
+const WORLD_PER_M = 600;        // 1 meter jarak = 600 unit dunia (sesuai skala distM)
+const SKILL_COST = [0, 20, 50, 100];
+const SKILL_DMG = [0, 12, 22, 45];
+const SKILL_RANGE = [0, 18, 22, 75]; // meter
+const DOWN_TIME = 2.5, REVIVE_HP = 40;
+const SKILL1_CD = 1.0, SKILL2_CD = 1.6, SUMMON_DUR = 5;
+let energy = 0;                 // energi pemain 0..100, HANYA dari tabung jatuh
+let playerHealth = 100, playerDownT = 0, playerDownDir = 1, koCount = 0;
+let finishCounter = 0, playerFinishPlace = 0, hitStopT = 0, toastT = 0;
+let cd1 = 0, cd2 = 0, cd3 = 0, meleeT = 0, meleeDir = 1;
 let destroyedCount = 0;
-let projectiles = [];           // {z, offset, kind, spin}
+let projectiles = [];           // serangan skill pemain & COM (digabung)
+let canisters = [], canisterTimer = 1.1;
+let explosions = [];            // ledakan besar di dunia {z, offset, t, max, color, size}
 let debris = [];                // {z, offset, dx, dy, vy, life, color, size}
-let sparks = [];                // partikel gesekan tepi jalan (ruang layar) {x,y,vx,vy,life}
-let summon = null;              // {kind, t, offset}
+let sparks = [];                // partikel layar {x,y,vx,vy,life,color,size}
+let summon = null;              // serangan Skill 3 pemain yang sedang meluncur
 let disaster = null;            // khusus TECHNO-WANDRI: {type, t, cycle}
 const DISASTERS = [
   { id: 'badai', label: 'BADAI!' },
@@ -900,6 +944,12 @@ function showShout(text) {
   el.textContent = text;
   el.classList.add('on');
   shoutT = 1.25;
+}
+function showToast(text) {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  el.classList.add('on');
+  toastT = 1.7;
 }
 
 /* ---------------- pembuatan jalan prosedural ---------------- */
@@ -985,18 +1035,28 @@ function resetWorld() {
   jumpY = 0; jumpVel = 0; squash = 0; pedal = 0; lean = 0; braking = false;
   distM = 0; coinsGot = 0; nearCount = 0; score = 0;
   prevPlayerSeg = -1; crashT = 0; floaters = []; streaks = [];
-  energy = 0; cd1 = 0; cd2 = 0; meleeT = 0; destroyedCount = 0;
-  projectiles = []; debris = []; sparks = []; summon = null; disaster = null;
-  // lawan COM: 3 pembalap komputer dari karakter lain, posisi acak di depan
+  energy = 0; playerHealth = 100; playerDownT = 0; koCount = 0;
+  finishCounter = 0; playerFinishPlace = 0; hitStopT = 0; toastT = 0;
+  document.getElementById('toast').classList.remove('on');
+  cd1 = 0; cd2 = 0; cd3 = 0; meleeT = 0; destroyedCount = 0;
+  projectiles = []; canisters = []; canisterTimer = 1.1; explosions = [];
+  debris = []; sparks = []; summon = null; disaster = null;
+  // lawan COM: 3 pembalap komputer dari karakter lain, berbaris dekat garis start
   atkProjectiles = []; invulnT = 0; shakeT = 0;
   rivals = [];
   const rPool = CHARS.filter(c => c.id !== char.id);
+  const startGaps = [7, 3, -4], startLanes = [0, 2, 1];
   for (let i = 0; i < 3 && rPool.length; i++) {
     const rc = rPool.splice(Math.floor(Math.random() * rPool.length), 1)[0];
+    const ln = startLanes[i % startLanes.length];
+    const gap = startGaps[i % startGaps.length] + rand(-1, 1);
     rivals.push({
-      ch: rc, z: 1200 + i * 3000 + rand(0, 1500),
-      offset: choice(LANES_X), targetOffset: choice(LANES_X),
-      speedF: rand(0.94, 1.04), atkT: rand(5, 10), wob: rand(0, 6)
+      ch: rc, distM: gap, z: PLAYER_Z + gap * WORLD_PER_M,
+      lane: ln, targetLane: ln, offset: LANES_X[ln], targetOffset: LANES_X[ln],
+      health: 100, energy: 0, downT: 0, invulnT: 0, skillCd: 0,
+      vel: 0, speedF: rand(0.94, 1.04), aiT: rand(0.7, 1.6), laneT: rand(1.5, 3.5),
+      wob: rand(0, 6), lastObsSeg: -1, finished: false, finishPlace: 0,
+      screenX: null, screenY: null, screenSize: 0
     });
   }
   addRoad(30, 30, 30, 0, 0); // jalan pembuka lurus & rata
@@ -1298,7 +1358,14 @@ function drawCyclist(cx, baseY, s, opts) {
 
   ctx.save();
   ctx.translate(cx, baseY - jumpPx);
-  if (opts.crashT > 0) {
+  if (opts.downT > 0) {
+    // jatuh melambat: badan terguling miring di jalan, lalu perlahan bangun
+    const remain = clamp(opts.downT / DOWN_TIME, 0, 1);
+    const fall = Math.sin(Math.min(1, (1 - remain) * 3) * Math.PI * 0.5);
+    const rise = opts.downT < 0.55 ? (0.55 - opts.downT) / 0.55 : 0;
+    ctx.translate((opts.downDir || 1) * s * 0.16 * fall * (1 - rise), -s * 0.03 * fall);
+    ctx.rotate((opts.downDir || 1) * 1.18 * fall * (1 - rise) + Math.sin(time * 18) * 0.035 * fall);
+  } else if (opts.crashT > 0) {
     const t = opts.crashT;
     ctx.translate(Math.sin(t * 3) * s * 0.2, -Math.sin(Math.min(t * Math.PI, Math.PI)) * s * 0.55);
     ctx.rotate(t * 7.5);
@@ -1424,6 +1491,22 @@ function drawCyclist(cx, baseY, s, opts) {
     // rambut pendek polos (Herman)
     ctx.fillStyle = char.hair;
     ctx.beginPath(); ctx.arc(0, -92.5 * u, 8.2 * u, Math.PI, Math.PI * 2); ctx.fill();
+  }
+  if (opts.downT > 0) {
+    // bintang pusing berputar di atas kepala saat jatuh
+    ctx.fillStyle = '#ffd23f';
+    ctx.strokeStyle = 'rgba(122,45,0,0.8)'; ctx.lineWidth = Math.max(1, 1.4 * u);
+    for (let i = 0; i < 3; i++) {
+      const a = time * 5 + i * Math.PI * 2 / 3;
+      const sx = Math.cos(a) * 13 * u, sy = -104 * u + Math.sin(a) * 4 * u;
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++) {
+        const rr = (k % 2 === 0 ? 4.6 : 2) * u, aa = -Math.PI / 2 + k * Math.PI / 5;
+        const px = sx + Math.cos(aa) * rr, py = sy + Math.sin(aa) * rr;
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
   }
   ctx.restore();
 }
@@ -1625,6 +1708,97 @@ function drawSummon(kind, x, y, w, t) {
     ctx.strokeRect(-w * 0.5, -h, w, h * 0.78);
   }
   ctx.restore();
+}
+
+/* ---------------- tabung energi, ledakan, health bar COM ---------------- */
+const CANISTER_DEFS = {
+  10: { color: '#29b6e8', dark: '#14719c', worldW: 540 },
+  30: { color: '#37b24d', dark: '#1e6b30', worldW: 700 },
+  50: { color: '#9b59d0', dark: '#5e2a8a', worldW: 880 },
+  100: { color: '#f5a623', dark: '#a35b00', worldW: 1180 }
+};
+function drawCanister(can, x, y, w) {
+  const def = CANISTER_DEFS[can.value] || CANISTER_DEFS[10];
+  const lift = (1 - can.fall) * w * 2.7 + Math.sin(time * 3 + can.phase) * w * 0.05;
+  const cy = y - lift;
+  // bayangan di jalan makin jelas saat tabung mendekat tanah
+  ctx.fillStyle = 'rgba(0,0,0,' + (0.12 + can.fall * 0.22) + ')';
+  ctx.beginPath(); ctx.ellipse(x, y, w * (0.22 + can.fall * 0.2), w * 0.055, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.save();
+  ctx.translate(x, cy);
+  ctx.rotate(Math.sin(time * 2.4 + can.phase) * 0.16 * (1 - can.fall * 0.55));
+  if (can.fall < 0.98) {
+    // parasut besar
+    ctx.fillStyle = def.color;
+    ctx.beginPath(); ctx.arc(0, -w * 0.72, w * 0.58, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    ctx.beginPath(); ctx.arc(0, -w * 0.72, w * 0.34, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,35,25,0.75)'; ctx.lineWidth = Math.max(1, w * 0.025);
+    for (const px of [-0.52, -0.18, 0.18, 0.52]) {
+      ctx.beginPath(); ctx.moveTo(px * w, -w * 0.72); ctx.lineTo(px * w * 0.42, -w * 0.28); ctx.stroke();
+    }
+  }
+  // badan tabung
+  const bw = w * 0.52, bh = w * 0.78;
+  const grad = ctx.createLinearGradient(-bw / 2, 0, bw / 2, 0);
+  grad.addColorStop(0, def.dark); grad.addColorStop(0.35, def.color); grad.addColorStop(0.62, '#ffffff'); grad.addColorStop(0.78, def.color); grad.addColorStop(1, def.dark);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(-bw / 2, -bh, bw, bh, bw * 0.18); else ctx.rect(-bw / 2, -bh, bw, bh);
+  ctx.fill();
+  ctx.strokeStyle = def.dark; ctx.lineWidth = Math.max(1.2, w * 0.035); ctx.stroke();
+  ctx.fillStyle = def.dark;
+  ctx.fillRect(-bw / 2, -bh, bw, bh * 0.14);
+  ctx.fillRect(-bw / 2, -bh * 0.16, bw, bh * 0.16);
+  // label persen besar
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = 'rgba(10,25,12,0.65)'; ctx.lineWidth = Math.max(2, w * 0.055);
+  ctx.font = '400 ' + Math.round(w * (can.value >= 100 ? 0.34 : 0.42)) + 'px Bungee, Nunito, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const label = can.value + '%';
+  ctx.strokeText(label, 0, -bh * 0.52);
+  ctx.fillText(label, 0, -bh * 0.52);
+  ctx.restore();
+}
+function drawExplosion(ex, x, y, w) {
+  const p = clamp(ex.t / ex.max, 0, 1);
+  const r = w * (0.25 + p * 1.05);
+  ctx.save();
+  ctx.translate(x, y - w * 0.42);
+  ctx.globalAlpha = 1 - p * 0.85;
+  ctx.fillStyle = ex.color;
+  ctx.beginPath();
+  for (let i = 0; i < 16; i++) {
+    const a = i * Math.PI / 8 + ex.spin;
+    const rr = r * (i % 2 === 0 ? 1 : 0.48);
+    const px = Math.cos(a) * rr, py = Math.sin(a) * rr * 0.82;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff3b0';
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+  ctx.lineWidth = Math.max(2, w * 0.045);
+  ctx.beginPath(); ctx.arc(0, 0, r * 1.12, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+function drawMiniHealth(x, y, w, health) {
+  const h = Math.max(5, w * 0.11);
+  ctx.fillStyle = 'rgba(6,24,13,0.72)';
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x - w / 2, y, w, h, h / 2); else ctx.rect(x - w / 2, y, w, h);
+  ctx.fill();
+  ctx.fillStyle = health > 50 ? '#57cc5e' : (health > 25 ? '#ffd23f' : '#ff5a47');
+  const fw = Math.max(0, w * clamp(health, 0, 100) / 100);
+  if (fw > 1) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - w / 2, y, fw, h, h / 2); else ctx.rect(x - w / 2, y, fw, h);
+    ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x - w / 2, y, w, h, h / 2); else ctx.rect(x - w / 2, y, w, h);
+  ctx.stroke();
 }
 
 /* ---------------- latar langit & pegunungan ---------------- */
@@ -2026,6 +2200,20 @@ function render() {
     renderSegment(seg.p1.screen.x, seg.p1.screen.y, seg.p1.screen.w,
                   seg.p2.screen.x, seg.p2.screen.y, seg.p2.screen.w,
                   band, Math.floor(seg.index / RUMBLE) % 2 === 0);
+    // garis finish kotak-kotak melintasi jalan pada 2.500 m
+    if (seg.index === Math.floor((PLAYER_Z + FINISH_DIST * WORLD_PER_M) / SEG_LEN)) {
+      for (let row = 0; row < 2; row++) {
+        const t1 = row * 0.5, t2 = t1 + 0.5;
+        const y1 = lerp(seg.p1.screen.y, seg.p2.screen.y, t1), y2 = lerp(seg.p1.screen.y, seg.p2.screen.y, t2);
+        const cx1 = lerp(seg.p1.screen.x, seg.p2.screen.x, t1), cx2 = lerp(seg.p1.screen.x, seg.p2.screen.x, t2);
+        const hw1 = lerp(seg.p1.screen.w, seg.p2.screen.w, t1), hw2 = lerp(seg.p1.screen.w, seg.p2.screen.w, t2);
+        for (let col = 0; col < 10; col++) {
+          const a1 = -1 + col * 0.2, a2 = a1 + 0.2;
+          poly(cx1 + a1 * hw1, y1, cx1 + a2 * hw1, y1, cx2 + a2 * hw2, y2, cx2 + a1 * hw2, y2,
+               (row + col) % 2 === 0 ? '#ffffff' : '#15181d');
+        }
+      }
+    }
     maxy = seg.p2.screen.y;
     drawn.push(seg);
   }
@@ -2052,15 +2240,15 @@ function render() {
       drawSprite(spr, sx, sy, sw);
       ctx.restore();
     }
-    // FX skill di segmen ini: proyektil, puing, summon
+    // FX di segmen ini: serangan skill, tabung energi, ledakan, puing
     const fxHere = [];
     for (const p of projectiles) if (Math.floor(p.z / SEG_LEN) === seg.index) fxHere.push({ o: p, kind: 'proj' });
-    for (const p of atkProjectiles) if (Math.floor(p.z / SEG_LEN) === seg.index) fxHere.push({ o: p, kind: 'atk' });
+    for (const c of canisters) if (Math.floor(c.z / SEG_LEN) === seg.index) fxHere.push({ o: c, kind: 'canister' });
+    for (const e of explosions) if (Math.floor(e.z / SEG_LEN) === seg.index) fxHere.push({ o: e, kind: 'explosion' });
     for (const d of debris) if (Math.floor(d.z / SEG_LEN) === seg.index) fxHere.push({ o: d, kind: 'debris' });
-    if (summon && Math.floor((position + PLAYER_Z + SUMMON_AHEAD) / SEG_LEN) === seg.index) fxHere.push({ o: summon, kind: 'summon' });
     for (const fx of fxHere) {
       const o = fx.o;
-      const zRef = fx.kind === 'proj' ? o.z : (fx.kind === 'debris' ? o.z : position + PLAYER_Z + SUMMON_AHEAD);
+      const zRef = o.z;
       const pct = clamp((zRef - seg.p1.world.z) / SEG_LEN, 0, 1);
       const sc = lerp(seg.p1.screen.scale, seg.p2.screen.scale, pct);
       const fxX = lerp(seg.p1.screen.x, seg.p2.screen.x, pct) + sc * o.offset * ROAD_W * W / 2;
@@ -2068,39 +2256,45 @@ function render() {
       if (fxY > seg.clip + 4) continue;
       ctx.save();
       if (fxY > seg.clip) { ctx.beginPath(); ctx.rect(0, 0, W, seg.clip); ctx.clip(); }
-      if (fx.kind === 'proj' || fx.kind === 'atk') {
-        const pw = (o.kind === 'batu' ? 620 : 520) * sc * W / 2;
+      if (fx.kind === 'canister') {
+        const cw = CANISTER_DEFS[o.value].worldW * sc * W / 2;
+        if (cw > 3) drawCanister(o, fxX, fxY, cw);
+      } else if (fx.kind === 'explosion') {
+        const ew = o.size * sc * W / 2;
+        if (ew > 3) drawExplosion(o, fxX, fxY, ew);
+      } else if (fx.kind === 'proj') {
+        // gambar serangan BESAR + cahaya: Skill 1 senjata, Skill 2 proyektil, Skill 3 summon
+        const baseW = o.skill === 3
+          ? (o.kind === 'komputer' ? 1900 : o.kind === 'elang' ? 1350 : 1650)
+          : (o.skill === 2 ? (o.kind === 'batu' ? 1150 : 1020) : 900);
+        const pw = baseW * sc * W / 2;
         if (pw > 2) {
+          const lift = o.skill === 3 && o.kind === 'elang' ? pw * 0.85 : 0;
+          const glow = ctx.createRadialGradient(fxX, fxY - lift - pw * 0.42, pw * 0.05, fxX, fxY - lift - pw * 0.42, pw * 0.85);
+          glow.addColorStop(0, o.skill === 3 ? 'rgba(255,120,71,0.55)' : 'rgba(255,210,63,0.5)');
+          glow.addColorStop(1, 'rgba(255,120,71,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(fxX, fxY - lift - pw * 0.42, pw * 0.85, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(0,0,0,0.25)';
+          ctx.beginPath(); ctx.ellipse(fxX, fxY, pw * 0.34, pw * 0.05, 0, 0, Math.PI * 2); ctx.fill();
           if (o.img && o.img.complete && o.img.naturalWidth > 0) {
             ctx.save();
-            ctx.translate(fxX, fxY - pw * 0.4);
-            ctx.rotate(o.spin);
+            ctx.translate(fxX, fxY - lift - pw * 0.42);
+            ctx.rotate(o.skill === 3 ? Math.sin(time * 7 + o.spin) * 0.06 : o.spin);
             const ih2 = pw * o.img.naturalHeight / o.img.naturalWidth;
             ctx.drawImage(o.img, -pw / 2, -ih2 / 2, pw, ih2);
             ctx.restore();
+          } else if (o.skill === 3) {
+            drawSummon(o.kind, fxX, fxY - lift, pw, time);
           } else {
-            drawProjectile(o.kind, fxX, fxY - pw * 0.15, pw, o.spin);
+            drawProjectile(o.kind, fxX, fxY - pw * 0.12, pw, o.spin);
           }
         }
       } else if (fx.kind === 'debris') {
-        const dw = 130 * o.size * sc * W / 2;
+        const dw = 170 * o.size * sc * W / 2;
         if (dw > 1) {
           ctx.fillStyle = o.color;
           ctx.fillRect(fxX - dw / 2, fxY - o.dy * sc * H * 0.5 - dw / 2, dw, dw);
-        }
-      } else {
-        const swd = (o.kind === 'komputer' ? 1500 : o.kind === 'elang' ? 900 : 1150) * sc * W / 2;
-        if (swd > 3) {
-          const lift = o.kind === 'elang' ? swd * 0.85 : 0;
-          // bayangan summon di tanah
-          ctx.fillStyle = 'rgba(0,0,0,0.25)';
-          ctx.beginPath(); ctx.ellipse(fxX, fxY, swd * 0.34, swd * 0.05, 0, 0, Math.PI * 2); ctx.fill();
-          if (o.img && o.img.complete && o.img.naturalWidth > 0) {
-            const ih3 = swd * o.img.naturalHeight / o.img.naturalWidth;
-            ctx.drawImage(o.img, fxX - swd / 2, fxY - lift - ih3, swd, ih3);
-          } else {
-            drawSummon(o.kind, fxX, fxY - lift, swd, time);
-          }
         }
       }
       ctx.restore();
@@ -2114,20 +2308,29 @@ function render() {
       const ry = lerp(seg.p1.screen.y, seg.p2.screen.y, pct);
       const rs = 882 * rsc * H / 2;
       if (rs < 9 || ry > seg.clip + 4) continue;
+      r.screenX = rx; r.screenY = ry; r.screenSize = rs;
       ctx.save();
       if (ry > seg.clip) { ctx.beginPath(); ctx.rect(0, 0, W, seg.clip); ctx.clip(); }
+      if (r.invulnT > 0 && r.downT <= 0 && Math.floor(time * 12) % 2 === 0) ctx.globalAlpha = 0.45;
       const prevChar = char;
       char = r.ch;
-      drawCyclist(rx, ry, rs, { lean: clamp((r.targetOffset - r.offset) * 0.5, -0.2, 0.2), jumpPx: 0, pedal: time * 9 + r.wob * 3, crashT: 0, squashT: 0 });
+      drawCyclist(rx, ry, rs, {
+        lean: clamp((r.targetOffset - r.offset) * 0.5, -0.2, 0.2), jumpPx: 0,
+        pedal: r.downT > 0 ? r.wob : time * 9 + r.wob * 3,
+        crashT: 0, squashT: 0, downT: r.downT, downDir: r.downDir || 1
+      });
       char = prevChar;
-      // label nama COM di atas kepalanya
+      ctx.globalAlpha = 1;
+      // label nama + health bar kecil di atas kepala COM
       ctx.font = '800 ' + Math.round(clamp(rs * 0.17, 9, 22)) + 'px Nunito, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,25,12,0.7)';
-      const lbl = r.ch.name + ' (COM)';
-      ctx.strokeText(lbl, rx, ry - rs * 1.05);
-      ctx.fillStyle = '#ffe9a8';
-      ctx.fillText(lbl, rx, ry - rs * 1.05);
+      const lbl = r.ch.name + ' (COM)' + (r.downT > 0 ? ' • JATUH' : '');
+      const labelY = ry - rs * 1.16;
+      ctx.strokeText(lbl, rx, labelY);
+      ctx.fillStyle = r.downT > 0 ? '#ff9d5c' : '#ffe9a8';
+      ctx.fillText(lbl, rx, labelY);
+      drawMiniHealth(rx, labelY + 3, clamp(rs * 0.72, 34, 96), r.health);
       ctx.restore();
     }
   }
@@ -2154,22 +2357,24 @@ function render() {
   const pBaseY = H * 0.94;
   const pSize = clamp(H * 0.42, 150, 430);
   const jumpPx = jumpY * (H * 0.00042);
-  if (invulnT > 0 && Math.floor(time * 12) % 2 === 0) ctx.globalAlpha = 0.45;
+  if (invulnT > 0 && playerDownT <= 0 && Math.floor(time * 12) % 2 === 0) ctx.globalAlpha = 0.45;
   drawCyclist(pcx, pBaseY, pSize, {
     lean: state === 'crash' ? 0 : lean,
     jumpPx, pedal,
     crashT: state === 'crash' ? crashT : 0,
-    squashT: squash > 0 ? squash : 0
+    squashT: squash > 0 ? squash : 0,
+    downT: playerDownT, downDir: playerDownDir
   });
   ctx.globalAlpha = 1;
   // ayunan senjata Skill 1
   if (meleeT > 0 && state === 'play') {
-    const prog = 1 - meleeT / 0.3;
-    const wx = pcx + pSize * 0.30, wy = pBaseY - jumpPx - pSize * 0.52;
-    const ang = -2.2 + prog * 2.6;
+    const prog = 1 - meleeT / 0.34;
+    const wx = pcx + meleeDir * pSize * 0.30, wy = pBaseY - jumpPx - pSize * 0.52;
+    const ang = meleeDir * (-2.2 + prog * 2.6);
     ctx.save();
     ctx.translate(wx, wy);
-    ctx.rotate(ang);
+    ctx.scale(meleeDir * 1.55, 1.55);
+    ctx.rotate(-2.2 + prog * 2.6);
     const wu = pSize / 100;
     if (char.s1Img && char.s1Img.complete && char.s1Img.naturalWidth > 0) {
       const iw = 36 * wu, ih = iw * char.s1Img.naturalHeight / char.s1Img.naturalWidth;
@@ -2214,16 +2419,21 @@ function render() {
       ctx.beginPath(); ctx.arc(14 * wu, 0, (4 + prog * 15) * wu, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.restore();
-    // busur ayunan
-    ctx.strokeStyle = 'rgba(255,255,255,' + (0.5 * (1 - prog)) + ')';
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(pcx + pSize * 0.1, pBaseY - jumpPx - pSize * 0.5, pSize * 0.42, -0.5 + prog * 0.9, 0.15 + prog * 0.9); ctx.stroke();
+    // busur ayunan besar ke arah lawan di jalur kiri/kanan
+    ctx.strokeStyle = 'rgba(255,210,63,' + (0.85 * (1 - prog)) + ')';
+    ctx.lineWidth = Math.max(5, pSize * 0.035);
+    ctx.lineCap = 'round';
+    const arcC = pcx + meleeDir * pSize * 0.12;
+    const a1 = meleeDir > 0 ? -0.75 + prog * 1.15 : Math.PI + 0.75 - prog * 1.15;
+    const a2 = meleeDir > 0 ? 0.05 + prog * 1.15 : Math.PI - 0.05 - prog * 1.15;
+    ctx.beginPath(); ctx.arc(arcC, pBaseY - jumpPx - pSize * 0.5, pSize * 0.62, Math.min(a1, a2), Math.max(a1, a2)); ctx.stroke();
   }
   // percikan gesekan tepi jalan
   for (const sp of sparks) {
-    ctx.globalAlpha = clamp(sp.life / 0.2, 0, 1);
-    ctx.fillStyle = '#ffd76a';
-    ctx.fillRect(sp.x - 1.6, sp.y - 1.6, 3.2, 3.2);
+    ctx.globalAlpha = clamp(sp.life / 0.35, 0, 1);
+    ctx.fillStyle = sp.color || '#ffd76a';
+    const ss = sp.size || 3.2;
+    ctx.fillRect(sp.x - ss / 2, sp.y - ss / 2, ss, ss);
     ctx.globalAlpha = 1;
   }
   // efek bencana TECHNO-WANDRI (selama MODE BENCANA TOTAL)
@@ -2234,7 +2444,7 @@ function render() {
   // teks melayang (+10, NYARIS! +25, dst)
   for (const f of floaters) {
     ctx.globalAlpha = clamp(f.life / 0.35, 0, 1);
-    ctx.font = '400 ' + Math.round(clamp(H * 0.038, 18, 34)) + 'px Bungee, Nunito, sans-serif';
+    ctx.font = '400 ' + Math.round(clamp(H * 0.038, 18, 34) * (f.size || 1)) + 'px Bungee, Nunito, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(20,40,10,0.65)';
     const fy = f.y - (1 - f.life / f.max) * H * 0.09;
@@ -2243,15 +2453,303 @@ function render() {
     ctx.fillText(f.text, f.x, fy);
     ctx.globalAlpha = 1;
   }
+  drawMinimap();
+}
+
+/* ---------------- peta kecil (minimap) ---------------- */
+function racePosition() {
+  let pos = 1;
+  for (const r of rivals) {
+    if (r.finished && !playerFinishPlace) pos++;
+    else if (!r.finished && !playerFinishPlace && r.distM > distM) pos++;
+    else if (r.finished && playerFinishPlace && r.finishPlace < playerFinishPlace) pos++;
+  }
+  return pos;
+}
+function drawMinimap() {
+  if (state !== 'play' && state !== 'count' && state !== 'pause' && state !== 'crash') return;
+  const pw = W < 520 ? 66 : 84;
+  const ph = clamp(H * 0.42, 205, 330);
+  const px = W - pw - 10;
+  const py = clamp(H * 0.17, 86, Math.max(86, H - ph - 120));
+  const remain = Math.max(0, FINISH_DIST - distM);
+  ctx.save();
+  // panel tembus pandang di sisi kanan
+  ctx.fillStyle = 'rgba(6,24,13,0.68)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(px, py, pw, ph, 14); else ctx.rect(px, py, pw, ph);
+  ctx.fill(); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffd23f';
+  ctx.font = '400 13px Bungee, Nunito, sans-serif';
+  ctx.fillText('PETA', px + pw / 2, py + 15);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 11px Nunito, sans-serif';
+  ctx.fillText('POSISI ' + racePosition() + '/' + (rivals.length + 1), px + pw / 2, py + 32);
+
+  const mapX = px + 17, mapW = pw - 25;
+  const mapY = py + 48, mapH = ph - 92;
+  const laneX = ln => mapX + (ln + 0.5) * mapW / 3;
+  // badan jalan 3 jalur pada peta
+  ctx.fillStyle = 'rgba(255,255,255,0.13)';
+  ctx.fillRect(mapX, mapY, mapW, mapH);
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 3; i++) {
+    ctx.beginPath(); ctx.moveTo(mapX + i * mapW / 3, mapY); ctx.lineTo(mapX + i * mapW / 3, mapY + mapH); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255,210,63,0.35)';
+  ctx.setLineDash([4, 5]);
+  for (let ln = 0; ln < 3; ln++) {
+    ctx.beginPath(); ctx.moveTo(laneX(ln), mapY); ctx.lineTo(laneX(ln), mapY + mapH); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // jendela peta ±80 m di sekitar pemain; pemain di 62% tinggi peta
+  const WINDOW_M = 80;
+  const playerMapY = mapY + mapH * 0.62;
+  const yForDist = d => playerMapY - (d - distM) / WINDOW_M * (mapH * 0.62);
+  const inWindow = d => Math.abs(d - distM) <= WINDOW_M * 1.08;
+  // garis finish
+  if (inWindow(FINISH_DIST)) {
+    const fy = clamp(yForDist(FINISH_DIST), mapY + 4, mapY + mapH - 4);
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = i % 2 ? '#15181d' : '#ffffff';
+      ctx.fillRect(mapX + i * mapW / 6, fy - 3, mapW / 6, 6);
+    }
+    ctx.fillStyle = '#ffd23f'; ctx.font = '900 8px Nunito, sans-serif';
+    ctx.fillText('FINISH', px + pw / 2 + 4, fy - 9);
+  } else if (remain > 0) {
+    ctx.fillStyle = '#ffd23f';
+    ctx.beginPath();
+    ctx.moveTo(px + pw / 2 + 4, mapY + 3);
+    ctx.lineTo(px + pw / 2 - 2, mapY + 12);
+    ctx.lineTo(px + pw / 2 + 10, mapY + 12);
+    ctx.closePath(); ctx.fill();
+  }
+  // tabung energi
+  for (const c of canisters) {
+    if (!inWindow(c.distM)) continue;
+    const cx = laneX(c.lane), cy = clamp(yForDist(c.distM), mapY + 7, mapY + mapH - 7);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = CANISTER_DEFS[c.value].color;
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2;
+    const s = c.value >= 100 ? 7 : c.value >= 50 ? 6 : 5;
+    ctx.fillRect(-s / 2, -s / 2, s, s); ctx.strokeRect(-s / 2, -s / 2, s, s);
+    ctx.restore();
+    if (c.value >= 50) {
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 7px Nunito, sans-serif';
+      ctx.fillText(c.value + '%', cx, cy - 8);
+    }
+  }
+  // COM
+  for (const r of rivals) {
+    if (!inWindow(r.distM)) continue;
+    const cx = laneX(clamp(Math.round(r.offset / 0.64) + 1, 0, 2));
+    const cy = clamp(yForDist(r.distM), mapY + 8, mapY + mapH - 8);
+    ctx.fillStyle = r.downT > 0 ? '#ff5a47' : r.ch.accent;
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 8px Nunito, sans-serif';
+    ctx.fillText(r.ch.name.charAt(0), cx, cy + 0.5);
+  }
+  // pemain: segitiga emas berkedip saat jatuh
+  const pcx = laneX(laneTarget);
+  ctx.fillStyle = playerDownT > 0 && Math.floor(time * 8) % 2 === 0 ? '#ff5a47' : '#ffd23f';
+  ctx.strokeStyle = '#7a2d00'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(pcx, playerMapY - 10); ctx.lineTo(pcx - 8, playerMapY + 7); ctx.lineTo(pcx + 8, playerMapY + 7);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#2a1503'; ctx.font = '900 8px Nunito, sans-serif';
+  ctx.fillText('KAMU', pcx, playerMapY + 15);
+  // rel progres keseluruhan balapan di sisi kiri panel
+  const railX = px + 8;
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(railX, mapY + mapH); ctx.lineTo(railX, mapY); ctx.stroke();
+  const prog = clamp(distM / FINISH_DIST, 0, 1);
+  ctx.strokeStyle = '#ffd23f';
+  ctx.beginPath(); ctx.moveTo(railX, mapY + mapH); ctx.lineTo(railX, mapY + mapH * (1 - prog)); ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(railX - 4, mapY - 2, 8, 4);
+  // jarak tersisa
+  ctx.fillStyle = '#bfe3c6'; ctx.font = '900 8px Nunito, sans-serif';
+  ctx.fillText('FINISH', px + pw / 2, py + ph - 29);
+  ctx.fillStyle = '#ffffff'; ctx.font = '400 13px Bungee, Nunito, sans-serif';
+  ctx.fillText(fmt(remain) + ' m', px + pw / 2, py + ph - 14);
+  ctx.restore();
 }
 
 /* ---------------- logika permainan ---------------- */
-function addFloater(text, color, x, y) {
-  floaters.push({ text, color: color || '#ffd23f', x: x != null ? x : W / 2, y: y != null ? y : H * 0.55, life: 1.1, max: 1.1 });
+function addFloater(text, color, x, y, size) {
+  floaters.push({ text, color: color || '#ffd23f', x: x != null ? x : W / 2, y: y != null ? y : H * 0.55, life: 1.15, max: 1.15, size: size || 1 });
 }
 
-/* ---------------- SKILL ---------------- */
-function gainEnergy(n) { energy = clamp(energy + n * DIFF.energyMul, 0, 100); }
+/* ---------------- entitas balapan (pemain = 'player', COM = objek rival) ---------------- */
+function entName(ent) { return ent === 'player' ? char.name : ent.ch.name; }
+function entChar(ent) { return ent === 'player' ? char : ent.ch; }
+function entDist(ent) { return ent === 'player' ? distM : ent.distM; }
+function entLane(ent) { return ent === 'player' ? laneTarget : clamp(Math.round(ent.offset / 0.64) + 1, 0, 2); }
+function entOffset(ent) { return ent === 'player' ? playerX : ent.offset; }
+function entZ(ent) { return PLAYER_Z + entDist(ent) * WORLD_PER_M; }
+function entHealth(ent) { return ent === 'player' ? playerHealth : ent.health; }
+function entEnergy(ent) { return ent === 'player' ? energy : ent.energy; }
+function entDown(ent) { return ent === 'player' ? playerDownT > 0 : ent.downT > 0; }
+function entFinished(ent) { return ent === 'player' ? playerFinishPlace > 0 : ent.finished; }
+function setEntEnergy(ent, v) {
+  v = clamp(v, 0, 100);
+  if (ent === 'player') energy = v; else ent.energy = v;
+}
+function entScreenPos(ent) {
+  if (ent === 'player') return { x: W / 2, y: H * 0.48, size: clamp(H * 0.42, 150, 430) };
+  if (ent.screenX != null && Math.abs(ent.distM - distM) < 45) return { x: ent.screenX, y: ent.screenY - ent.screenSize * 0.75, size: ent.screenSize };
+  return { x: W / 2, y: H * 0.34, size: 120 };
+}
+function spawnExplosion(z, offset, color, size) {
+  explosions.push({ z, offset, t: 0, max: 0.62, color: color || '#ff7847', size: size || 1300, spin: rand(0, Math.PI) });
+  for (let i = 0; i < 16; i++) {
+    debris.push({
+      z, offset: offset + rand(-0.1, 0.1), dx: rand(-0.55, 0.55), dy: rand(0, 90),
+      vy: rand(180, 620), life: rand(0.45, 0.9),
+      color: choice(['#ffd23f', '#ff7847', '#ffffff', color || '#ff7847']), size: rand(0.7, 1.5)
+    });
+  }
+}
+function burstAtScreen(x, y, color, count) {
+  for (let i = 0; i < (count || 22); i++) {
+    const a = rand(0, Math.PI * 2), sp = rand(70, 360);
+    sparks.push({
+      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 90,
+      life: rand(0.3, 0.75), color: choice(['#ffd23f', '#ff7847', '#ffffff', color || '#ff7847']),
+      size: rand(3, 7)
+    });
+  }
+}
+function knockDown(ent, source) {
+  const pos = entScreenPos(ent);
+  if (ent === 'player') {
+    playerHealth = 0; playerDownT = DOWN_TIME; playerDownDir = Math.random() < 0.5 ? -1 : 1;
+    speed = Math.min(speed, 2600);
+    shakeT = Math.max(shakeT, 0.45);
+    showSkillName('JATUH!');
+    showToast('Nyawa habis — melambat, bangun sebentar lagi…');
+  } else {
+    ent.health = 0; ent.downT = DOWN_TIME; ent.downDir = Math.random() < 0.5 ? -1 : 1;
+    ent.vel = Math.min(ent.vel || 0, 2200);
+    if (source === 'player') {
+      koCount++;
+      hitStopT = Math.max(hitStopT, 0.09);
+      shakeT = Math.max(shakeT, 0.4);
+      showToast('KO! ' + ent.ch.name + ' jatuh melambat!');
+    } else if (Math.abs(ent.distM - distM) < 45) {
+      showToast(ent.ch.name + ' jatuh!');
+    }
+  }
+  addFloater('JATUH!', '#ffd23f', pos.x, pos.y - 34, 1.45);
+  spawnExplosion(entZ(ent), entOffset(ent), '#c98d5e', 1250);
+  burstAtScreen(pos.x, pos.y, '#c98d5e', 26);
+  AudioSys.knockdown();
+}
+function damageEnt(ent, amt, source) {
+  if (state !== 'play' || entDown(ent) || entFinished(ent)) return false;
+  if (ent === 'player' ? invulnT > 0 : ent.invulnT > 0) return false;
+  if (ent === 'player') playerHealth = Math.max(0, playerHealth - amt);
+  else ent.health = Math.max(0, ent.health - amt);
+  const pos = entScreenPos(ent);
+  addFloater('-' + amt, '#ff5a47', pos.x, pos.y, 1.55);
+  burstAtScreen(pos.x, pos.y + 20, '#ff7847', amt >= 45 ? 38 : 24);
+  if (entHealth(ent) <= 0) knockDown(ent, source);
+  else if (ent === 'player') shakeT = Math.max(shakeT, 0.3);
+  return true;
+}
+function reviveEnt(ent) {
+  const pos = entScreenPos(ent);
+  if (ent === 'player') {
+    playerHealth = REVIVE_HP; invulnT = 2;
+    showToast('Bangun! Nyawa ' + REVIVE_HP + ' — kebal sesaat');
+  } else {
+    ent.health = REVIVE_HP; ent.invulnT = 2;
+  }
+  addFloater('BANGUN! ' + REVIVE_HP, '#7CFC98', pos.x, pos.y - 20, 1.25);
+}
+function updateDownTimers(dt) {
+  if (playerDownT > 0) {
+    playerDownT -= dt;
+    if (playerDownT <= 0) { playerDownT = 0; reviveEnt('player'); }
+  }
+  for (const r of rivals) {
+    if (r.invulnT > 0) r.invulnT -= dt;
+    if (r.skillCd > 0) r.skillCd -= dt;
+    if (r.downT > 0) {
+      r.downT -= dt;
+      if (r.downT <= 0) { r.downT = 0; reviveEnt(r); }
+    }
+  }
+}
+
+/* ---------------- tabung energi jatuh acak ---------------- */
+function rollCanisterValue() {
+  const v = Math.random();
+  if (v < 0.55) return 10;
+  if (v < 0.80) return 30;
+  if (v < 0.94) return 50;
+  return 100;
+}
+function spawnCanister(force) {
+  let anchorDist = distM;
+  if (!force && rivals.length && Math.random() < 0.38) anchorDist = choice(rivals).distM;
+  const d = clamp(anchorDist + rand(34, 78), 18, FINISH_DIST - 12);
+  if (d <= distM + 8 && !force) return null;
+  const laneIdx = randInt(0, 2);
+  const can = {
+    distM: d, z: PLAYER_Z + d * WORLD_PER_M, lane: laneIdx,
+    offset: LANES_X[laneIdx], value: rollCanisterValue(),
+    fall: 0, life: 9, phase: rand(0, Math.PI * 2)
+  };
+  canisters.push(can);
+  return can;
+}
+function pickupCanister(ent, can) {
+  const before = entEnergy(ent);
+  setEntEnergy(ent, before + can.value);
+  const pos = entScreenPos(ent);
+  addFloater('+' + can.value + '% ENERGI', CANISTER_DEFS[can.value].color, pos.x, pos.y - 46, can.value >= 50 ? 1.35 : 1.1);
+  spawnExplosion(can.z, can.offset, CANISTER_DEFS[can.value].color, can.value >= 100 ? 1250 : 850);
+  burstAtScreen(pos.x, pos.y, CANISTER_DEFS[can.value].color, can.value >= 50 ? 30 : 18);
+  if (ent === 'player') {
+    AudioSys.pickup(can.value >= 50);
+    showToast('Tabung +' + can.value + '% energi — total ' + Math.round(energy) + '%');
+  } else if (Math.abs(ent.distM - distM) < 45) {
+    AudioSys.pickup(false);
+    showToast(ent.ch.name + ' merebut tabung +' + can.value + '%!');
+  }
+}
+function updateCanisters(dt) {
+  if (state === 'play' && distM < FINISH_DIST - 25) {
+    canisterTimer -= dt;
+    if (canisterTimer <= 0) {
+      canisterTimer = rand(2.0, 3.8);
+      spawnCanister(false);
+    }
+  }
+  for (let i = canisters.length - 1; i >= 0; i--) {
+    const can = canisters[i];
+    if (can.fall < 1) can.fall = Math.min(1, can.fall + dt / 2.15);
+    else can.life -= dt;
+    can.offset = LANES_X[can.lane] + Math.sin(time * 2.2 + can.phase) * 0.035 * (1 - can.fall);
+    if (can.life <= 0 || can.distM < distM - 35) { canisters.splice(i, 1); continue; }
+    if (can.fall < 0.52) continue;
+    const ents = ['player'].concat(rivals);
+    let taken = false;
+    for (const ent of ents) {
+      if (entDown(ent) || entFinished(ent)) continue;
+      if (Math.abs(entDist(ent) - can.distM) < 1.35 && Math.abs(entOffset(ent) - LANES_X[can.lane]) < 0.36) {
+        pickupCanister(ent, can);
+        taken = true;
+        break;
+      }
+    }
+    if (taken) canisters.splice(i, 1);
+  }
+}
 function destroyObstacle(seg, spr) {
   if (spr.destroyed) return;
   spr.destroyed = true;
@@ -2259,59 +2757,137 @@ function destroyObstacle(seg, spr) {
   AudioSys.smash();
   addFloater('HANCUR! +30', '#ffb703', W / 2, H * 0.5);
   const colors = { rock: '#8d9299', log: '#96622c', barrier: '#d23b2e' };
-  for (let i = 0; i < 9; i++) {
+  spawnExplosion(seg.p1.world.z + SEG_LEN * 0.5, spr.offset, colors[spr.type] || '#ffb703', 1050);
+  for (let i = 0; i < 18; i++) {
     debris.push({
-      z: seg.p1.world.z + SEG_LEN * 0.5, offset: spr.offset + rand(-0.08, 0.08),
-      dx: rand(-0.25, 0.25), dy: rand(0, 60), vy: rand(120, 420),
-      life: rand(0.45, 0.8), color: colors[spr.type] || '#999', size: rand(0.5, 1)
+      z: seg.p1.world.z + SEG_LEN * 0.5, offset: spr.offset + rand(-0.12, 0.12),
+      dx: rand(-0.45, 0.45), dy: rand(0, 90), vy: rand(160, 560),
+      life: rand(0.45, 0.9), color: colors[spr.type] || '#999', size: rand(0.6, 1.4)
     });
   }
 }
-function useSkill1() {
-  if (state !== 'play' || cd1 > 0) return;
-  cd1 = SKILL1_CD * DIFF.cdMul; meleeT = 0.3;
-  AudioSys.skill();
-  showSkillName(char.s1);
-  showShout(char.shout1 || char.s1 + '!!');
-  // satu rintangan tepat di depan di jalur pemain
-  const startIdx = Math.floor((position + PLAYER_Z) / SEG_LEN);
-  for (let s = startIdx; s <= startIdx + 6; s++) {
-    const seg = segments[s - segOffset];
-    if (!seg) continue;
-    const spr = seg.sprites.find(sp => sp.obstacle && !sp.destroyed && Math.abs(sp.offset - playerX) < 0.5);
-    if (spr) { destroyObstacle(seg, spr); return; }
+function skillTargets(attacker, n) {
+  const lane = entLane(attacker), dist = entDist(attacker);
+  const opps = attacker === 'player' ? rivals : ['player'].concat(rivals.filter(r => r !== attacker));
+  const out = [];
+  for (const opp of opps) {
+    if (entDown(opp) || entFinished(opp)) continue;
+    const dx = entDist(opp) - dist;
+    if (n === 1 && Math.abs(entLane(opp) - lane) === 1 && Math.abs(dx) <= SKILL_RANGE[1]) out.push(opp);
+    else if (n === 2 && entLane(opp) === lane && Math.abs(dx) <= SKILL_RANGE[2]) out.push(opp);
+    else if (n === 3 && entLane(opp) === lane && dx > 1 && dx <= SKILL_RANGE[3]) out.push(opp);
   }
+  out.sort((a, b) => Math.abs(entDist(a) - dist) - Math.abs(entDist(b) - dist));
+  return out;
 }
-function useSkill2() {
-  if (state !== 'play' || cd2 > 0) return;
-  cd2 = SKILL2_CD * DIFF.cdMul;
-  AudioSys.skill();
-  showSkillName(char.s2);
-  showShout(char.shout2 || char.s2 + '!!');
-  const z0 = position + PLAYER_Z + SEG_LEN * 0.6;
-  if (char.s2multi) {
-    for (const lx of LANES_X) projectiles.push({ z: z0, offset: lx, kind: char.s2kind, spin: 0, img: char.s2Img });
+function noTargetMsg(n) {
+  if (n === 1) return 'Skill 1 ditolak — tidak ada lawan di kiri/kanan!';
+  if (n === 2) return 'Skill 2 ditolak — tidak ada lawan satu jalur!';
+  return 'Skill 3 ditolak — tidak ada lawan di jalurmu di depan!';
+}
+function useSkill(attacker, n) {
+  if (state !== 'play' || entDown(attacker) || entFinished(attacker)) return false;
+  if (attacker === 'player') {
+    if ((n === 1 && cd1 > 0) || (n === 2 && cd2 > 0) || (n === 3 && (cd3 > 0 || summon))) return false;
+  } else if (attacker.skillCd > 0) return false;
+  const cost = SKILL_COST[n];
+  if (entEnergy(attacker) < cost) {
+    if (attacker === 'player') {
+      showToast('Energi kurang — Skill ' + n + ' butuh ' + cost + '% (ambil tabung!)');
+      AudioSys.reject();
+    }
+    return false;
+  }
+  const targets = skillTargets(attacker, n);
+  if (!targets.length) {
+    if (attacker === 'player') {
+      showToast(noTargetMsg(n));
+      AudioSys.reject();
+    }
+    return false; // ditolak: energi TIDAK berkurang
+  }
+  setEntEnergy(attacker, entEnergy(attacker) - cost);
+  const ch = entChar(attacker);
+  const target = targets[0];
+  const z0 = entZ(attacker);
+  if (attacker === 'player') {
+    if (n === 1) { cd1 = SKILL1_CD * DIFF.cdMul; meleeT = 0.34; meleeDir = entLane(target) < laneTarget ? -1 : 1; }
+    if (n === 2) cd2 = SKILL2_CD * DIFF.cdMul;
+    if (n === 3) cd3 = 2.2;
+    showSkillName(n === 3 && ch.id === 'technowandri' ? 'MODE BENCANA TOTAL!' : ch['s' + n] + (n === 3 ? ' — ' + ch.s3label + '!' : ''));
+    showShout(ch['shout' + n] || ch['s' + n] + '!!');
   } else {
-    projectiles.push({ z: z0, offset: LANES_X[laneTarget], kind: char.s2kind, spin: 0, img: char.s2Img });
+    attacker.skillCd = 1.1;
+    if (Math.abs(attacker.distM - distM) < 45) addFloater(ch['s' + n] + '!', '#ff9d5c', W / 2, H * 0.3, 1.05);
   }
-}
-function useSkill3() {
-  if (state !== 'play' || energy < 100 || summon) return;
-  energy = 0;
-  summon = { kind: char.s3kind, t: SUMMON_DUR, offset: playerX, lastZ: position + PLAYER_Z + SUMMON_AHEAD, img: char.s3Img };
-  AudioSys.summonSound();
-  if (char.id === 'technowandri') {
-    disaster = { idx: 0, t: 0 };
-    showSkillName('MODE BENCANA TOTAL!');
+  if (n === 1) {
+    // serangan senjata besar meluncur menyamping ke jalur target (terkunci di jalur itu)
+    const gap = Math.abs(entDist(target) - entDist(attacker));
+    projectiles.push({
+      skill: 1, owner: attacker, target, laneTo: entLane(target), dmg: SKILL_DMG[1],
+      z: z0, offset: entOffset(attacker), sx: entOffset(attacker), sz: z0,
+      t: 0, dur: clamp(0.38 + gap * 0.018, 0.42, 0.75),
+      kind: ch.s2kind, img: ch.s1Img || ch.s2Img, spin: 0, trailT: 0, life: 1.2
+    });
+    AudioSys.skill();
+  } else if (n === 2) {
+    // proyektil besar satu jalur, menuju target di depan/belakang pada jalur yang sama
+    const dir = entDist(target) >= entDist(attacker) ? 1 : -1;
+    projectiles.push({
+      skill: 2, owner: attacker, target, lane: entLane(attacker), dmg: SKILL_DMG[2],
+      z: z0 + dir * SEG_LEN * 0.5, offset: LANES_X[entLane(attacker)],
+      vz: dir * 21000, kind: ch.s2kind, img: ch.s2Img, spin: 0, trailT: 0,
+      life: 2.2, travel: 0, multi: !!ch.s2multi
+    });
+    AudioSys.skill();
+    spawnExplosion(z0, LANES_X[entLane(attacker)], '#4dd8ff', 900);
   } else {
-    showSkillName(char.s3 + ' — ' + char.s3label + '!');
+    // summon besar meluncur mengikuti jalur penyerang ke depan
+    const atk = {
+      skill: 3, owner: attacker, target, lane: entLane(attacker), dmg: SKILL_DMG[3],
+      z: z0 + SEG_LEN * 0.7, offset: LANES_X[entLane(attacker)],
+      vz: 23500, kind: ch.s3kind, img: ch.s3Img, spin: 0, trailT: 0,
+      life: 4.5, travel: 0, lastSeg: Math.floor(z0 / SEG_LEN)
+    };
+    projectiles.push(atk);
+    if (attacker === 'player') {
+      summon = atk;
+      if (ch.id === 'technowandri') disaster = { idx: 0, t: 0 };
+    }
+    AudioSys.summonSound();
+    shakeT = Math.max(shakeT, 0.22);
   }
-  showShout(char.shout3 || char.s3 + '!!');
+  return true;
 }
+function useSkill1() { return useSkill('player', 1); }
+function useSkill2() { return useSkill('player', 2); }
+function useSkill3() { return useSkill('player', 3); }
 const SUMMON_AHEAD = 950; // jarak summon di depan pemain (unit dunia)
+function hitByAttack(atk, target) {
+  const big = atk.skill === 3;
+  spawnExplosion(entZ(target), entOffset(target), big ? '#ff7847' : '#ffd23f', big ? 1750 : 1250);
+  const pos = entScreenPos(target);
+  burstAtScreen(pos.x, pos.y, big ? '#ff7847' : '#ffd23f', big ? 44 : 30);
+  if (target === 'player') speed = Math.max(1800, speed * (big ? 0.38 : atk.skill === 2 ? 0.55 : 0.78));
+  else target.vel = Math.max(1500, (target.vel || 6000) * (big ? 0.38 : atk.skill === 2 ? 0.55 : 0.78));
+  if (atk.owner === 'player' || target === 'player') {
+    hitStopT = Math.max(hitStopT, big ? 0.09 : 0.05);
+    shakeT = Math.max(shakeT, big ? 0.5 : 0.32);
+  }
+  if (big) AudioSys.explode(); else AudioSys.hit();
+  damageEnt(target, atk.dmg, atk.owner);
+}
+function destroyObstaclesAt(z, offset, halfWidth) {
+  const seg = segments[Math.floor(z / SEG_LEN) - segOffset];
+  if (!seg) return;
+  for (const spr of seg.sprites) {
+    if (spr.obstacle && !spr.destroyed && Math.abs(spr.offset - offset) < halfWidth) destroyObstacle(seg, spr);
+  }
+}
 function updateSkills(dt) {
   if (cd1 > 0) cd1 -= dt;
   if (cd2 > 0) cd2 -= dt;
+  if (cd3 > 0) cd3 -= dt;
   if (meleeT > 0) meleeT -= dt;
   if (skillNameT > 0) {
     skillNameT -= dt;
@@ -2321,43 +2897,99 @@ function updateSkills(dt) {
     shoutT -= dt;
     if (shoutT <= 0) document.getElementById('shout').classList.remove('on');
   }
-  // proyektil melesat ke depan
-  const pz = position + PLAYER_Z;
-  for (let i = projectiles.length - 1; i >= 0; i--) {
-    const p = projectiles[i];
-    p.z += (speed + 15000) * dt;
-    p.spin += dt * 9;
-    if (p.z - pz > SEG_LEN * 48) { projectiles.splice(i, 1); continue; }
-    const seg = segments[Math.floor(p.z / SEG_LEN) - segOffset];
-    if (seg) {
-      const spr = seg.sprites.find(sp => sp.obstacle && !sp.destroyed && Math.abs(sp.offset - p.offset) < 0.34);
-      if (spr) { destroyObstacle(seg, spr); projectiles.splice(i, 1); }
+  if (toastT > 0) {
+    toastT -= dt;
+    if (toastT <= 0) document.getElementById('toast').classList.remove('on');
+  }
+  // bencana TECHNO-WANDRI selama Skill 3 pemain meluncur
+  if (summon && disaster) {
+    disaster.t += dt;
+    if (disaster.t > 1.15) {
+      disaster.t = 0;
+      disaster.idx = (disaster.idx + 1) % DISASTERS.length;
+      showSkillName(DISASTERS[disaster.idx].label);
     }
   }
-  // summon menabrak di depan pemain
-  if (summon) {
-    summon.t -= dt;
-    summon.offset += (playerX - summon.offset) * Math.min(1, dt * 5);
-    const zNow = pz + SUMMON_AHEAD;
-    const from = Math.floor(summon.lastZ / SEG_LEN), to = Math.floor(zNow / SEG_LEN);
-    const wide = (summon.kind === 'komputer' || summon.kind === 'suv' || summon.kind === 'gajah') ? 0.8 : 0.58;
-    for (let s = from; s <= to; s++) {
-      const seg = segments[s - segOffset];
-      if (!seg) continue;
-      for (const spr of seg.sprites) {
-        if (spr.obstacle && !spr.destroyed && Math.abs(spr.offset - summon.offset) < wide) destroyObstacle(seg, spr);
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const atk = projectiles[i];
+    atk.life -= dt;
+    atk.spin += dt * (atk.skill === 3 ? 2.5 : 10);
+    atk.trailT -= dt;
+    if (atk.trailT <= 0) {
+      atk.trailT = 0.035;
+      debris.push({
+        z: atk.z, offset: atk.offset + rand(-0.06, 0.06), dx: rand(-0.2, 0.2),
+        dy: rand(20, 90), vy: rand(40, 180), life: rand(0.3, 0.6),
+        color: choice(['#ffd23f', '#ff7847', '#ffffff']), size: rand(0.7, 1.3)
+      });
+    }
+    let dead = atk.life <= 0;
+    if (atk.skill === 1) {
+      atk.t += dt / atk.dur;
+      const k = Math.min(1, atk.t);
+      atk.z = lerp(atk.sz, entZ(atk.target), k);
+      atk.offset = lerp(atk.sx, LANES_X[atk.laneTo], k);
+      if (k >= 1) {
+        if (!entDown(atk.target) && !entFinished(atk.target) && entLane(atk.target) === atk.laneTo) {
+          hitByAttack(atk, atk.target);
+        } else {
+          spawnExplosion(atk.z, atk.offset, '#bfe8ff', 950);
+          if (!entDown(atk.target)) {
+            const pos = entScreenPos(atk.target);
+            addFloater('MELESAT!', '#bfe8ff', pos.x, pos.y - 24, 1.2);
+          }
+          AudioSys.hit();
+        }
+        dead = true;
+      }
+    } else {
+      const prevZ = atk.z;
+      if (atk.skill === 3) {
+        // jalur serangan mengikuti jalur penyerang saat ini
+        atk.lane = entLane(atk.owner);
+        atk.offset += (LANES_X[atk.lane] - atk.offset) * Math.min(1, dt * 8);
+        atk.vz = 23500 + (atk.owner === 'player' ? speed * 0.55 : (atk.owner.vel || 6000) * 0.55);
+      }
+      atk.z += atk.vz * dt;
+      atk.travel += Math.abs(atk.vz * dt);
+      // hancurkan rintangan yang dilewati pada jalur serangan
+      const fromSeg = Math.floor(Math.min(prevZ, atk.z) / SEG_LEN);
+      const toSeg = Math.floor(Math.max(prevZ, atk.z) / SEG_LEN);
+      for (let sg = fromSeg; sg <= toSeg; sg++) {
+        const seg = segments[sg - segOffset];
+        if (!seg) continue;
+        for (const spr of seg.sprites) {
+          if (spr.obstacle && !spr.destroyed && Math.abs(spr.offset - atk.offset) < (atk.skill === 3 ? 0.62 : 0.42)) {
+            destroyObstacle(seg, spr);
+          }
+        }
+      }
+      // mengenai lawan pertama pada jalur serangan yang dilewati proyektil
+      const opps = atk.owner === 'player' ? rivals : ['player'].concat(rivals.filter(r => r !== atk.owner));
+      for (const opp of opps) {
+        if (entDown(opp) || entFinished(opp) || entLane(opp) !== atk.lane) continue;
+        const oz = entZ(opp);
+        const crossed = atk.vz > 0 ? (prevZ <= oz && atk.z >= oz) : (prevZ >= oz && atk.z <= oz);
+        if (crossed || Math.abs(atk.z - oz) < SEG_LEN * 0.55) {
+          hitByAttack(atk, opp);
+          dead = true;
+          break;
+        }
+      }
+      const maxTravel = atk.skill === 3 ? SKILL_RANGE[3] * WORLD_PER_M + 6000 : 34 * WORLD_PER_M;
+      if (!dead && atk.travel > maxTravel) {
+        spawnExplosion(atk.z, atk.offset, '#ff7847', atk.skill === 3 ? 1400 : 1000);
+        dead = true;
       }
     }
-    summon.lastZ = zNow;
-    if (char.id === 'technowandri' && disaster) {
-      disaster.t += dt;
-      if (disaster.t > 1.15) {
-        disaster.t = 0;
-        disaster.idx = (disaster.idx + 1) % DISASTERS.length;
-        showSkillName(DISASTERS[disaster.idx].label);
-      }
+    if (dead) {
+      if (summon === atk) { summon = null; disaster = null; }
+      projectiles.splice(i, 1);
     }
-    if (summon.t <= 0) { summon = null; disaster = null; }
+  }
+  for (let i = explosions.length - 1; i >= 0; i--) {
+    explosions[i].t += dt;
+    if (explosions[i].t >= explosions[i].max) explosions.splice(i, 1);
   }
   // puing-puing beterbangan
   for (let i = debris.length - 1; i >= 0; i--) {
@@ -2365,9 +2997,9 @@ function updateSkills(dt) {
     d.life -= dt;
     d.offset += d.dx * dt;
     d.dy += d.vy * dt; d.vy -= 900 * dt;
-    if (d.life <= 0 || d.z < position) debris.splice(i, 1);
+    if (d.life <= 0 || d.z < position - SEG_LEN * 4) debris.splice(i, 1);
   }
-  // percikan gesekan tepi jalan
+  // partikel layar (gesekan + ledakan)
   for (let i = sparks.length - 1; i >= 0; i--) {
     const sp = sparks[i];
     sp.life -= dt; sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 900 * dt;
@@ -2375,46 +3007,96 @@ function updateSkills(dt) {
   }
 }
 /* ---------------- lawan COM: balapan & serangan acak ---------------- */
+function rivalObstacleAhead(r, laneIdx, aheadM) {
+  const fromSeg = Math.floor(entZ(r) / SEG_LEN);
+  const toSeg = Math.floor((entZ(r) + aheadM * WORLD_PER_M) / SEG_LEN);
+  for (let sg = fromSeg; sg <= toSeg; sg++) {
+    const seg = segments[sg - segOffset];
+    if (!seg) continue;
+    if (seg.sprites.some(sp => sp.obstacle && !sp.destroyed && Math.abs(sp.offset - LANES_X[laneIdx]) < 0.42)) return true;
+  }
+  return false;
+}
 function updateRivals(dt) {
-  const pz = position + PLAYER_Z;
-  const ca = DIFF.comAtk;
+  const nominalTop = Math.min(MAX_SPEED, DIFF.topBase + Math.max(0, distM) * DIFF.topGrowth);
   for (const r of rivals) {
     r.wob += dt;
-    r.z += speed * r.speedF * (1 + Math.sin(r.wob * 0.7) * 0.03) * dt;
-    // jangan sampai tertinggal jauh atau kabur terlalu jauh
-    if (r.z < pz - 600) { r.z = pz + rand(8000, 13000); r.offset = r.targetOffset = choice(LANES_X); }
-    if (r.z > pz + 15000) r.z = pz + rand(9000, 14000);
-    if (Math.random() < dt * 0.25) r.targetOffset = choice(LANES_X);
-    r.offset += (r.targetOffset - r.offset) * Math.min(1, dt * 2.2);
-    // serangan acak ke pemain (mati di mode Training)
-    if (ca && state === 'play') {
-      r.atkT -= dt;
-      if (r.atkT <= 0) {
-        r.atkT = rand(ca.min, ca.max);
-        if (r.z > pz + 500 && r.z < pz + 12000) {
-          atkProjectiles.push({ z: r.z, offset: playerX, kind: r.ch.s2kind, spin: 0, img: r.ch.s2Img, from: r.ch.name });
-          addFloater(r.ch.s2 + '!', '#ff9d5c', W / 2, H * 0.3);
-          AudioSys.skill();
+    // kecepatan sendiri + karet gelang halus agar balapan tetap seru
+    const gap = r.distM - distM;
+    const rubber = clamp(1 - gap * 0.004, 0.84, 1.16);
+    let targetVel = nominalTop * r.speedF * rubber;
+    if (r.downT > 0) targetVel = 950; // jatuh: melambat drastis
+    else if (r.finished) targetVel = nominalTop * 0.55;
+    if (!r.vel) r.vel = Math.min(targetVel, DIFF.startSpeed);
+    const accel = r.downT > 0 ? 2.8 : 0.55;
+    r.vel += (targetVel - r.vel) * Math.min(1, dt * accel);
+    r.distM += r.vel * dt / WORLD_PER_M;
+    r.z = entZ(r);
+    if (!r.finished && r.distM >= FINISH_DIST) {
+      r.finished = true;
+      r.finishPlace = ++finishCounter;
+      addFloater(r.ch.name + ' FINISH #' + r.finishPlace, '#ffe9a8', W / 2, H * 0.3, 1.15);
+    }
+    if (r.downT <= 0 && !r.finished && state === 'play') {
+      r.laneT -= dt;
+      r.aiT -= dt;
+      // hindari rintangan di jalur tujuan
+      if (rivalObstacleAhead(r, r.targetLane, 13)) {
+        const free = [0, 1, 2].filter(ln => ln !== r.targetLane && !rivalObstacleAhead(r, ln, 13));
+        if (free.length) r.targetLane = choice(free);
+        r.laneT = Math.max(r.laneT, 0.7);
+      } else if (r.laneT <= 0) {
+        r.laneT = rand(1.6, 3.6);
+        // kejar tabung energi terdekat, atau posisikan diri untuk skill yang sah
+        let bestCan = null, bestGap = 48;
+        for (const can of canisters) {
+          const g = can.distM - r.distM;
+          if (g > 2 && g < bestGap) { bestGap = g; bestCan = can; }
+        }
+        if (bestCan && r.energy < 100 && Math.random() < 0.78) {
+          r.targetLane = bestCan.lane;
+        } else if (r.energy >= 100) {
+          const ahead = ['player'].concat(rivals.filter(o => o !== r))
+            .filter(o => !entDown(o) && entDist(o) > r.distM && entDist(o) - r.distM < 65)
+            .sort((a, b) => entDist(a) - entDist(b))[0];
+          if (ahead && Math.random() < 0.75) r.targetLane = entLane(ahead);
+          else r.targetLane = randInt(0, 2);
+        } else if (Math.random() < 0.45) {
+          r.targetLane = randInt(0, 2);
+        }
+      }
+      r.targetOffset = LANES_X[r.targetLane];
+      // pakai skill sesekali dengan aturan jalur yang sama (mati di Training)
+      if (DIFF.comAtk && r.aiT <= 0) {
+        r.aiT = rand(0.9, 1.8);
+        const aggression = diffKey === 'hard' ? 0.72 : diffKey === 'mudah' ? 0.38 : 0.55;
+        if (Math.random() < aggression) {
+          if (r.energy >= 100 && skillTargets(r, 3).length) useSkill(r, 3);
+          else if (r.energy >= 50 && skillTargets(r, 2).length && (r.energy >= 100 || Math.random() < 0.72)) useSkill(r, 2);
+          else if (r.energy >= 20 && skillTargets(r, 1).length && Math.random() < 0.8) useSkill(r, 1);
         }
       }
     }
-  }
-  // proyektil serangan COM terbang mundur ke arah pemain
-  for (let i = atkProjectiles.length - 1; i >= 0; i--) {
-    const p = atkProjectiles[i];
-    p.z -= (speed * 0.55 + 6500) * dt;
-    p.spin += dt * 8;
-    if (p.z < pz - SEG_LEN) { atkProjectiles.splice(i, 1); continue; }
-    if (Math.abs(p.z - pz) < SEG_LEN * 0.6) {
-      if (Math.abs(playerX - p.offset) < 0.38 && invulnT <= 0 && ca) {
-        speed = Math.max(2200, speed * ca.slow);
-        shakeT = 0.35; invulnT = 1.0;
-        AudioSys.smash();
-        addFloater('KENA SERANGAN ' + p.from + '!', '#ff7847', W / 2, H * 0.42);
-      } else if (Math.abs(playerX - p.offset) >= 0.38) {
-        addFloater('MENGHINDAR!', '#7CFC98', W / 2, H * 0.42);
+    if (r.downT <= 0) r.offset += (r.targetOffset - r.offset) * Math.min(1, dt * 2.6);
+    r.lane = entLane(r);
+    // tabrakan COM dengan rintangan: nyawa berkurang, bisa jatuh
+    const segIdx = Math.floor(r.z / SEG_LEN);
+    if (segIdx !== r.lastObsSeg) {
+      r.lastObsSeg = segIdx;
+      const seg = segments[segIdx - segOffset];
+      if (seg && r.downT <= 0 && !r.finished) {
+        for (const spr of seg.sprites) {
+          if (!spr.obstacle || spr.destroyed) continue;
+          const o = OBS[spr.type];
+          if (Math.abs(r.offset - spr.offset) < PLAYER_HALF + o.halfW && r.invulnT <= 0) {
+            r.vel = Math.max(1800, r.vel * 0.42);
+            spawnExplosion(r.z, r.offset, '#ffb703', 1050);
+            damageEnt(r, spr.type === 'rock' ? 28 : spr.type === 'barrier' ? 22 : 18, null);
+            r.invulnT = Math.max(r.invulnT, 1.25);
+            break;
+          }
+        }
       }
-      atkProjectiles.splice(i, 1);
     }
   }
 }
@@ -2437,19 +3119,26 @@ function startGame() {
   // efek suasana acak mulai dari efek acak pertama
   if (arena.fxMode === 'random') { fxCurrent = choice(MOOD_LIST); fxRotateT = 7; }
   moodParts = []; moodExplosions = [];
-  hudCache.energy = -1; hudCache.cdState = '';
+  hudCache.energy = -1; hudCache.health = -1; hudCache.cdState = '';
   state = 'count'; countT = 0; lastCount = 4;
   document.getElementById('count').classList.add('on');
 }
-function endCrash() {
+function finishGame() {
+  if (state === 'over') return;
+  if (!playerFinishPlace) playerFinishPlace = ++finishCounter;
   state = 'over';
   AudioSys.setWind(0);
+  AudioSys.pickup(true);
+  score = Math.floor(distM) + coinsGot * 10 + nearCount * 25 + destroyedCount * 30 + koCount * 150;
   const isNew = score > best.score || distM > best.dist;
   if (score > best.score) best.score = Math.floor(score);
   if (distM > best.dist) best.dist = Math.floor(distM);
   saveBest();
+  document.getElementById('overTitle').textContent = playerFinishPlace === 1 ? '🏆 JUARA 1!' : '🏁 FINISH #' + playerFinishPlace;
+  document.getElementById('ovPos').textContent = '#' + playerFinishPlace + ' / ' + (rivals.length + 1);
   document.getElementById('ovScore').textContent = fmt(score);
   document.getElementById('ovDist').textContent = fmt(distM) + ' m';
+  document.getElementById('ovKO').textContent = koCount + '×';
   document.getElementById('ovCoins').textContent = coinsGot;
   document.getElementById('ovNear').textContent = nearCount + '×';
   document.getElementById('ovBestDist').textContent = fmt(best.dist);
@@ -2479,35 +3168,33 @@ function refreshMenuBest() {
   document.getElementById('bestScore').textContent = fmt(best.score);
 }
 function doJump() {
-  if (state !== 'play' || jumpY > 0) return;
+  if (state !== 'play' || jumpY > 0 || playerDownT > 0) return;
   jumpVel = 1560;
   jumpY = 0.01;
   AudioSys.jump();
 }
 function moveLane(dir) {
-  if (state !== 'play' && state !== 'count') return;
+  if ((state !== 'play' && state !== 'count') || playerDownT > 0) return;
   laneTarget = clamp(laneTarget + dir, 0, 2);
 }
-function crash() {
-  if (state !== 'play') return;
-  if (DIFF.noGameOver) {
-    // mode Training: menabrak hanya memperlambat, tidak ada game over
-    speed = Math.max(2000, speed * 0.35);
-    invulnT = 1.6; shakeT = 0.3;
-    AudioSys.smash();
-    addFloater('TABRAKAN! Latihan terus…', '#ffd23f', W / 2, H * 0.45);
-    return;
-  }
-  state = 'crash'; crashT = 0;
+function hitObstacle(spr) {
+  if (state !== 'play' || invulnT > 0 || playerDownT > 0) return;
+  const baseDmg = spr.type === 'rock' ? 28 : spr.type === 'barrier' ? 22 : 18;
+  const dmg = DIFF.noGameOver ? Math.ceil(baseDmg / 2) : baseDmg;
+  speed = Math.max(1700, speed * 0.42);
+  shakeT = Math.max(shakeT, 0.38);
+  spawnExplosion(position + PLAYER_Z, playerX, '#ffb703', 1150);
+  burstAtScreen(W / 2, H * 0.58, '#ffb703', 30);
   AudioSys.crash();
-  AudioSys.setWind(0);
+  addFloater('TABRAKAN!', '#ff9d5c', W / 2, H * 0.42, 1.3);
+  damageEnt('player', dmg, null);
+  invulnT = Math.max(invulnT, 1.25);
 }
 function checkSegment(seg) {
   for (const spr of seg.sprites) {
     if (spr.type === 'coin') {
       if (!spr.collected && Math.abs(playerX - spr.offset) < 0.42) {
         spr.collected = true; coinsGot++;
-        gainEnergy(8);
         AudioSys.coin();
         addFloater('+10', '#ffd23f', W / 2, H * 0.6);
       }
@@ -2519,7 +3206,6 @@ function checkSegment(seg) {
         // benar-benar sejajar → tabrakan hanya bila segmen ini segmen pemain (ditangani di update)
       } else if (gap < 0.30) {
         nearCount++;
-        gainEnergy(20);
         AudioSys.near();
         addFloater('NYARIS! +25', '#7CFC98', W / 2, H * 0.52);
       }
@@ -2537,6 +3223,7 @@ function update(dt) {
     playerX = Math.sin(menuT * 0.35) * 0.3;
     pedal += dt * 7;
     skyOff += dt * 0.6;
+    for (const r of rivals) r.z = position + PLAYER_Z + r.distM * WORLD_PER_M;
     ensureRoad();
     recycle();
     return;
@@ -2558,26 +3245,23 @@ function update(dt) {
       AudioSys.count(false);
     }
     pedal += dt * 4;
+    updateHUD();
     return;
   }
   if (state === 'pause' || state === 'over') return;
 
-  if (state === 'crash') {
-    crashT += dt;
-    speed = Math.max(0, speed - 16000 * dt);
-    position += speed * dt;
-    if (crashT > 1.25) endCrash();
-    ensureRoad(); recycle();
-    return;
-  }
   // --- bermain ---
+  updateDownTimers(dt);
   const topSpeed = Math.min(MAX_SPEED, DIFF.topBase + distM * DIFF.topGrowth);
-  if (braking) speed = Math.max(2500, speed - 9500 * dt);
+  if (playerDownT > 0) {
+    // jatuh: melambat drastis sampai hampir berhenti
+    speed += (950 - speed) * Math.min(1, dt * 3.2);
+  } else if (braking) speed = Math.max(2500, speed - 9500 * dt);
   else speed += (topSpeed - speed) * Math.min(1, dt * 0.22) + 130 * dt;
   speed = Math.min(speed, MAX_SPEED);
   const oldPos = position;
   position += speed * dt;
-  distM += speed * dt * (0.006 / 3.6);
+  distM += speed * dt / WORLD_PER_M;
   const sr = speed / MAX_SPEED;
 
   // lompat
@@ -2608,7 +3292,7 @@ function update(dt) {
     if (Math.random() < 0.3) AudioSys.scrape();
   }
   lean = lerp(lean, clamp((targetX - playerX) * 0.55, -0.22, 0.22) + (braking ? 0.03 : 0), Math.min(1, dt * 10));
-  pedal += dt * (4 + sr * 13);
+  if (playerDownT <= 0) pedal += dt * (4 + sr * 13);
   skyOff += playerSeg.curve * sr * dt * 0.35;
   hillOff = lerp(hillOff, clamp(-playerSeg.curve * 2, -8, 8), dt);
 
@@ -2623,7 +3307,7 @@ function update(dt) {
       if (spr.obstacle && !spr.passed && !spr.destroyed) {
         const o = OBS[spr.type];
         const overlap = Math.abs(playerX - spr.offset) < (PLAYER_HALF + o.halfW);
-        if (overlap && jumpY < o.h && invulnT <= 0) { crash(); break; }
+        if (overlap && jumpY < o.h && invulnT <= 0 && playerDownT <= 0) { hitObstacle(spr); break; }
       }
     }
     if (state !== 'play') break;
@@ -2631,9 +3315,11 @@ function update(dt) {
   }
   prevPlayerSeg = curSeg;
 
-  score = Math.floor(distM) + coinsGot * 10 + nearCount * 25 + destroyedCount * 30;
+  score = Math.floor(distM) + coinsGot * 10 + nearCount * 25 + destroyedCount * 30 + koCount * 150;
   updateSkills(dt);
+  updateCanisters(dt);
   updateRivals(dt);
+  if (distM >= FINISH_DIST) finishGame();
   // partikel garis kecepatan
   if (sr > 0.55 && Math.random() < 0.5) {
     streaks.push({ x: Math.random() < 0.5 ? rand(0.01, 0.1) : rand(0.9, 0.99), y: rand(0.3, 0.6), len: rand(0.05, 0.14), life: 0.3 });
@@ -2664,9 +3350,13 @@ const hudEls = {
   score: document.getElementById('hudScore'),
   coins: document.getElementById('hudCoins')
 };
-const hudCache = { speed: '', dist: '', score: '', coins: '', energy: -1, cdState: '' };
+const hudCache = { speed: '', dist: '', score: '', coins: '', energy: -1, health: -1, cdState: '' };
 const energyFillEl = document.getElementById('energyFill');
+const energyValEl = document.getElementById('energyVal');
 const chipEnergyEl = document.getElementById('chipEnergy');
+const healthFillEl = document.getElementById('healthFill');
+const healthValEl = document.getElementById('healthVal');
+const chipHealthEl = document.getElementById('chipHealth');
 const skillBtns = [document.getElementById('tSkill1'), document.getElementById('tSkill2'), document.getElementById('tSkill3')];
 function updateHUD() {
   const s = String(Math.round(speed * 0.006));
@@ -2675,19 +3365,38 @@ function updateHUD() {
   if (d !== hudCache.dist) { hudEls.dist.textContent = d; hudCache.dist = d; }
   if (sc !== hudCache.score) { hudEls.score.textContent = sc; hudCache.score = sc; }
   if (c !== hudCache.coins) { hudEls.coins.textContent = c; hudCache.coins = c; }
+  const hp = Math.round(playerHealth);
+  if (hp !== hudCache.health) {
+    hudCache.health = hp;
+    healthFillEl.style.width = clamp(hp, 0, 100) + '%';
+    healthValEl.textContent = playerDownT > 0 ? 'JATUH' : hp;
+    chipHealthEl.classList.toggle('warn', hp <= 50 && hp > 25);
+    chipHealthEl.classList.toggle('danger', hp <= 25);
+  } else if (playerDownT > 0 && healthValEl.textContent !== 'JATUH') {
+    healthValEl.textContent = 'JATUH';
+  }
   const ep = Math.round(energy);
   if (ep !== hudCache.energy) {
     hudCache.energy = ep;
     energyFillEl.style.width = ep + '%';
+    energyValEl.textContent = ep + '%';
     chipEnergyEl.classList.toggle('full', ep >= 100);
   }
-  const cdState = (cd1 > 0 ? '1' : '0') + (cd2 > 0 ? '1' : '0') + (energy >= 100 && !summon ? 'R' : '0');
+  // status tombol skill: menyala bila energi cukup DAN ada target sah;
+  // bergaris putus kuning ⊘ bila energi cukup tapi belum ada target
+  const states = [1, 2, 3].map(n => {
+    const cd = n === 1 ? cd1 : n === 2 ? cd2 : cd3;
+    if (playerDownT > 0 || cd > 0 || (n === 3 && summon) || energy < SKILL_COST[n]) return 'cd';
+    return skillTargets('player', n).length ? 'ready' : 'notarget';
+  });
+  const cdState = states.join('|');
   if (cdState !== hudCache.cdState) {
     hudCache.cdState = cdState;
-    skillBtns[0].classList.toggle('cd', cd1 > 0);
-    skillBtns[1].classList.toggle('cd', cd2 > 0);
-    skillBtns[2].classList.toggle('cd', energy < 100 || !!summon);
-    skillBtns[2].classList.toggle('ready', energy >= 100 && !summon);
+    states.forEach((st, i) => {
+      skillBtns[i].classList.toggle('cd', st === 'cd');
+      skillBtns[i].classList.toggle('ready', st === 'ready');
+      skillBtns[i].classList.toggle('notarget', st === 'notarget');
+    });
   }
 }
 
@@ -2789,7 +3498,14 @@ function buildCharGrid() {
     wp.className = 'cweapon'; wp.textContent = 'Senjata: ' + ch.weapon;
     card.appendChild(wp);
     const ul = document.createElement('ul');
-    ul.innerHTML = '<li><b>J</b> ' + ch.s1 + '</li><li><b>K</b> ' + ch.s2 + '</li><li><b>L</b> ' + ch.s3 + '</li>';
+    [['J·20', ch.s1, 'kiri/kanan'], ['K·50', ch.s2, 'satu jalur'], ['L·100', ch.s3, 'jalurmu']].forEach(row => {
+      const li = document.createElement('li');
+      const b = document.createElement('b');
+      b.textContent = row[0];
+      li.appendChild(b);
+      li.appendChild(document.createTextNode(' ' + row[1] + ' (' + row[2] + ')'));
+      ul.appendChild(li);
+    });
     card.appendChild(ul);
     if (ch.bikeName) {
       const bk = document.createElement('div');
@@ -2923,7 +3639,7 @@ function buildEditor() {
     const blk = document.createElement('div');
     blk.className = 'skill-blk';
     blk.innerHTML =
-      '<h4>SKILL ' + i + ' <span style="color:#a9cdb0;font-family:Nunito,sans-serif;font-weight:800;font-size:0.72rem">(tombol ' + ['J', 'K', 'L'][i - 1] + ')</span></h4>' +
+      '<h4>SKILL ' + i + ' <span style="color:#a9cdb0;font-family:Nunito,sans-serif;font-weight:800;font-size:0.72rem">(tombol ' + ['J', 'K', 'L'][i - 1] + ' • ' + SKILL_COST[i] + ' energi)</span></h4>' +
       '<label class="fld"><span>Nama skill</span><input type="text" id="edS' + i + 'Name" maxlength="40" /></label>' +
       '<label class="fld"><span>Teks teriakan saat skill dipakai</span><input type="text" id="edS' + i + 'Shout" maxlength="60" placeholder="cth: RASAKAN INI!!" /></label>' +
       '<div class="fld"><span>Gambar skill (PNG transparan)</span><div class="up-row">' +
@@ -3079,6 +3795,10 @@ function frame(ts) {
   let dt = (ts - lastTs) / 1000;
   lastTs = ts;
   dt = Math.min(dt, 1 / 30);
+  if (hitStopT > 0) {
+    hitStopT -= dt;
+    dt *= 0.12; // hit-stop ringan saat serangan besar mengenai lawan
+  }
   if (state !== 'pause') update(dt);
   render();
 }
