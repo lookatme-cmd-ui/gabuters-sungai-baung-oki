@@ -153,6 +153,8 @@
       .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.3); }
       .btn.primary { background: var(--accent); color: var(--accent-ink); font-size: 1.25rem; padding: 15px 20px; }
       .btn.ghost { background: rgba(255,255,255,0.9); color: #17351f; }
+      a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; min-height: 2.75rem; text-align: center; }
+      .btn.fighting { background: #ffd94d; color: #4a2f00; }
       .seed-card {
         margin: 20px auto 0; max-width: 420px; background: var(--panel); color: var(--panel-ink);
         border-radius: 12px; padding: 10px 16px; font-size: 0.88rem; line-height: 1.55;
@@ -242,6 +244,37 @@
         .skill-btn .sk-ico { font-size: 1rem; }
       }
 
+      /* ---------- Peta / minimap ---------- */
+      #minimapWrap {
+        position: absolute; top: 64px; right: 12px; z-index: 3;
+        width: min(330px, 54vw);
+        background: rgba(10, 30, 18, 0.78); color: #f4fbef;
+        border: 1.5px solid rgba(255,255,255,0.35); border-radius: 12px;
+        padding: 6px 9px 5px; pointer-events: none;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+      }
+      .minimap-head {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+        font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; white-space: nowrap;
+      }
+      .map-legend { font-size: 0.62rem; letter-spacing: 0.02em; font-weight: 700; }
+      .map-legend i {
+        display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+        margin: 0 3px 0 7px; border: 1px solid rgba(255,255,255,0.9); vertical-align: -1px;
+      }
+      #minimap { width: 100%; height: 62px; display: block; }
+      .bigmap-wrap { background: rgba(10, 30, 18, 0.94); border-radius: 12px; padding: 8px 10px 6px; margin: 4px 0 8px; }
+      #bigmap { width: 100%; height: 150px; display: block; }
+      .map-note { font-size: 0.85rem; line-height: 1.55; margin: 0 0 6px; }
+      @media (max-width: 560px) {
+        #minimapWrap { top: 174px; right: 10px; width: 56vw; padding: 5px 7px 4px; }
+        #minimap { height: 50px; }
+        .minimap-head { font-size: 0.6rem; flex-wrap: wrap; row-gap: 1px; }
+        .map-legend { font-size: 0.56rem; }
+        .map-legend i { margin-left: 4px; }
+        #bigmap { height: 128px; }
+      }
+
       /* ---------- Touch controls ---------- */
       #touchControls {
         position: absolute; left: 0; right: 0; bottom: 122px; display: none;
@@ -302,10 +335,20 @@
                 <svg id="icoSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg>
                 <svg id="icoSoundOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
               </button>
+              <button class="icon-btn" id="pauseBtn" aria-label="Jeda — lihat peta besar">
+                <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+              </button>
               <button class="icon-btn" id="menuBtn" aria-label="Kembali ke menu">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
               </button>
             </div>
+          </div>
+          <div id="minimapWrap" aria-hidden="false">
+            <div class="minimap-head">
+              <span>PETA LINTASAN</span>
+              <span class="map-legend"><i style="background:#ffd94d"></i>KAMU<i style="background:#2e9be6"></i>BIMO<i style="background:#e65da0"></i>SARI<i style="background:#37b24d"></i>JOKO</span>
+            </div>
+            <canvas id="minimap" role="img" aria-label="Peta lintasan: posisi kamu titik emas, tiga COM, checkpoint, dan tabung energi terdekat"></canvas>
           </div>
           <div class="hud-bottom">
             <div class="bars-row">
@@ -388,6 +431,7 @@
               <button class="btn primary" id="btnPlay">MAIN</button>
               <button class="btn" id="btnNewTrack">LINTASAN BARU</button>
               <button class="btn ghost" id="btnHow">CARA BERMAIN</button>
+              <a class="btn fighting" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/">KEMBALI KE MENU FIGHTING</a>
             </div>
             <div class="seed-card" id="seedCard"></div>
           </div>
@@ -408,6 +452,7 @@
               <dt><kbd>3</kbd></dt><dd>Skill 3 — Roket meluncur <b>mengikuti jalurmu</b> ke depan, mengenai lawan <b>pada jalur itu</b> (biaya 100 energi)</dd>
               <dt><kbd>R</kbd></dt><dd>Restart instan dari checkpoint terakhir</dd>
               <dt><kbd>M</kbd></dt><dd>Bisu / suarakan</dd>
+              <dt><kbd>P</kbd> / <kbd>Esc</kbd></dt><dd>Jeda — tampilkan <b>peta besar</b> lintasan</dd>
             </dl>
             <ul>
               <li><b>Balapan lawan COM:</b> kamu berlomba melawan 3 pembalap COM (Bimo, Sari, Joko) di lintasan yang sama. Posisi balapanmu tampil di HUD; panah di tepi layar menunjukkan COM yang jauh.</li>
@@ -418,6 +463,7 @@
               <li><b>Aturan jatuh:</b> saat mendarat, sudut sepeda harus mengikuti sudut turunan. Mendarat miring = nyawa berkurang dan kecepatan anjlok!</li>
               <li><b>Flip:</b> satu putaran penuh (backflip/frontflip) yang mendarat selamat memotong waktu <b>0,5 detik</b>.</li>
               <li><b>Checkpoint:</b> lewati semua pos untuk mencatat waktu split; jatuh berarti kembali ke pos terakhir.</li>
+              <li><b>Peta lintasan:</b> minimap di kanan atas menunjukkan profil trek dari START ke FINISH — titik <b>emas berlabel KAMU</b> adalah posisimu, titik biru/merah muda/hijau adalah Bimo, Sari, Joko, tanda tegak adalah checkpoint (emas berdenyut = checkpoint berikutnya), dan ikon tabung berparasut adalah tabung energi terdekat beserta nilainya. Tekan <kbd>P</kbd>/<kbd>Esc</kbd> atau tombol jeda untuk melihat peta versi besar.</li>
               <li><b>Koin:</b> ambil koin di jalur berisiko untuk menambah skor (+10 per koin).</li>
               <li><b>Medali:</b> kejar waktu sasaran Emas / Perak / Perunggu di akhir lintasan.</li>
               <li>Di HP, pakai tombol sentuh: condong di kiri, rem &amp; kayuh di kanan, tombol ◀ KIRI / KANAN ▶ untuk pindah jalur, plus tombol skill 1/2/3 di kanan bawah (menyala emas bila energi cukup <b>dan</b> ada target sah).</li>
@@ -453,12 +499,28 @@
               <button class="btn primary" id="btnAgain">MAIN LAGI</button>
               <button class="btn" id="btnResultNew">LINTASAN BARU</button>
               <button class="btn ghost" id="btnResultMenu">MENU</button>
+              <a class="btn fighting" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/">KEMBALI KE MENU FIGHTING</a>
+            </div>
+          </div>
+        </div>
+        <!-- JEDA + PETA BESAR -->
+        <div class="overlay" id="pauseOverlay" style="background: rgba(6, 20, 12, 0.55)">
+          <div class="panel-box" style="max-width: 640px">
+            <h2>JEDA — PETA LINTASAN</h2>
+            <div class="bigmap-wrap">
+              <canvas id="bigmap" role="img" aria-label="Peta besar lintasan: posisi kamu, COM, checkpoint, dan tabung energi terdekat"></canvas>
+            </div>
+            <p class="map-note">Titik <b>emas KAMU</b> = posisimu • biru <b>Bimo</b>, merah muda <b>Sari</b>, hijau <b>Joko</b> • tanda tegak = checkpoint (emas berdenyut = berikutnya) • ikon berparasut = tabung energi terdekat + jaraknya.</p>
+            <div class="btn-row">
+              <button class="btn primary" id="btnResume">LANJUTKAN</button>
+              <button class="btn ghost" id="btnPauseMenu">MENU DOWNHILL</button>
+              <a class="btn fighting" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/">KEMBALI KE MENU FIGHTING</a>
             </div>
           </div>
         </div>
       </div>
 
-      <p class="hint">Kontrol keyboard: ketuk <b>A/←</b> &amp; <b>D/→</b> pindah jalur kiri/kanan (tahan = rem/kayuh) • <b>W/↑</b> &amp; <b>S/↓</b> condong badan di udara • <b>1</b> Botol ke lawan jalur kiri/kanan (20) • <b>2</b> Kejut ke lawan satu jalur (50) • <b>3</b> Roket menyusuri jalurmu (100) • <b>R</b> restart dari checkpoint • <b>M</b> bisu. Ambil tabung energi yang jatuh berparasut (10%/30%/50%/100%), jaga bar nyawamu, dan jatuhkan 3 COM sebelum mereka menjatuhkanmu. Setiap flip yang selamat memotong waktu 0,5 detik.</p>
+      <p class="hint">Kontrol keyboard: ketuk <b>A/←</b> &amp; <b>D/→</b> pindah jalur kiri/kanan (tahan = rem/kayuh) • <b>W/↑</b> &amp; <b>S/↓</b> condong badan di udara • <b>1</b> Botol ke lawan jalur kiri/kanan (20) • <b>2</b> Kejut ke lawan satu jalur (50) • <b>3</b> Roket menyusuri jalurmu (100) • <b>R</b> restart dari checkpoint • <b>M</b> bisu. Ambil tabung energi yang jatuh berparasut (10%/30%/50%/100%), jaga bar nyawamu, dan jatuhkan 3 COM sebelum mereka menjatuhkanmu. Setiap flip yang selamat memotong waktu 0,5 detik. Peta lintasan di kanan atas menunjukkan posisimu (titik emas KAMU), COM, checkpoint, dan tabung energi terdekat; tekan <b>P</b>/<b>Esc</b> untuk jeda + peta besar.</p>
     </main>
 
     <script>
@@ -718,7 +780,8 @@
     var DOWN_TIME = 2.5;    // detik jatuh melambat saat nyawa habis
     var REVIVE_HP = 40;
     var game = {
-      state: "menu", // menu | countdown | playing | crashed | finished
+      state: "menu", // menu | countdown | playing | crashed | paused | finished
+      pausedFrom: "playing",
       seed: dailySeed(),
       time: 0, lastSplit: 0, cpIndex: 0, respawnX: 0,
       flips: 0, coinsGot: 0, crashes: 0, kos: 0,
@@ -1928,6 +1991,161 @@
       }
     }
 
+    /* ---------- Peta / minimap profil lintasan ----------
+       Garis profil trek START→FINISH, titik emas KAMU, 3 COM
+       berwarna jersey-nya, checkpoint, tabung energi terdekat. */
+    var minimapCanvas = document.getElementById("minimap");
+    var bigmapCanvas = document.getElementById("bigmap");
+    var mapProfileCache = null;
+    function mapProfile() {
+      if (mapProfileCache && mapProfileCache.trackRef === track) return mapProfileCache;
+      var minY = Infinity, maxY = -Infinity, pts = [];
+      for (var x = 0; x <= TRACK_LEN; x += 10) {
+        var y = groundY(x);
+        pts.push({ x: x, y: y });
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+      mapProfileCache = { trackRef: track, pts: pts, minY: minY, maxY: maxY };
+      return mapProfileCache;
+    }
+    function drawMap(cv, big, t) {
+      if (!cv || !track || !rider) return;
+      var cw = cv.clientWidth, ch = cv.clientHeight;
+      if (!cw || !ch) return;
+      if (t == null) t = performance.now() / 1000;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var W = Math.round(cw * dpr), H = Math.round(ch * dpr);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      var g = cv.getContext("2d");
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, cw, ch);
+      var prof = mapProfile();
+      var padL = big ? 16 : 10, padR = big ? 16 : 10, padT = big ? 24 : 15, padB = big ? 16 : 11;
+      var iw = cw - padL - padR, ih = ch - padT - padB;
+      function mx(x) { return padL + clamp(x, 0, TRACK_LEN) / TRACK_LEN * iw; }
+      function my(y) { return padT + (prof.maxY - y) / Math.max(1, prof.maxY - prof.minY) * ih; }
+      function py(x) { return my(groundY(clamp(x, 0, TRACK_LEN))); }
+      function pill(cx, cy, text, bg, fg, size) {
+        g.font = "800 " + size + "px Rubik, sans-serif";
+        var w = g.measureText(text).width + 10, h = size + 6;
+        var x0 = clamp(cx - w / 2, 1, cw - w - 1), y0 = clamp(cy - h / 2, 1, ch - h - 1);
+        g.fillStyle = bg;
+        g.beginPath();
+        if (g.roundRect) g.roundRect(x0, y0, w, h, h / 2); else g.rect(x0, y0, w, h);
+        g.fill();
+        g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(text, x0 + w / 2, y0 + h / 2 + 0.5);
+        g.textBaseline = "alphabetic";
+      }
+      // area di bawah profil + garis profil trek
+      g.beginPath();
+      prof.pts.forEach(function (p, i) { var X = mx(p.x), Y = my(p.y); if (i === 0) g.moveTo(X, Y); else g.lineTo(X, Y); });
+      g.lineTo(mx(TRACK_LEN), ch - padB + 5); g.lineTo(mx(0), ch - padB + 5); g.closePath();
+      g.fillStyle = "rgba(87, 204, 106, 0.20)"; g.fill();
+      g.beginPath();
+      prof.pts.forEach(function (p, i) { var X = mx(p.x), Y = my(p.y); if (i === 0) g.moveTo(X, Y); else g.lineTo(X, Y); });
+      g.strokeStyle = "rgba(190, 242, 200, 0.9)"; g.lineWidth = big ? 2.5 : 2; g.lineJoin = "round"; g.stroke();
+      // bagian yang sudah dilewati pemain: garis emas
+      g.beginPath();
+      var started = false;
+      prof.pts.forEach(function (p) {
+        if (p.x > rider.x) return;
+        var X = mx(p.x), Y = my(p.y);
+        if (!started) { g.moveTo(X, Y); started = true; } else g.lineTo(X, Y);
+      });
+      if (started) g.lineTo(mx(rider.x), py(rider.x));
+      g.strokeStyle = "#ffd94d"; g.lineWidth = big ? 3 : 2.5; g.stroke();
+      // checkpoint: hijau = lewat, emas berdenyut = berikutnya, putih = belum
+      track.cps.forEach(function (cpx, i) {
+        var X = mx(cpx), Y = py(cpx);
+        var passed = i < game.cpIndex, next = i === game.cpIndex;
+        g.beginPath(); g.moveTo(X, Y - (big ? 10 : 7)); g.lineTo(X, Y + (big ? 5 : 3));
+        g.strokeStyle = passed ? "#57cc6a" : (next ? "#ffd94d" : "rgba(255,255,255,0.55)");
+        g.lineWidth = next ? 2.5 : 1.5; g.stroke();
+        g.beginPath(); g.arc(X, Y, big ? 3.5 : 2.5, 0, TAU);
+        g.fillStyle = passed ? "#57cc6a" : (next ? "#ffd94d" : "#ffffff"); g.fill();
+        if (next) {
+          g.beginPath(); g.arc(X, Y, (big ? 8 : 6) + Math.sin(t * 5) * 1.6, 0, TAU);
+          g.strokeStyle = "rgba(255, 217, 77, 0.8)"; g.lineWidth = 1.8; g.stroke();
+        }
+        if (big) {
+          g.font = "800 9px Rubik, sans-serif"; g.textAlign = "center";
+          g.fillStyle = next ? "#ffd94d" : "rgba(255,255,255,0.75)";
+          g.fillText("CP" + (i + 1), X, Y - 14);
+        }
+      });
+      // label START / FINISH + bendera kotak-kotak di finish
+      g.font = "800 " + (big ? 10 : 8) + "px Rubik, sans-serif";
+      g.fillStyle = "#ffffff"; g.textAlign = "left";
+      g.fillText("START", mx(0) - 2, py(0) + (big ? 16 : 12));
+      var fx = mx(TRACK_LEN), fy = py(TRACK_LEN);
+      g.strokeStyle = "#ffffff"; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx, fy - (big ? 20 : 14)); g.stroke();
+      var sq = big ? 5 : 4;
+      for (var r2 = 0; r2 < 2; r2++) for (var c2 = 0; c2 < 3; c2++) {
+        g.fillStyle = (r2 + c2) % 2 ? "#111111" : "#ffffff";
+        g.fillRect(fx - sq * 3 + c2 * sq, fy - (big ? 20 : 14) + r2 * sq, sq, sq);
+      }
+      g.fillStyle = "#ffd94d"; g.textAlign = "right";
+      g.fillText("FINISH", fx + 2, fy - (big ? 26 : 18));
+      // tabung energi: semua samar, yang terdekat menonjol + label nilai
+      var nearest = null, nd = Infinity;
+      tubes.forEach(function (tb) {
+        var d = Math.abs(tb.x - rider.x);
+        if (d < nd) { nd = d; nearest = tb; }
+      });
+      tubes.forEach(function (tb) {
+        if (tb === nearest) return;
+        g.beginPath(); g.arc(mx(tb.x), py(tb.x) - (big ? 13 : 9), big ? 3.5 : 2.5, 0, TAU);
+        g.fillStyle = TUBE_DEFS[tb.value].col; g.globalAlpha = 0.55; g.fill(); g.globalAlpha = 1;
+      });
+      if (nearest) {
+        var tx = mx(nearest.x), ty = py(nearest.x) - (big ? 16 : 11);
+        g.setLineDash([3, 3]);
+        g.beginPath(); g.moveTo(tx, ty + 5); g.lineTo(tx, py(nearest.x));
+        g.strokeStyle = "rgba(255,255,255,0.6)"; g.lineWidth = 1.2; g.stroke();
+        g.setLineDash([]);
+        // parasut kecil di atas tabung
+        g.beginPath(); g.arc(tx, ty - (big ? 7 : 5), big ? 8 : 6, Math.PI, 0);
+        g.fillStyle = "#ffffff"; g.fill();
+        g.beginPath(); g.arc(tx, ty, big ? 7 : 5.5, 0, TAU);
+        g.fillStyle = TUBE_DEFS[nearest.value].col; g.fill();
+        g.strokeStyle = "#ffffff"; g.lineWidth = 1.6; g.stroke();
+        pill(tx, ty - (big ? 24 : 18),
+          "+" + nearest.value + "%" + (big ? " • " + Math.round(nd) + " m" : ""),
+          "rgba(10,30,18,0.9)", "#ffe98a", big ? 10 : 8.5);
+      }
+      // COM: titik warna jersey + huruf awal (nama lengkap di peta besar)
+      coms.forEach(function (c) {
+        var X = mx(c.x), Y = py(c.x) + c.laneVis * (big ? 5 : 3.5);
+        var rad = big ? 8.5 : 6.5;
+        if (c.downT > 0) {
+          g.beginPath(); g.arc(X, Y, rad + 3.5, 0, TAU);
+          g.strokeStyle = "#ff5a47"; g.lineWidth = 2; g.stroke();
+        }
+        g.beginPath(); g.arc(X, Y, rad, 0, TAU);
+        g.fillStyle = c.jersey; g.fill();
+        g.strokeStyle = "#ffffff"; g.lineWidth = 2; g.stroke();
+        g.font = "800 " + (big ? 10 : 8) + "px Rubik, sans-serif";
+        g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(c.name.charAt(0), X, Y + 0.5);
+        g.textBaseline = "alphabetic";
+        if (big) pill(X, Y - rad - 10, c.name, "rgba(10,30,18,0.85)", "#ffffff", 9.5);
+      });
+      // pemain: titik emas besar berdenyut + label KAMU
+      var px2 = mx(rider.x), py2 = py(rider.x) + rider.laneVis * (big ? 5 : 3.5);
+      var prad = big ? 9.5 : 7.5;
+      g.beginPath(); g.arc(px2, py2, prad + 4 + Math.sin(t * 5) * 1.8, 0, TAU);
+      g.strokeStyle = "rgba(255, 217, 77, 0.85)"; g.lineWidth = 2.2; g.stroke();
+      g.beginPath(); g.arc(px2, py2, prad, 0, TAU);
+      g.fillStyle = "#ffd94d"; g.fill();
+      g.strokeStyle = "#7a4d00"; g.lineWidth = 2.2; g.stroke();
+      g.beginPath(); g.arc(px2, py2, big ? 3 : 2.4, 0, TAU);
+      g.fillStyle = "#7a4d00"; g.fill();
+      pill(px2, py2 - prad - (big ? 13 : 11), "KAMU", "#ffd94d", "#4a2f00", big ? 11 : 9);
+    }
+
     function render(t) {
       ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
       if (game.state === "menu") {
@@ -1959,6 +2177,7 @@
       var g = ctx.createLinearGradient(0, view.h * 0.82, 0, view.h);
       g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.16)");
       ctx.fillStyle = g; ctx.fillRect(0, view.h * 0.82, view.w, view.h * 0.18);
+      if (game.state !== "menu" && game.state !== "paused") drawMap(minimapCanvas, false, t);
     }
 </script>
 
@@ -1996,12 +2215,27 @@
     }
 
     function setOverlay(id) {
-      ["menuOverlay", "howOverlay", "resultOverlay"].forEach(function (o) {
+      ["menuOverlay", "howOverlay", "resultOverlay", "pauseOverlay"].forEach(function (o) {
         el(o).classList.toggle("on", o === id);
       });
       hud.classList.toggle("on", !id && game.state !== "menu");
       el("touchControls").classList.toggle("on", !id && game.state !== "menu");
       el("laneControls").classList.toggle("on", !id && game.state !== "menu");
+    }
+
+    function pauseGame() {
+      if (game.state !== "playing" && game.state !== "crashed") return;
+      game.pausedFrom = game.state;
+      game.state = "paused";
+      AudioSys.setWind(0);
+      keys = {};
+      setOverlay("pauseOverlay");
+      drawMap(bigmapCanvas, true);
+    }
+    function resumeGame() {
+      if (game.state !== "paused") return;
+      game.state = game.pausedFrom || "playing";
+      setOverlay(null);
     }
 
     function startRace(seed, freshSeed) {
@@ -2088,6 +2322,11 @@
         render(t);
         return;
       }
+      if (game.state === "paused") {
+        render(t);
+        drawMap(bigmapCanvas, true, t);
+        return;
+      }
       if (game.state === "countdown") {
         game.countT += delta;
         var stageN = Math.floor(game.countT / 0.55);
@@ -2131,6 +2370,9 @@
       if ((k === "d" || k === "arrowright") && game.state === "playing" && !e.repeat) shiftLane(rider, 1);
       if (k === "r" && (game.state === "playing" || game.state === "crashed")) respawn();
       if (k === "m") toggleMute();
+      if ((k === "p" || k === "escape") && !e.repeat) {
+        if (game.state === "paused") resumeGame(); else pauseGame();
+      }
       if ((k === "1" || k === "2" || k === "3") && game.state === "playing" && !e.repeat) {
         AudioSys.init();
         useSkill(rider, parseInt(k, 10));
@@ -2178,6 +2420,16 @@
       if (AudioSys.muted) AudioSys.setWind(0);
     }
     el("muteBtn").addEventListener("click", function () { AudioSys.init(); toggleMute(); });
+    el("pauseBtn").addEventListener("click", function () { AudioSys.init(); pauseGame(); });
+    el("btnResume").addEventListener("click", function () { resumeGame(); });
+    el("btnPauseMenu").addEventListener("click", function () {
+      game.state = "menu"; AudioSys.setWind(0);
+      resetRace(game.seed); game.state = "menu";
+      setOverlay("menuOverlay"); refreshSeedCard();
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) pauseGame();
+    });
     el("menuBtn").addEventListener("click", function () {
       game.state = "menu"; AudioSys.setWind(0);
       resetRace(game.seed); game.state = "menu";
