@@ -1,0 +1,1282 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>GABUT DOWNHILL — Turun Gunung Sungai Baung</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --page-bg: #e9f4e2;
+        --page-ink: #14301f;
+        --panel: rgba(255, 255, 255, 0.92);
+        --panel-ink: #17351f;
+        --line: rgba(20, 48, 31, 0.18);
+        --accent: #e2483d;
+        --accent-ink: #ffffff;
+        --gold: #f5a623;
+        --green: #1f9d55;
+        --btn: #17351f;
+        --btn-ink: #fdfdf8;
+        --shadow: 0 10px 30px rgba(10, 40, 20, 0.25);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page-bg: #0b1f14;
+          --page-ink: #e6f2df;
+          --panel: rgba(16, 34, 24, 0.94);
+          --panel-ink: #eaf5e2;
+          --line: rgba(230, 242, 223, 0.2);
+          --btn: #eaf5e2;
+          --btn-ink: #14301f;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--page-bg);
+        color: var(--page-ink);
+        font-family: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      button { min-height: 2.75rem; font-family: inherit; cursor: pointer; }
+      .wrap {
+        width: 100%;
+        max-width: 1080px;
+        padding: 10px 10px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      #stage {
+        position: relative;
+        width: 100%;
+        height: min(82dvh, 660px);
+        min-height: 380px;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        background: #8fd3f4;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+      /* ---------- HUD ---------- */
+      #hud {
+        position: absolute; inset: 0; pointer-events: none;
+        display: none; flex-direction: column; justify-content: space-between;
+        padding: 10px 12px;
+      }
+      #hud.on { display: flex; }
+      .hud-top { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
+      .hud-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+      .chip {
+        background: rgba(10, 30, 18, 0.72); color: #f4fbef;
+        border-radius: 10px; padding: 6px 12px; min-width: 86px;
+        font-size: 0.78rem; line-height: 1.25; letter-spacing: 0.02em;
+      }
+      .chip b { display: block; font-size: 1.12rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .chip.gold b { color: #ffd94d; }
+      .hud-right { display: flex; gap: 8px; pointer-events: auto; }
+      .icon-btn {
+        width: 44px; height: 44px; min-height: 44px; border-radius: 10px; border: none;
+        background: rgba(10, 30, 18, 0.72); color: #f4fbef;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .icon-btn svg { width: 22px; height: 22px; }
+      .hud-bottom { display: flex; flex-direction: column; gap: 6px; }
+      .progress-track {
+        height: 10px; border-radius: 6px; background: rgba(10, 30, 18, 0.45);
+        overflow: hidden; position: relative;
+      }
+      .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffd94d, #ff7847); border-radius: 6px; }
+      .progress-label { font-size: 0.72rem; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.6); font-weight: 700; letter-spacing: 0.04em; }
+
+      #banner {
+        position: absolute; left: 50%; top: 22%; transform: translate(-50%, -50%) scale(0.9);
+        font-family: "Bungee", cursive; font-size: clamp(1.6rem, 6vw, 3rem);
+        color: #fff; text-shadow: 0 3px 0 #b3271e, 0 6px 18px rgba(0,0,0,0.45);
+        opacity: 0; pointer-events: none; white-space: nowrap; transition: opacity 0.15s, transform 0.15s;
+      }
+      #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      #toast {
+        position: absolute; left: 50%; top: 34%; transform: translateX(-50%);
+        background: rgba(10, 30, 18, 0.82); color: #ffe98a; font-weight: 700;
+        padding: 8px 18px; border-radius: 999px; font-size: clamp(0.85rem, 2.6vw, 1.05rem);
+        opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      #toast.show { opacity: 1; }
+      #countdown {
+        position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+        font-family: "Bungee", cursive; font-size: clamp(3rem, 14vw, 6rem); color: #fff;
+        text-shadow: 0 4px 0 #b3271e, 0 10px 30px rgba(0,0,0,0.5); pointer-events: none;
+      }
+      #countdown.on { display: flex; }
+
+      /* ---------- Overlays ---------- */
+      .overlay {
+        position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+        padding: 14px; overflow-y: auto;
+      }
+      .overlay.on { display: flex; }
+      #menuOverlay { background: linear-gradient(180deg, rgba(8, 26, 40, 0.05) 40%, rgba(8, 30, 16, 0.45)); }
+      .menu-box { text-align: center; max-width: 560px; width: 100%; margin: auto; }
+      .game-title {
+        font-family: "Bungee", cursive; margin: 0; line-height: 0.98;
+        font-size: clamp(2.4rem, 9.5vw, 4.6rem); color: #fff;
+        text-shadow: 0 4px 0 #b3271e, 0 8px 0 rgba(0,0,0,0.18), 0 14px 34px rgba(0,0,0,0.45);
+        letter-spacing: 0.01em;
+      }
+      .game-title .row2 { color: #ffd94d; text-shadow: 0 4px 0 #a35b00, 0 8px 0 rgba(0,0,0,0.18), 0 14px 34px rgba(0,0,0,0.45); }
+      .game-sub {
+        margin: 10px 0 0; font-weight: 800; color: #fff; letter-spacing: 0.14em;
+        text-transform: uppercase; font-size: clamp(0.72rem, 2.6vw, 0.95rem);
+        text-shadow: 0 2px 8px rgba(0,0,0,0.55);
+      }
+      .menu-btns { display: flex; flex-direction: column; gap: 10px; margin: 26px auto 0; max-width: 320px; }
+      .btn {
+        border: none; border-radius: 12px; padding: 13px 20px;
+        font-weight: 800; font-size: 1.05rem; letter-spacing: 0.03em;
+        background: var(--btn); color: var(--btn-ink); box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+      }
+      .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.3); }
+      .btn.primary { background: var(--accent); color: var(--accent-ink); font-size: 1.25rem; padding: 15px 20px; }
+      .btn.ghost { background: rgba(255,255,255,0.9); color: #17351f; }
+      .seed-card {
+        margin: 20px auto 0; max-width: 420px; background: var(--panel); color: var(--panel-ink);
+        border-radius: 12px; padding: 10px 16px; font-size: 0.88rem; line-height: 1.55;
+        box-shadow: var(--shadow); text-align: center;
+      }
+      .seed-card b { font-variant-numeric: tabular-nums; }
+      .panel-box {
+        background: var(--panel); color: var(--panel-ink); border-radius: 14px;
+        max-width: 600px; width: 100%; margin: auto; padding: 22px 22px 18px; box-shadow: var(--shadow);
+      }
+      .panel-box h2 { margin: 0 0 12px; font-family: "Bungee", cursive; font-weight: 400; font-size: 1.35rem; color: var(--accent); }
+      .panel-box h2.plain { color: var(--panel-ink); }
+      .panel-box p, .panel-box li { line-height: 1.55; font-size: 0.95rem; }
+      .panel-box ul { margin: 6px 0 14px; padding-left: 20px; }
+      .keys { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; font-size: 0.92rem; margin: 8px 0 14px; }
+      .keys dt { font-weight: 800; white-space: nowrap; }
+      .keys dd { margin: 0; }
+      kbd {
+        background: var(--btn); color: var(--btn-ink); border-radius: 5px; padding: 1px 7px;
+        font-family: inherit; font-weight: 700; font-size: 0.85em;
+      }
+      .result-time { font-size: clamp(2rem, 8vw, 3rem); font-weight: 800; font-variant-numeric: tabular-nums; margin: 2px 0; }
+      .medal-row { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; }
+      .medal-dot { width: 46px; height: 46px; border-radius: 50%; flex: none; box-shadow: inset 0 -4px 8px rgba(0,0,0,0.25), 0 3px 8px rgba(0,0,0,0.3); }
+      .medal-name { font-family: "Bungee", cursive; font-size: 1.3rem; }
+      .result-grid { display: grid; grid-template-columns: 1fr auto; gap: 4px 18px; font-size: 0.95rem; margin: 12px 0; font-variant-numeric: tabular-nums; }
+      .result-grid dt { opacity: 0.85; } .result-grid dd { margin: 0; font-weight: 700; text-align: right; }
+      .new-record { color: var(--green); font-weight: 800; }
+      .targets { font-size: 0.85rem; opacity: 0.85; line-height: 1.6; }
+      .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+      .btn-row .btn { flex: 1 1 150px; }
+
+      /* ---------- Touch controls ---------- */
+      #touchControls {
+        position: absolute; left: 0; right: 0; bottom: 44px; display: none;
+        justify-content: space-between; padding: 0 12px; pointer-events: none;
+      }
+      #touchControls.on { display: flex; }
+      .tc-group { display: flex; gap: 10px; pointer-events: auto; }
+      .tc-btn {
+        width: 64px; height: 64px; min-height: 64px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.55);
+        background: rgba(10, 30, 18, 0.6); color: #fff; font-weight: 800; font-size: 0.62rem;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+        touch-action: none; line-height: 1.1; text-align: center; padding: 4px;
+      }
+      .tc-btn svg { width: 20px; height: 20px; }
+      .tc-btn.active { background: rgba(226, 72, 61, 0.85); }
+      .tc-btn.gas.active { background: rgba(31, 157, 85, 0.9); }
+      @media (pointer: fine) and (min-width: 760px) { #touchControls { display: none !important; } }
+
+      .hint { font-size: 0.85rem; line-height: 1.6; opacity: 0.9; margin: 0 2px; }
+      @media (max-width: 560px) {
+        #stage { height: 78dvh; min-height: 340px; }
+        .chip { min-width: 70px; padding: 5px 9px; }
+        .chip b { font-size: 0.98rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div id="stage">
+        <canvas id="game"></canvas>
+
+        <!-- HUD -->
+        <div id="hud">
+          <div class="hud-top">
+            <div class="hud-stats">
+              <div class="chip">WAKTU<b id="hudTime">0:00,00</b></div>
+              <div class="chip">KECEPATAN<b id="hudSpeed">0 km/j</b></div>
+              <div class="chip">FLIP<b id="hudFlip">0</b></div>
+              <div class="chip gold">KOIN<b id="hudCoin">0</b></div>
+            </div>
+            <div class="hud-right">
+              <button class="icon-btn" id="muteBtn" aria-label="Bisukan / suarakan">
+                <svg id="icoSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg>
+                <svg id="icoSoundOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+              </button>
+              <button class="icon-btn" id="menuBtn" aria-label="Kembali ke menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="hud-bottom">
+            <div class="progress-label" id="progressLabel">CHECKPOINT 0/7 • SEED 0</div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+        </div>
+
+        <div id="banner"></div>
+        <div id="toast"></div>
+        <div id="countdown"></div>
+
+        <!-- Touch controls -->
+        <div id="touchControls">
+          <div class="tc-group">
+            <button class="tc-btn" id="tcLeanBack" aria-label="Condong ke belakang">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a8 8 0 1 1 2.3 5.6"/><polyline points="4 20 4 14 10 14"/></svg>
+              CONDONG<br />BELAKANG
+            </button>
+            <button class="tc-btn" id="tcLeanFwd" aria-label="Condong ke depan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14a8 8 0 1 0-2.3 5.6"/><polyline points="20 20 20 14 14 14"/></svg>
+              CONDONG<br />DEPAN
+            </button>
+          </div>
+          <div class="tc-group">
+            <button class="tc-btn" id="tcBrake" aria-label="Rem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="6" y1="5" x2="6" y2="19"/><line x1="18" y1="5" x2="18" y2="19"/></svg>
+              REM
+            </button>
+            <button class="tc-btn gas" id="tcGas" aria-label="Kayuh">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 12 5 19 12"/><polyline points="5 19 12 12 19 19"/></svg>
+              KAYUH
+            </button>
+          </div>
+        </div>
+
+        <!-- MENU -->
+        <div class="overlay on" id="menuOverlay">
+          <div class="menu-box">
+            <h1 class="game-title">GABUT<br /><span class="row2">DOWNHILL</span></h1>
+            <p class="game-sub">Turun Gunung Sungai Baung</p>
+            <div class="menu-btns">
+              <button class="btn primary" id="btnPlay">MAIN</button>
+              <button class="btn" id="btnNewTrack">LINTASAN BARU</button>
+              <button class="btn ghost" id="btnHow">CARA BERMAIN</button>
+            </div>
+            <div class="seed-card" id="seedCard"></div>
+          </div>
+        </div>
+
+        <!-- CARA BERMAIN -->
+        <div class="overlay" id="howOverlay" style="background: rgba(6, 20, 12, 0.55)">
+          <div class="panel-box">
+            <h2>CARA BERMAIN</h2>
+            <p>Meluncur dari puncak Gunung Sungai Baung sampai garis FINISH secepat mungkin. Gravitasi adalah mesinmu — tugasmu membaca medan, mengatur rem, dan mendarat dengan rapi.</p>
+            <dl class="keys">
+              <dt><kbd>D</kbd> / <kbd>→</kbd></dt><dd>Kayuh / gas (menambah kecepatan di tanah)</dd>
+              <dt><kbd>A</kbd> / <kbd>←</kbd></dt><dd>Rem (di udara: condong ke belakang)</dd>
+              <dt><kbd>W</kbd> / <kbd>↑</kbd></dt><dd>Condong ke belakang — angkat roda depan, putar badan di udara</dd>
+              <dt><kbd>S</kbd> / <kbd>↓</kbd></dt><dd>Condong ke depan — tundukkan roda depan di udara</dd>
+              <dt><kbd>R</kbd></dt><dd>Restart instan dari checkpoint terakhir</dd>
+              <dt><kbd>M</kbd></dt><dd>Bisu / suarakan</dd>
+            </dl>
+            <ul>
+              <li><b>Aturan jatuh:</b> saat mendarat, sudut sepeda harus mengikuti sudut turunan. Mendarat miring = jatuh dan terpental!</li>
+              <li><b>Flip:</b> satu putaran penuh (backflip/frontflip) yang mendarat selamat memotong waktu <b>0,5 detik</b>.</li>
+              <li><b>Checkpoint:</b> lewati semua pos untuk mencatat waktu split; jatuh berarti kembali ke pos terakhir.</li>
+              <li><b>Koin:</b> ambil koin di jalur berisiko untuk menambah skor (+10 per koin).</li>
+              <li><b>Medali:</b> kejar waktu sasaran Emas / Perak / Perunggu di akhir lintasan.</li>
+              <li>Di HP, pakai 4 tombol sentuh: condong di kiri, rem &amp; kayuh di kanan.</li>
+            </ul>
+            <div class="btn-row"><button class="btn primary" id="btnHowBack">MENGERTI, GAS!</button></div>
+          </div>
+        </div>
+
+        <!-- HASIL -->
+        <div class="overlay" id="resultOverlay" style="background: rgba(6, 20, 12, 0.5)">
+          <div class="panel-box">
+            <h2 class="plain">FINISH!</h2>
+            <div class="medal-row">
+              <div class="medal-dot" id="medalDot"></div>
+              <div>
+                <div class="medal-name" id="medalName">MEDALI EMAS</div>
+                <div class="targets" id="medalNote"></div>
+              </div>
+            </div>
+            <div class="result-time" id="finalTime">0:00,00</div>
+            <dl class="result-grid">
+              <dt>Waktu tempuh</dt><dd id="resRaw">—</dd>
+              <dt>Bonus flip (<span id="resFlipCount">0</span> × 0,5 dtk)</dt><dd id="resBonus">—</dd>
+              <dt>Koin terkumpul</dt><dd id="resCoins">—</dd>
+              <dt>Skor koin</dt><dd id="resScore">—</dd>
+              <dt>Jatuh</dt><dd id="resCrashes">—</dd>
+              <dt>Rekor seed ini</dt><dd id="resBest">—</dd>
+            </dl>
+            <div class="targets" id="resTargets"></div>
+            <div class="btn-row">
+              <button class="btn primary" id="btnAgain">MAIN LAGI</button>
+              <button class="btn" id="btnResultNew">LINTASAN BARU</button>
+              <button class="btn ghost" id="btnResultMenu">MENU</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="hint">Kontrol keyboard: <b>D/→</b> kayuh • <b>A/←</b> rem • <b>W/↑</b> &amp; <b>S/↓</b> condong badan di udara • <b>R</b> restart dari checkpoint • <b>M</b> bisu. Mendaratlah mengikuti sudut turunan — miring sedikit saja bisa jatuh. Setiap flip yang selamat memotong waktu 0,5 detik.</p>
+    </main>
+
+    <script>
+    "use strict";
+    /* ============================================================
+       GABUT DOWNHILL — Turun Gunung Sungai Baung
+       Game downhill 2D tampak-samping: fisika tinggi-medan h(x),
+       condong badan = kendali udara, aturan jatuh sudut pendaratan,
+       lintasan prosedural ber-seed, time trial + checkpoint + flip.
+       ============================================================ */
+
+    var canvas = document.getElementById("game");
+    var ctx = canvas.getContext("2d");
+    var stage = document.getElementById("stage");
+
+    var TAU = Math.PI * 2;
+    var GRAV = 23;              // gravitasi (m/s^2) — mesin utama permainan
+    var WHEELBASE = 1.15;       // jarak dua sampel roda (m)
+    var WHEEL_R = 0.34;
+    var RIDE_H = 0.38;          // tinggi pusat sepeda dari tanah saat menapak
+    var TRACK_LEN = 1500;       // panjang lintasan (m) — ±60–90 detik perjalanan
+    var CP_EVERY = 187.5;       // jarak antar checkpoint → 7 pos + finish
+    var LAND_TOL = 0.62;        // toleransi selisih sudut pendaratan (rad)
+    var FLIP_BONUS = 0.5;       // detik potongan per flip selamat
+
+    function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function wrapAngle(a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; }
+    function fmtTime(t) {
+      if (t == null || !isFinite(t)) return "—";
+      if (t < 0) t = 0;
+      var m = Math.floor(t / 60), s = t - m * 60;
+      var ss = s.toFixed(2).replace(".", ",");
+      if (s < 10) ss = "0" + ss;
+      return m + ":" + ss;
+    }
+
+    /* ---------- PRNG ber-seed (mulberry32) ---------- */
+    function mulberry32(seed) {
+      var a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function hash01(n) { // hash deterministik untuk dekorasi per posisi
+      var x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    function dailySeed() {
+      var d = new Date();
+      return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    }
+
+    /* ---------- Rekor lokal per seed ---------- */
+    var memStore = {};
+    function loadBest(seed) {
+      try {
+        var raw = localStorage.getItem("gabut-downhill-best-" + seed);
+        if (raw) return JSON.parse(raw);
+      } catch (e) { /* penyimpanan tidak tersedia */ }
+      return memStore[seed] || null;
+    }
+    function saveBest(seed, rec) {
+      memStore[seed] = rec;
+      try { localStorage.setItem("gabut-downhill-best-" + seed, JSON.stringify(rec)); } catch (e) {}
+    }
+
+    /* ============================================================
+       AUDIO — WebAudio: angin mengikuti kecepatan + efek sederhana
+       ============================================================ */
+    var AudioSys = {
+      ctx: null, muted: false, windGain: null, windFilter: null,
+      init: function () {
+        if (this.ctx) { if (this.ctx.state === "suspended") this.ctx.resume(); return; }
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          // Angin: noise loop → bandpass → gain (gain diatur per frame)
+          var len = this.ctx.sampleRate * 2;
+          var buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          var data = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          var src = this.ctx.createBufferSource();
+          src.buffer = buf; src.loop = true;
+          this.windFilter = this.ctx.createBiquadFilter();
+          this.windFilter.type = "bandpass"; this.windFilter.frequency.value = 400; this.windFilter.Q.value = 0.6;
+          this.windGain = this.ctx.createGain(); this.windGain.gain.value = 0;
+          src.connect(this.windFilter); this.windFilter.connect(this.windGain); this.windGain.connect(this.ctx.destination);
+          src.start();
+        } catch (e) { this.ctx = null; }
+      },
+      setWind: function (speed01) {
+        if (!this.ctx || !this.windGain) return;
+        var target = this.muted ? 0 : clamp(speed01, 0, 1) * 0.22;
+        var t = this.ctx.currentTime;
+        this.windGain.gain.setTargetAtTime(target, t, 0.12);
+        this.windFilter.frequency.setTargetAtTime(300 + speed01 * 900, t, 0.12);
+      },
+      beep: function (freq, dur, type, vol, when, slideTo) {
+        if (!this.ctx || this.muted) return;
+        var t0 = this.ctx.currentTime + (when || 0);
+        var o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+        g.gain.setValueAtTime(0, t0);
+        g.gain.linearRampToValueAtTime(vol || 0.18, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(t0); o.stop(t0 + dur + 0.05);
+      },
+      noiseBurst: function (dur, vol) {
+        if (!this.ctx || this.muted) return;
+        var len = Math.floor(this.ctx.sampleRate * dur);
+        var buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        var d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        var src = this.ctx.createBufferSource(); src.buffer = buf;
+        var f = this.ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
+        var g = this.ctx.createGain(); g.gain.value = vol;
+        src.connect(f); f.connect(g); g.connect(this.ctx.destination);
+        src.start();
+      },
+      checkpoint: function () { this.beep(880, 0.12, "square", 0.10); this.beep(1318, 0.18, "square", 0.10, 0.09); },
+      coin: function () { this.beep(1568, 0.09, "sine", 0.12); this.beep(2093, 0.14, "sine", 0.10, 0.05); },
+      crash: function () { this.noiseBurst(0.35, 0.5); this.beep(160, 0.4, "sawtooth", 0.16, 0, 55); },
+      flip: function () { this.beep(660, 0.1, "triangle", 0.14, 0, 990); this.beep(990, 0.14, "triangle", 0.12, 0.08, 1320); },
+      finish: function () {
+        var notes = [523, 659, 784, 1047, 784, 1047];
+        for (var i = 0; i < notes.length; i++) this.beep(notes[i], 0.22, "triangle", 0.16, i * 0.13);
+      },
+      count: function (last) { this.beep(last ? 880 : 440, last ? 0.3 : 0.14, "square", 0.12); }
+    };
+
+    /* ============================================================
+       LINTASAN — tinggi-medan h(x) dari noise ber-seed
+       ============================================================ */
+    var track = null;
+    function buildTrack(seed) {
+      var rng = mulberry32(seed);
+      var spacing = 6;
+      var n = Math.ceil((TRACK_LEN + 240) / spacing) + 1;
+      var octaves = [
+        { step: 19, amp: 6.5 },   // gelombang besar ±110 m
+        { step: 8, amp: 3.1 },    // gelombang sedang ±48 m
+        { step: 3, amp: 1.25 },   // gelombang kecil ±18 m
+        { step: 1, amp: 0.4 }     // tekstur halus
+      ];
+      var octData = octaves.map(function (o) {
+        var m = Math.ceil(n / o.step) + 3, arr = [];
+        for (var i = 0; i < m; i++) arr.push(rng() * 2 - 1);
+        return { step: o.step, amp: o.amp, arr: arr };
+      });
+      var pts = new Float32Array(n);
+      var startH = 260, grade = 0.165;
+      for (var i = 0; i < n; i++) {
+        var x = (i - 10) * spacing; // mulai 60 m sebelum garis start
+        var noise = 0;
+        for (var k = 0; k < octData.length; k++) {
+          var o = octData[k], fi = i / o.step, i0 = Math.floor(fi), fr = fi - i0;
+          var sm = fr * fr * (3 - 2 * fr);
+          noise += lerp(o.arr[i0], o.arr[i0 + 1], sm) * o.amp;
+        }
+        // amplop: datar di start & finish, liar di tengah
+        var env = clamp(x / 55, 0, 1) * clamp((TRACK_LEN - x) / 70, 0.22, 1);
+        pts[i] = startH - Math.max(x, 0) * grade + noise * env;
+        if (x < 0) pts[i] = startH;
+      }
+      // haluskan + batasi kemiringan agar tetap bisa dinaiki/dituruni
+      for (var pass = 0; pass < 3; pass++) {
+        for (var j = 1; j < n - 1; j++) pts[j] = (pts[j - 1] + pts[j] * 2 + pts[j + 1]) / 4;
+      }
+      var maxDelta = spacing * 0.58;
+      for (var q = 1; q < n; q++) {
+        var d = pts[q] - pts[q - 1];
+        if (d > maxDelta) pts[q] = pts[q - 1] + maxDelta;
+        if (d < -maxDelta) pts[q] = pts[q - 1] - maxDelta;
+      }
+      // checkpoint
+      var cps = [];
+      for (var c = 1; c * CP_EVERY < TRACK_LEN; c++) cps.push(c * CP_EVERY);
+      // koin: campuran jalur tanah & busur berisiko di atas punggungan
+      var coins = [];
+      var crng = mulberry32(seed * 7 + 13);
+      for (var cx = 70; cx < TRACK_LEN - 40; cx += 55 + crng() * 55) {
+        if (crng() < 0.45) {
+          // busur melayang — harus melompat dari punggungan
+          for (var a = 0; a < 5; a++) {
+            var px = cx + a * 2.4;
+            var py = heightAtRaw(pts, spacing, px) + 1.1 + Math.sin(a / 4 * Math.PI) * 2.6;
+            coins.push({ x: px, y: py, taken: false });
+          }
+          cx += 12;
+        } else {
+          for (var b = 0; b < 3; b++) {
+            var gx = cx + b * 2.2;
+            coins.push({ x: gx, y: heightAtRaw(pts, spacing, gx) + 1.15, taken: false });
+          }
+        }
+      }
+      // waktu sasaran medali dari panjang lintasan
+      var targets = { gold: TRACK_LEN / 20.5, silver: TRACK_LEN / 17.5, bronze: TRACK_LEN / 14.8 };
+      return { seed: seed, pts: pts, spacing: spacing, offset: 10, cps: cps, coins: coins, targets: targets };
+    }
+    function heightAtRaw(pts, spacing, x) {
+      var fi = x / spacing + 10;
+      var i0 = Math.floor(fi);
+      if (i0 < 0) return pts[0];
+      if (i0 >= pts.length - 1) return pts[pts.length - 1];
+      var fr = fi - i0, sm = fr * fr * (3 - 2 * fr);
+      return lerp(pts[i0], pts[i0 + 1], sm);
+    }
+    function groundY(x) { return heightAtRaw(track.pts, track.spacing, x); }
+    function slopeAngle(x) {
+      var d = 1.6;
+      return Math.atan2(groundY(x + d) - groundY(x - d), 2 * d);
+    }
+</script>
+
+    <script>
+    "use strict";
+    /* ============================================================
+       STATE & FISIKA
+       Sepeda = titik pusat + dua sampel roda (depan/belakang).
+       Di tanah: kecepatan skalar sepanjang lereng, gravitasi
+       menggerakkan. Di udara: balistik + torsi condong badan.
+       ============================================================ */
+    var rider = null;
+    var game = {
+      state: "menu", // menu | countdown | playing | crashed | finished
+      seed: dailySeed(),
+      time: 0, lastSplit: 0, cpIndex: 0, respawnX: 0,
+      flips: 0, coinsGot: 0, crashes: 0,
+      countT: 0, crashT: 0, bannerT: 0, toastT: 0,
+      menuCamX: 0
+    };
+    var ragdoll = [];
+    var particles = [];
+    var keys = {};
+    var touch = { leanBack: false, leanFwd: false, brake: false, gas: false };
+
+    function resetRider(x) {
+      var phi = slopeAngle(x);
+      rider = {
+        x: x, y: groundY(x) + RIDE_H,
+        vx: 0, vy: 0, speed: 0,
+        angle: phi, omega: 0,
+        grounded: true, airRot: 0, airTime: 0,
+        pedalPhase: 0, dust: 0
+      };
+    }
+    function resetRace(seed) {
+      game.seed = seed;
+      track = buildTrack(seed);
+      game.time = 0; game.lastSplit = 0; game.cpIndex = 0; game.respawnX = 0;
+      game.flips = 0; game.coinsGot = 0; game.crashes = 0;
+      ragdoll = []; particles = [];
+      resetRider(2);
+      cam.x = rider.x; cam.y = rider.y;
+    }
+
+    function inputLean() {
+      var back = keys["arrowup"] || keys["w"] || touch.leanBack;
+      var fwd = keys["arrowdown"] || keys["s"] || touch.leanFwd;
+      if (rider && !rider.grounded) {
+        if (keys["arrowleft"] || keys["a"]) back = true;
+        if (keys["arrowright"] || keys["d"]) fwd = true;
+      }
+      return (back ? 1 : 0) - (fwd ? 1 : 0); // +1 = condong belakang (hidung naik)
+    }
+    function inputGas() { return !!(keys["arrowright"] || keys["d"] || touch.gas); }
+    function inputBrake() {
+      if (rider && !rider.grounded) return false;
+      return !!(keys["arrowleft"] || keys["a"] || touch.brake);
+    }
+
+    function stepPhysics(dt) {
+      var r = rider;
+      var lean = inputLean();
+      if (r.grounded) {
+        var phi = slopeAngle(r.x);
+        // gravitasi sepanjang lereng adalah mesin utama
+        var a = -GRAV * Math.sin(phi);
+        if (inputGas()) a += (r.speed < 27 ? 7.5 : 0);
+        if (inputBrake()) a -= (r.speed > 0.4 ? 17 : r.speed / dt * 0.9);
+        a -= 0.35 * Math.sign(r.speed) + 0.0075 * r.speed * Math.abs(r.speed); // gesekan + hambatan udara
+        if (r.speed < 0.5 && !inputGas() && a < 0) a = Math.max(a, -r.speed / dt);
+        r.speed += a * dt;
+        if (r.speed < 0) r.speed = 0;
+        if (r.speed > 42) r.speed = 42;
+        var nx = r.x + Math.cos(phi) * r.speed * dt;
+        // cek lompatan: medan di depan jatuh menjauhi garis lurus lintasan
+        var aheadX = nx + clamp(r.speed * 0.14, 1.2, 4.5);
+        var lineY = r.y + Math.tan(phi) * (aheadX - r.x);
+        if (r.speed > 6 && groundY(aheadX) + RIDE_H < lineY - 0.55) {
+          r.grounded = false;
+          r.vx = Math.cos(phi) * r.speed;
+          r.vy = Math.sin(phi) * r.speed;
+          r.omega = clamp((slopeAngle(aheadX) - phi) * 2.2, -1.2, 1.2);
+          r.airRot = 0; r.airTime = 0;
+        } else {
+          r.x = nx;
+          r.y = groundY(r.x) + RIDE_H;
+          var target = slopeAngle(r.x);
+          var diff = wrapAngle(target - r.angle);
+          r.angle += diff * Math.min(1, dt * 11);
+          r.omega = diff * 4;
+          r.pedalPhase += r.speed * dt * 2.4;
+          // debu saat kencang
+          r.dust -= dt;
+          if (r.speed > 14 && r.dust <= 0) {
+            r.dust = 0.05;
+            particles.push({ x: r.x - 0.5, y: r.y - 0.25, vx: -r.speed * 0.25 + (Math.random() - 0.5) * 2, vy: 1 + Math.random() * 1.6, life: 0.5, max: 0.5, size: 0.16 + Math.random() * 0.2, kind: "dust" });
+          }
+        }
+      }
+      if (!r.grounded) {
+        // balistik + kendali udara lewat condong badan
+        r.omega += lean * 6.2 * dt;
+        r.omega *= (1 - 0.12 * dt);
+        r.omega = clamp(r.omega, -9, 9);
+        r.angle += r.omega * dt;
+        r.airRot += r.omega * dt;
+        r.airTime += dt;
+        r.vy -= GRAV * dt;
+        r.x += r.vx * dt;
+        r.y += r.vy * dt;
+        r.speed = Math.hypot(r.vx, r.vy);
+        // dua sampel roda: roda mana pun menyentuh tanah = mendarat
+        var c = Math.cos(r.angle), s = Math.sin(r.angle), hw = WHEELBASE / 2;
+        var touchDown = false;
+        var wheels = [[r.x + c * hw, r.y + s * hw], [r.x - c * hw, r.y - s * hw]];
+        for (var i = 0; i < 2; i++) {
+          if (wheels[i][1] - WHEEL_R <= groundY(wheels[i][0])) { touchDown = true; break; }
+        }
+        if (touchDown && r.vy < 2 && r.airTime > 0.1) landBike();
+      }
+      if (r.x < 0) { r.x = 0; r.speed = 0; if (!r.grounded) r.vx = Math.abs(r.vx); }
+    }
+
+    function landBike() {
+      var r = rider;
+      var phi = slopeAngle(r.x);
+      var diff = wrapAngle(r.angle - phi);
+      var fullFlips = Math.round(Math.abs(r.airRot) / TAU);
+      if (Math.abs(diff) > LAND_TOL) { crash(); return; }
+      // mendarat selamat: sejajarkan dengan lereng, kecepatan = komponen tangensial
+      r.grounded = true;
+      var tx = Math.cos(phi), ty = Math.sin(phi);
+      r.speed = Math.max(0, r.vx * tx + r.vy * ty);
+      r.y = groundY(r.x) + RIDE_H;
+      r.angle = phi + diff * 0.25;
+      r.omega = 0; r.airTime = 0;
+      if (fullFlips >= 1 && game.state === "playing") {
+        game.flips += fullFlips;
+        AudioSys.flip();
+        showToast(fullFlips > 1 ? ("FLIP ×" + fullFlips + " — potong " + (fullFlips * FLIP_BONUS).toFixed(1).replace(".", ",") + " detik!") : "FLIP! — potong 0,5 detik");
+        spawnBurst(r.x, r.y + 0.6, "#ffd94d");
+      }
+      r.airRot = 0;
+    }
+
+    function crash() {
+      var r = rider;
+      game.state = "crashed";
+      game.crashT = 0; game.crashes++;
+      AudioSys.crash();
+      AudioSys.setWind(0);
+      showBanner("JATUH!");
+      // ragdoll sederhana: segmen tubuh terpental
+      ragdoll = [];
+      var segs = [
+        { dx: 0.15, dy: 1.05, len: 0.34, col: "#f2c14e" },  // kepala + helm
+        { dx: 0.05, dy: 0.72, len: 0.55, col: "#e2483d" },  // badan
+        { dx: -0.1, dy: 0.4, len: 0.5, col: "#22577a" },    // kaki
+        { dx: 0.3, dy: 0.75, len: 0.45, col: "#f4a261" },   // lengan
+        { dx: -0.35, dy: 0.3, len: 0.6, col: "#333333" }    // rangka sepeda
+      ];
+      for (var i = 0; i < segs.length; i++) {
+        ragdoll.push({
+          x: r.x + segs[i].dx, y: r.y + segs[i].dy,
+          vx: r.vx * 0.55 + (Math.random() - 0.3) * 5,
+          vy: Math.abs(r.vy) * 0.3 + 3 + Math.random() * 3.5,
+          ang: Math.random() * TAU, va: (Math.random() - 0.5) * 14,
+          len: segs[i].len, col: segs[i].col
+        });
+      }
+      spawnBurst(r.x, r.y + 0.4, "#c98d5e");
+    }
+
+    function stepRagdoll(dt) {
+      for (var i = 0; i < ragdoll.length; i++) {
+        var p = ragdoll[i];
+        p.vy -= GRAV * 0.9 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.ang += p.va * dt;
+        var g = groundY(p.x) + 0.12;
+        if (p.y < g) { p.y = g; p.vy *= -0.35; p.vx *= 0.7; p.va *= 0.6; }
+      }
+    }
+
+    function respawn() {
+      resetRider(game.respawnX + 0.5);
+      ragdoll = [];
+      game.state = "playing";
+      hideBanner();
+    }
+
+    function spawnBurst(x, y, col) {
+      for (var i = 0; i < 12; i++) {
+        particles.push({ x: x, y: y, vx: (Math.random() - 0.5) * 6, vy: Math.random() * 5, life: 0.55, max: 0.55, size: 0.09 + Math.random() * 0.1, kind: "spark", col: col });
+      }
+    }
+    function stepParticles(dt) {
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.life -= dt;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        if (p.kind === "spark") p.vy -= 9 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+      }
+    }
+
+    function stepRace(dt) {
+      game.time += dt;
+      stepPhysics(dt);
+      // checkpoint
+      if (game.cpIndex < track.cps.length && rider.x >= track.cps[game.cpIndex]) {
+        var split = game.time - game.lastSplit;
+        game.lastSplit = game.time;
+        game.respawnX = track.cps[game.cpIndex];
+        game.cpIndex++;
+        AudioSys.checkpoint();
+        showBanner("CHECKPOINT " + game.cpIndex);
+        showToast("Split: " + fmtTime(split) + " • sisa " + Math.max(0, Math.round(TRACK_LEN - rider.x)) + " m");
+      }
+      // koin
+      for (var i = 0; i < track.coins.length; i++) {
+        var cn = track.coins[i];
+        if (cn.taken) continue;
+        var dx = cn.x - rider.x, dy = cn.y - (rider.y + 0.55);
+        if (dx * dx + dy * dy < 1.35) {
+          cn.taken = true; game.coinsGot++;
+          AudioSys.coin();
+          spawnBurst(cn.x, cn.y, "#ffd94d");
+        }
+      }
+      // finish
+      if (rider.x >= TRACK_LEN) finishRace();
+    }
+
+    function finishRace() {
+      game.state = "finished";
+      AudioSys.finish();
+      AudioSys.setWind(0);
+      var bonus = game.flips * FLIP_BONUS;
+      var finalT = Math.max(0, game.time - bonus);
+      var tg = track.targets;
+      var medal = null;
+      if (finalT <= tg.gold) medal = "emas";
+      else if (finalT <= tg.silver) medal = "perak";
+      else if (finalT <= tg.bronze) medal = "perunggu";
+      var prev = loadBest(game.seed);
+      var isRecord = !prev || finalT < prev.time;
+      if (isRecord) saveBest(game.seed, { time: finalT, flips: game.flips, coins: game.coinsGot, medal: medal, date: new Date().toISOString() });
+      showResults(finalT, bonus, medal, isRecord, prev);
+    }
+</script>
+
+    <script>
+    "use strict";
+    /* ============================================================
+       RENDER — semua gambar digambar dengan kode:
+       pegunungan tropis berlapis parallax, medan, sepeda, koin.
+       Koordinat dunia: x ke kanan, y ke atas (meter).
+       ============================================================ */
+    var view = { w: 960, h: 540, dpr: 1 };
+    var cam = { x: 0, y: 0 };
+    function resize() {
+      var r = stage.getBoundingClientRect();
+      view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      view.w = Math.max(300, r.width); view.h = Math.max(300, r.height);
+      canvas.width = Math.round(view.w * view.dpr);
+      canvas.height = Math.round(view.h * view.dpr);
+    }
+    window.addEventListener("resize", resize);
+
+    function zoom() { return clamp(view.h / 34, 11, 22); } // px per meter
+    function sx(wx) { return (wx - cam.x) * zoom() + view.w * 0.30; }
+    function sy(wy) { return view.h * 0.52 - (wy - cam.y) * zoom(); }
+
+    function drawSky(t) {
+      var g = ctx.createLinearGradient(0, 0, 0, view.h);
+      g.addColorStop(0, "#5db9ec"); g.addColorStop(0.55, "#a5dcf7"); g.addColorStop(1, "#e8f7e9");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, view.w, view.h);
+      // matahari
+      var sunX = view.w * 0.8 - (cam.x * 2) % (view.w * 1.4), sunY = view.h * 0.16;
+      ctx.fillStyle = "rgba(255, 214, 64, 0.35)";
+      ctx.beginPath(); ctx.arc(sunX, sunY, 52, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#ffd640";
+      ctx.beginPath(); ctx.arc(sunX, sunY, 34, 0, TAU); ctx.fill();
+      // awan
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      for (var i = 0; i < 6; i++) {
+        var cxp = ((i * 340 + 120 - cam.x * 6) % (view.w + 260) + view.w + 260) % (view.w + 260) - 130;
+        var cyp = 36 + (i % 3) * 44 + Math.sin(t * 0.3 + i) * 3;
+        cloud(cxp, cyp, 26 + (i % 3) * 9);
+      }
+    }
+    function cloud(x, y, r) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU); ctx.arc(x + r * 0.9, y + r * 0.15, r * 0.7, 0, TAU);
+      ctx.arc(x - r * 0.9, y + r * 0.18, r * 0.62, 0, TAU); ctx.arc(x + r * 0.2, y - r * 0.4, r * 0.66, 0, TAU);
+      ctx.fill();
+    }
+    function ridge(parallax, baseY, amp, col, seedOff) {
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(0, view.h);
+      var step = 26;
+      for (var px = -step; px <= view.w + step; px += step) {
+        var wx = cam.x * parallax + px / zoom() * 2.2;
+        var y = baseY + Math.sin(wx * 0.011 + seedOff) * amp + Math.sin(wx * 0.027 + seedOff * 2.7) * amp * 0.45 + Math.sin(wx * 0.07 + seedOff * 5.1) * amp * 0.16;
+        ctx.lineTo(px, y);
+      }
+      ctx.lineTo(view.w, view.h); ctx.closePath(); ctx.fill();
+    }
+    function drawBackground(t) {
+      drawSky(t);
+      ridge(0.12, view.h * 0.46, 34, "#7d9fc4", 1.7);   // pegunungan jauh kebiruan
+      ridge(0.3, view.h * 0.56, 30, "#4e9464", 4.2);    // bukit tengah
+      ridge(0.55, view.h * 0.66, 24, "#2f7a44", 8.9);   // bukit dekat
+    }
+
+    function drawTerrain() {
+      var z = zoom();
+      var x0 = cam.x - (view.w * 0.30) / z - 4;
+      var x1 = cam.x + (view.w * 0.70) / z + 4;
+      // badan tanah
+      var g = ctx.createLinearGradient(0, view.h * 0.3, 0, view.h);
+      g.addColorStop(0, "#8a5a33"); g.addColorStop(0.25, "#77502c"); g.addColorStop(1, "#4c3319");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(sx(x0), sy(groundY(x0)));
+      for (var x = x0; x <= x1; x += 2.2) ctx.lineTo(sx(x), sy(groundY(x)));
+      ctx.lineTo(sx(x1), view.h + 4); ctx.lineTo(sx(x0), view.h + 4); ctx.closePath(); ctx.fill();
+      // lapisan rumput di permukaan
+      ctx.strokeStyle = "#3f9e4d"; ctx.lineWidth = Math.max(3, z * 0.34); ctx.lineCap = "round";
+      ctx.beginPath();
+      for (var x2 = x0; x2 <= x1; x2 += 2.2) {
+        var px = sx(x2), py = sy(groundY(x2)) + 1;
+        if (x2 === x0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = "#7bc96f"; ctx.lineWidth = Math.max(1.5, z * 0.13);
+      ctx.beginPath();
+      for (var x3 = x0; x3 <= x1; x3 += 2.2) {
+        var qx = sx(x3), qy = sy(groundY(x3)) - z * 0.1;
+        if (x3 === x0) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy);
+      }
+      ctx.stroke();
+      drawDecor(x0, x1);
+    }
+
+    function drawDecor(x0, x1) {
+      var z = zoom();
+      for (var bx = Math.floor(x0 / 7) * 7; bx < x1; bx += 7) {
+        var h1 = hash01(bx * 0.37 + track.seed);
+        if (h1 < 0.42) continue;
+        var gy = groundY(bx + h1 * 4);
+        var px = sx(bx + h1 * 4), py = sy(gy);
+        var s = (0.7 + hash01(bx * 1.3) * 0.8) * z;
+        if (h1 < 0.62) { // pohon pinus tropis
+          ctx.strokeStyle = "#6b4423"; ctx.lineWidth = Math.max(2, s * 0.09);
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - s * 0.5); ctx.stroke();
+          ctx.fillStyle = "#1e7a3c";
+          for (var lv = 0; lv < 3; lv++) {
+            var wy = py - s * (0.4 + lv * 0.28), ww = s * (0.52 - lv * 0.11);
+            ctx.beginPath(); ctx.moveTo(px - ww, wy); ctx.lineTo(px + ww, wy); ctx.lineTo(px, wy - s * 0.34); ctx.closePath(); ctx.fill();
+          }
+        } else if (h1 < 0.8) { // semak
+          ctx.fillStyle = "#2c8a42";
+          ctx.beginPath(); ctx.arc(px, py - s * 0.1, s * 0.22, 0, TAU); ctx.arc(px + s * 0.24, py - s * 0.06, s * 0.17, 0, TAU); ctx.fill();
+        } else { // batu
+          ctx.fillStyle = "#8d99a6";
+          ctx.beginPath(); ctx.ellipse(px, py - s * 0.05, s * 0.2, s * 0.13, 0, 0, TAU); ctx.fill();
+        }
+      }
+    }
+
+    function drawFlag(x, label, colA, colB, big) {
+      var gy = groundY(x), px = sx(x), py = sy(gy);
+      var z = zoom(), poleH = (big ? 4.6 : 3.4) * z;
+      ctx.strokeStyle = "#5b4632"; ctx.lineWidth = Math.max(2, z * 0.09);
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - poleH); ctx.stroke();
+      var fw = (big ? 2.2 : 1.6) * z, fh = (big ? 1.1 : 0.8) * z;
+      ctx.fillStyle = colA; ctx.fillRect(px, py - poleH, fw, fh / 2);
+      ctx.fillStyle = colB; ctx.fillRect(px, py - poleH + fh / 2, fw, fh / 2);
+      ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1; ctx.strokeRect(px, py - poleH, fw, fh);
+      if (label) {
+        ctx.fillStyle = "#fff"; ctx.font = "800 " + Math.max(11, z * 0.62) + "px Rubik, sans-serif";
+        ctx.textAlign = "center";
+        ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 5;
+        ctx.fillText(label, px + fw / 2, py - poleH - 8);
+        ctx.shadowBlur = 0;
+      }
+    }
+    function drawMarkers() {
+      // garis start
+      drawFlag(0, "START", "#e2483d", "#ffffff", false);
+      for (var i = 0; i < track.cps.length; i++) {
+        var passed = i < game.cpIndex;
+        drawFlag(track.cps[i], passed ? "" : ("POS " + (i + 1)), "#e2483d", "#ffffff", false);
+        if (passed) { // penanda sudah dilewati: tiang hijau
+          var px = sx(track.cps[i]), py = sy(groundY(track.cps[i]));
+          ctx.fillStyle = "rgba(31,157,85,0.5)";
+          ctx.fillRect(px - 2, py - 30, 4, 30);
+        }
+      }
+      drawFlag(TRACK_LEN, "FINISH", "#222222", "#ffffff", true);
+      // papan finish di tanah
+      var fx = sx(TRACK_LEN), fy = sy(groundY(TRACK_LEN));
+      ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillRect(fx - 2, fy - 4, 4, 4);
+    }
+
+    function drawCoins(t) {
+      var z = zoom();
+      for (var i = 0; i < track.coins.length; i++) {
+        var cn = track.coins[i];
+        if (cn.taken) continue;
+        var px = sx(cn.x), py = sy(cn.y);
+        if (px < -30 || px > view.w + 30) continue;
+        var sq = Math.abs(Math.sin(t * 3.4 + cn.x));
+        ctx.fillStyle = "#ffd94d";
+        ctx.beginPath(); ctx.ellipse(px, py, Math.max(2.5, z * 0.3 * (0.3 + sq * 0.7)), Math.max(3.5, z * 0.3), 0, 0, TAU); ctx.fill();
+        ctx.strokeStyle = "#d99a06"; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+    }
+
+    function drawBike() {
+      var r = rider, z = zoom();
+      var px = sx(r.x), py = sy(r.y);
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.scale(1, -1); // dunia y-ke-atas
+      ctx.rotate(r.angle);
+      ctx.scale(z, z);
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      var hw = WHEELBASE / 2;
+      // roda (dua sampel roda)
+      ctx.strokeStyle = "#1d2733"; ctx.lineWidth = 0.09;
+      [-hw, hw].forEach(function (dx) {
+        ctx.beginPath(); ctx.arc(dx, -RIDE_H + WHEEL_R, WHEEL_R, 0, TAU); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(dx, -RIDE_H + WHEEL_R); ctx.lineTo(dx + WHEEL_R * 0.8, -RIDE_H + WHEEL_R);
+        ctx.moveTo(dx, -RIDE_H + WHEEL_R); ctx.lineTo(dx - WHEEL_R * 0.5, -RIDE_H + WHEEL_R + WHEEL_R * 0.75);
+        ctx.stroke();
+      });
+      var wy = -RIDE_H + WHEEL_R; // sumbu roda relatif pusat
+      // rangka sepeda
+      ctx.strokeStyle = "#e2483d"; ctx.lineWidth = 0.1;
+      ctx.beginPath();
+      ctx.moveTo(-hw, wy); ctx.lineTo(-0.08, 0.28); ctx.lineTo(hw - 0.12, wy + 0.42); ctx.lineTo(hw, wy);
+      ctx.moveTo(-0.08, 0.28); ctx.lineTo(0.18, 0.3); ctx.lineTo(hw, wy);
+      ctx.moveTo(-0.02, -0.02); ctx.lineTo(-0.08, 0.28);
+      ctx.stroke();
+      // sadel & setang
+      ctx.strokeStyle = "#222"; ctx.lineWidth = 0.09;
+      ctx.beginPath(); ctx.moveTo(-0.2, 0.34); ctx.lineTo(0.02, 0.34); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(hw - 0.12, wy + 0.42); ctx.lineTo(hw - 0.02, wy + 0.52); ctx.stroke();
+      // pengendara: kaki mengayuh
+      var ph = r.grounded ? r.pedalPhase : 1.2;
+      var hipX = -0.06, hipY = 0.52;
+      var crankX = -0.02, crankY = -0.02;
+      var p1x = crankX + Math.cos(ph) * 0.17, p1y = crankY + Math.sin(ph) * 0.17;
+      var p2x = crankX - Math.cos(ph) * 0.17, p2y = crankY - Math.sin(ph) * 0.17;
+      ctx.strokeStyle = "#22577a"; ctx.lineWidth = 0.11;
+      ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo((hipX + p1x) / 2 + 0.09, (hipY + p1y) / 2); ctx.lineTo(p1x, p1y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo((hipX + p2x) / 2 + 0.09, (hipY + p2y) / 2); ctx.lineTo(p2x, p2y); ctx.stroke();
+      // badan condong mengikuti kemiringan + input condong
+      var leanVis = clamp((inputLean() * 0.14) + r.omega * 0.02, -0.3, 0.3);
+      var shX = hipX + 0.3 - leanVis, shY = hipY + 0.42;
+      ctx.strokeStyle = "#ffcf3f"; ctx.lineWidth = 0.13;
+      ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(shX, shY); ctx.stroke();
+      // lengan ke setang
+      ctx.strokeStyle = "#f4a261"; ctx.lineWidth = 0.09;
+      ctx.beginPath(); ctx.moveTo(shX, shY); ctx.lineTo(hw - 0.04, wy + 0.5); ctx.stroke();
+      // kepala + helm
+      ctx.fillStyle = "#8a5a3b";
+      ctx.beginPath(); ctx.arc(shX + 0.07, shY + 0.17, 0.115, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#e2483d";
+      ctx.beginPath(); ctx.arc(shX + 0.07, shY + 0.2, 0.125, Math.PI, TAU); ctx.fill();
+      ctx.fillRect(shX - 0.06, shY + 0.19, 0.28, 0.035);
+      ctx.restore();
+    }
+
+    function drawRagdoll() {
+      var z = zoom();
+      for (var i = 0; i < ragdoll.length; i++) {
+        var p = ragdoll[i];
+        var px = sx(p.x), py = sy(p.y);
+        ctx.save(); ctx.translate(px, py); ctx.rotate(-p.ang);
+        ctx.strokeStyle = p.col; ctx.lineWidth = Math.max(2.5, z * 0.13); ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-p.len * z / 2, 0); ctx.lineTo(p.len * z / 2, 0); ctx.stroke();
+        ctx.restore();
+      }
+    }
+    function drawParticles() {
+      var z = zoom();
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i], a = clamp(p.life / p.max, 0, 1);
+        ctx.fillStyle = p.kind === "dust" ? "rgba(190,160,120," + (a * 0.55) + ")" : (p.col || "#ffd94d");
+        ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), Math.max(1.5, p.size * z * (p.kind === "dust" ? (1.6 - a * 0.6) : 1)), 0, TAU); ctx.fill();
+      }
+    }
+
+    function render(t) {
+      ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+      if (game.state === "menu") {
+        cam.x = game.menuCamX; cam.y = groundY(cam.x) + 6;
+      } else {
+        cam.x = lerp(cam.x, rider.x, 0.14);
+        cam.y = lerp(cam.y, rider.y + 2.5, 0.08);
+      }
+      drawBackground(t);
+      drawTerrain();
+      drawMarkers();
+      drawCoins(t);
+      drawParticles();
+      if (game.state === "crashed") drawRagdoll();
+      else if (game.state !== "menu") drawBike();
+      // vignette lembut di tepi bawah
+      var g = ctx.createLinearGradient(0, view.h * 0.82, 0, view.h);
+      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.16)");
+      ctx.fillStyle = g; ctx.fillRect(0, view.h * 0.82, view.w, view.h * 0.18);
+    }
+</script>
+
+    <script>
+    "use strict";
+    /* ============================================================
+       UI & LOOP UTAMA (timestep tetap 120 Hz)
+       ============================================================ */
+    var el = function (id) { return document.getElementById(id); };
+    var hud = el("hud"), bannerEl = el("banner"), toastEl = el("toast"), cdEl = el("countdown");
+    var bannerTimer = null, toastTimer = null;
+    function showBanner(txt) {
+      bannerEl.textContent = txt; bannerEl.classList.add("show");
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(hideBanner, 1100);
+    }
+    function hideBanner() { bannerEl.classList.remove("show"); }
+    function showToast(txt) {
+      toastEl.textContent = txt; toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2100);
+    }
+
+    function refreshSeedCard() {
+      var dSeed = dailySeed();
+      var d = new Date();
+      var tgl = d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      var bestDaily = loadBest(dSeed);
+      var bestActive = loadBest(game.seed);
+      var html = "Seed Hari Ini (" + tgl + "): <b>" + dSeed + "</b> — sama untuk semua pemain hari ini.<br/>" +
+        "Seed aktif: <b>" + game.seed + "</b>";
+      if (bestDaily) html += "<br/>Rekor Seed Hari Ini: <b>" + fmtTime(bestDaily.time) + "</b>";
+      if (game.seed !== dSeed && bestActive) html += "<br/>Rekor seed aktif: <b>" + fmtTime(bestActive.time) + "</b>";
+      el("seedCard").innerHTML = html;
+    }
+
+    function setOverlay(id) {
+      ["menuOverlay", "howOverlay", "resultOverlay"].forEach(function (o) {
+        el(o).classList.toggle("on", o === id);
+      });
+      hud.classList.toggle("on", !id && game.state !== "menu");
+      el("touchControls").classList.toggle("on", !id && game.state !== "menu");
+    }
+
+    function startRace(seed, freshSeed) {
+      AudioSys.init();
+      resetRace(seed);
+      updateHUD();
+      game.state = "countdown";
+      game.countT = 0;
+      setOverlay(null);
+      cdEl.classList.add("on");
+      cdEl.textContent = "3";
+      AudioSys.count(false);
+      refreshSeedCard();
+    }
+
+    function showResults(finalT, bonus, medal, isRecord, prevBest) {
+      setOverlay("resultOverlay");
+      var names = { emas: "MEDALI EMAS", perak: "MEDALI PERAK", perunggu: "MEDALI PERUNGGU" };
+      var cols = { emas: "#f5c518", perak: "#c0c6cc", perunggu: "#cd7f32" };
+      el("medalName").textContent = medal ? names[medal] : "SELESAI — TANPA MEDALI";
+      el("medalDot").style.background = medal ? cols[medal] : "#9aa5a0";
+      el("medalNote").textContent = medal ? "Kerja bagus, penakluk Sungai Baung!" : "Sedikit lagi — target Perunggu menanti.";
+      el("finalTime").textContent = fmtTime(finalT);
+      el("resRaw").textContent = fmtTime(game.time);
+      el("resFlipCount").textContent = game.flips;
+      el("resBonus").textContent = "−" + bonus.toFixed(1).replace(".", ",") + " dtk";
+      el("resCoins").textContent = game.coinsGot + " koin";
+      el("resScore").textContent = (game.coinsGot * 10) + " poin";
+      el("resCrashes").textContent = game.crashes + " kali";
+      var bestNow = loadBest(game.seed);
+      el("resBest").innerHTML = fmtTime(bestNow ? bestNow.time : finalT) +
+        (isRecord ? " &nbsp;<span class='new-record'>REKOR BARU!</span>" : "") +
+        "<br/><span style='font-weight:400;opacity:.8'>Seed " + game.seed + "</span>";
+      var tg = track.targets;
+      el("resTargets").innerHTML = "Sasaran lintasan — Emas ≤ " + fmtTime(tg.gold) + " • Perak ≤ " + fmtTime(tg.silver) + " • Perunggu ≤ " + fmtTime(tg.bronze);
+      refreshSeedCard();
+    }
+
+    function updateHUD() {
+      el("hudTime").textContent = fmtTime(game.time - game.flips * FLIP_BONUS);
+      el("hudSpeed").textContent = Math.round(Math.abs(rider.speed) * 3.6) + " km/j";
+      el("hudFlip").textContent = game.flips;
+      el("hudCoin").textContent = game.coinsGot;
+      var pct = clamp(rider.x / TRACK_LEN * 100, 0, 100);
+      el("progressFill").style.width = pct + "%";
+      el("progressLabel").textContent = "CHECKPOINT " + game.cpIndex + "/" + track.cps.length + " • " + Math.round(pct) + "% LINTASAN • SEED " + game.seed;
+    }
+
+    /* ---------- loop ---------- */
+    var lastTs = 0, acc = 0, DT = 1 / 120;
+    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function frame(ts) {
+      requestAnimationFrame(frame);
+      if (!lastTs) lastTs = ts;
+      var delta = Math.min((ts - lastTs) / 1000, 0.1);
+      lastTs = ts;
+      var t = ts / 1000;
+      if (game.state === "menu") {
+        if (!reducedMotion) game.menuCamX += delta * 6;
+        if (game.menuCamX > TRACK_LEN - 60) game.menuCamX = 0;
+        render(t);
+        return;
+      }
+      if (game.state === "countdown") {
+        game.countT += delta;
+        var stageN = Math.floor(game.countT / 0.55);
+        if (stageN < 3) {
+          var label = String(3 - stageN);
+          if (cdEl.textContent !== label) { cdEl.textContent = label; AudioSys.count(false); }
+        } else if (cdEl.textContent !== "MULAI!") {
+          cdEl.textContent = "MULAI!"; AudioSys.count(true);
+        }
+        if (game.countT > 0.55 * 3 + 0.45) {
+          cdEl.classList.remove("on");
+          game.state = "playing";
+        }
+        render(t);
+        return;
+      }
+      acc += delta;
+      var steps = 0;
+      while (acc >= DT && steps < 24) {
+        if (game.state === "playing") stepRace(DT);
+        else if (game.state === "crashed") {
+          stepRagdoll(DT);
+          game.crashT += DT;
+          if (game.crashT > 1.35) respawn();
+        }
+        stepParticles(DT);
+        acc -= DT; steps++;
+      }
+      if (game.state === "playing" || game.state === "crashed") updateHUD();
+      if (game.state === "playing") AudioSys.setWind(clamp(Math.abs(rider.speed) / 34, 0, 1));
+      render(t);
+    }
+
+    /* ---------- input keyboard ---------- */
+    window.addEventListener("keydown", function (e) {
+      var k = e.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
+      keys[k] = true;
+      if (k === "r" && (game.state === "playing" || game.state === "crashed")) respawn();
+      if (k === "m") toggleMute();
+    });
+    window.addEventListener("keyup", function (e) { keys[e.key.toLowerCase()] = false; });
+    window.addEventListener("blur", function () { keys = {}; });
+
+    /* ---------- input sentuh ---------- */
+    function bindTouch(id, prop) {
+      var b = el(id);
+      function on(e) { e.preventDefault(); touch[prop] = true; b.classList.add("active"); AudioSys.init(); }
+      function off(e) { e.preventDefault(); touch[prop] = false; b.classList.remove("active"); }
+      b.addEventListener("pointerdown", on);
+      b.addEventListener("pointerup", off);
+      b.addEventListener("pointercancel", off);
+      b.addEventListener("pointerleave", off);
+      b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    }
+    bindTouch("tcLeanBack", "leanBack");
+    bindTouch("tcLeanFwd", "leanFwd");
+    bindTouch("tcBrake", "brake");
+    bindTouch("tcGas", "gas");
+
+    /* ---------- tombol UI ---------- */
+    function toggleMute() {
+      AudioSys.muted = !AudioSys.muted;
+      el("icoSoundOn").style.display = AudioSys.muted ? "none" : "";
+      el("icoSoundOff").style.display = AudioSys.muted ? "" : "none";
+      if (AudioSys.muted) AudioSys.setWind(0);
+    }
+    el("muteBtn").addEventListener("click", function () { AudioSys.init(); toggleMute(); });
+    el("menuBtn").addEventListener("click", function () {
+      game.state = "menu"; AudioSys.setWind(0);
+      resetRace(game.seed); game.state = "menu";
+      setOverlay("menuOverlay"); refreshSeedCard();
+    });
+    el("btnPlay").addEventListener("click", function () { startRace(dailySeed()); });
+    el("btnNewTrack").addEventListener("click", function () {
+      startRace(Math.floor(Math.random() * 900000) + 100000);
+    });
+    el("btnHow").addEventListener("click", function () { setOverlay("howOverlay"); });
+    el("btnHowBack").addEventListener("click", function () { setOverlay("menuOverlay"); });
+    el("btnAgain").addEventListener("click", function () { startRace(game.seed); });
+    el("btnResultNew").addEventListener("click", function () {
+      startRace(Math.floor(Math.random() * 900000) + 100000);
+    });
+    el("btnResultMenu").addEventListener("click", function () {
+      game.state = "menu"; resetRace(game.seed); game.state = "menu";
+      setOverlay("menuOverlay"); refreshSeedCard();
+    });
+
+    /* ---------- mulai ---------- */
+    resize();
+    resetRace(dailySeed());
+    game.state = "menu";
+    game.menuCamX = 0;
+    refreshSeedCard();
+    requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>

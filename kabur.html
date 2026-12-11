@@ -1,0 +1,3088 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>GABUT'ers SUNGAI BAUNG KABUR — Turun Gunung Kamera Belakang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #bfe6c8;
+        --ink: #10301b;
+        --panel: rgba(7, 30, 17, 0.88);
+        --panel-line: rgba(255, 255, 255, 0.16);
+        --accent: #ffb703;
+        --accent2: #fb8500;
+        --good: #57cc5e;
+        --paper: #fff8e7;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #07160d; --ink: #e9f7ec; }
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      button { min-height: 2.75rem; font-family: inherit; cursor: pointer; }
+
+      #wrap { position: fixed; inset: 0; overflow: hidden; background: #79b5d9; }
+      canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+      /* ---------- HUD ---------- */
+      #hud {
+        position: absolute; inset: 0; pointer-events: none;
+        padding: calc(0.55rem + env(safe-area-inset-top)) 0.6rem 0.6rem;
+        display: none;
+      }
+      #hud.on { display: block; }
+      .hud-row { display: flex; gap: 0.45rem; align-items: flex-start; flex-wrap: wrap; }
+      .chip {
+        background: rgba(6, 24, 13, 0.62);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 999px;
+        padding: 0.32rem 0.75rem;
+        font-weight: 800;
+        font-size: 0.92rem;
+        line-height: 1.15;
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        backdrop-filter: blur(3px);
+      }
+      .chip small { display: block; font-size: 0.6rem; letter-spacing: 0.08em; opacity: 0.75; font-weight: 900; }
+      .chip .val { font-family: "Bungee", "Nunito", sans-serif; font-weight: 400; font-size: 1.02rem; }
+      #chipSpeed { background: rgba(146, 64, 0, 0.72); border-color: rgba(255, 210, 120, 0.5); }
+      #chipSpeed .val { font-size: 1.35rem; color: #ffd76a; }
+      .coin-dot {
+        width: 1rem; height: 1rem; border-radius: 50%; flex: none;
+        background: radial-gradient(circle at 35% 32%, #fff3b0, #ffd23f 55%, #e0a400);
+        border: 2px solid #a86e00;
+        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+      }
+      .hud-spacer { flex: 1; }
+      .icon-btn {
+        pointer-events: auto;
+        width: 2.75rem; height: 2.75rem; border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(6, 24, 13, 0.62);
+        color: #fff; display: inline-flex; align-items: center; justify-content: center;
+        backdrop-filter: blur(3px);
+      }
+      .icon-btn svg { width: 1.3rem; height: 1.3rem; fill: currentColor; }
+      .icon-btn:active { transform: scale(0.94); }
+
+      /* ---------- Overlays ---------- */
+      .overlay {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        padding: 1rem;
+        background: linear-gradient(180deg, rgba(4, 20, 10, 0.25), rgba(4, 20, 10, 0.55));
+      }
+      .overlay[hidden] { display: none; }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--panel-line);
+        border-radius: 20px;
+        color: #f2fbf3;
+        max-width: 34rem; width: 100%;
+        max-height: calc(100% - 1rem);
+        overflow-y: auto;
+        padding: 1.4rem 1.4rem 1.5rem;
+        text-align: center;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      }
+      .game-title {
+        font-family: "Bungee", "Nunito", sans-serif;
+        margin: 0.1rem 0 0.2rem;
+        line-height: 1.04;
+        color: #ffd23f;
+        text-shadow: 0 3px 0 #b3540a, 0 6px 0 rgba(0,0,0,0.35), 0 10px 22px rgba(0,0,0,0.5);
+        font-size: clamp(1.7rem, 7.2vw, 3.1rem);
+      }
+      .game-title .kabur { display: block; color: #ff7847; font-size: 1.28em; letter-spacing: 0.02em; }
+      .tagline { margin: 0.35rem 0 1rem; font-weight: 800; color: #cdeed3; font-size: clamp(0.9rem, 3.4vw, 1.05rem); }
+      .btn {
+        font-family: "Bungee", "Nunito", sans-serif;
+        border: none; border-radius: 14px;
+        padding: 0.85rem 1.9rem;
+        font-size: 1.15rem; letter-spacing: 0.03em;
+        color: #2a1503;
+        background: linear-gradient(180deg, #ffc93c, var(--accent2));
+        box-shadow: 0 5px 0 #9a4d00, 0 10px 18px rgba(0, 0, 0, 0.35);
+        transition: transform 0.06s ease, box-shadow 0.06s ease;
+      }
+      .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #9a4d00, 0 4px 8px rgba(0,0,0,0.3); }
+      .btn.secondary {
+        background: linear-gradient(180deg, #e9f5e9, #b9d8bc);
+        color: #14401f; box-shadow: 0 5px 0 #5d7d60, 0 10px 18px rgba(0,0,0,0.3);
+        font-size: 1rem; padding: 0.7rem 1.4rem;
+      }
+      .btn.secondary:active { box-shadow: 0 1px 0 #5d7d60; }
+      .btn-row { display: flex; gap: 0.7rem; justify-content: center; flex-wrap: wrap; margin-top: 0.9rem; }
+      .best-box {
+        margin: 1rem auto 0.2rem; max-width: 22rem;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px dashed rgba(255, 210, 63, 0.55);
+        border-radius: 14px; padding: 0.6rem 0.9rem;
+        font-weight: 800; color: #ffe9a8;
+      }
+      .best-box small { display: block; color: #bfe3c6; letter-spacing: 0.12em; font-size: 0.66rem; font-weight: 900; }
+      .howto-list { text-align: left; margin: 0.6rem auto 0.4rem; max-width: 26rem; padding-left: 1.1rem; line-height: 1.55; font-weight: 700; color: #e6f4e8; }
+      .howto-list li { margin: 0.3rem 0; }
+      .howto-list b { color: #ffd23f; }
+      kbd {
+        background: #fff; color: #17351f; border-radius: 6px; padding: 0.05rem 0.42rem;
+        font-family: inherit; font-weight: 900; font-size: 0.85em;
+        box-shadow: 0 2px 0 #9db8a2; white-space: nowrap;
+      }
+      .stat-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem;
+        max-width: 24rem; margin: 0.9rem auto 0.3rem;
+      }
+      .stat {
+        background: rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 0.6rem 0.4rem;
+      }
+      .stat small { display: block; font-size: 0.64rem; letter-spacing: 0.12em; color: #bfe3c6; font-weight: 900; }
+      .stat .v { font-family: "Bungee", "Nunito", sans-serif; font-size: 1.45rem; color: #fff; }
+      .stat .v.gold { color: #ffd23f; }
+      .over-title {
+        font-family: "Bungee", "Nunito", sans-serif; margin: 0; font-size: clamp(1.5rem, 6vw, 2.2rem);
+        color: #ff7847; text-shadow: 0 3px 0 rgba(0,0,0,0.4);
+      }
+      .new-record {
+        display: none; margin: 0.55rem auto 0; width: fit-content;
+        background: #ffd23f; color: #4a2700; font-weight: 900;
+        border-radius: 999px; padding: 0.25rem 0.9rem; font-size: 0.85rem; letter-spacing: 0.06em;
+      }
+      .new-record.on { display: block; }
+      .fine { font-size: 0.8rem; color: #a9cdb0; font-weight: 700; margin-top: 0.9rem; }
+
+      /* ---------- Countdown ---------- */
+      #count {
+        position: absolute; inset: 0; display: none;
+        align-items: center; justify-content: center; pointer-events: none;
+      }
+      #count.on { display: flex; }
+      #countText {
+        font-family: "Bungee", "Nunito", sans-serif;
+        font-size: clamp(4rem, 18vw, 8rem);
+        color: #ffd23f;
+        text-shadow: 0 5px 0 #b3540a, 0 12px 30px rgba(0,0,0,0.55);
+      }
+
+      /* ---------- Touch controls ---------- */
+      #touch {
+        position: absolute; left: 0; right: 0; bottom: 0;
+        padding: 0 0.7rem calc(0.7rem + env(safe-area-inset-bottom));
+        display: none; justify-content: space-between; align-items: flex-end;
+        pointer-events: none;
+      }
+      #touch.on { display: flex; }
+      .t-cluster { display: flex; gap: 0.6rem; pointer-events: none; }
+      .t-btn {
+        pointer-events: auto;
+        width: 4rem; height: 4rem; border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        background: rgba(6, 24, 13, 0.55);
+        color: #fff; font-family: "Bungee", "Nunito", sans-serif; font-size: 1.35rem;
+        display: flex; align-items: center; justify-content: center;
+        backdrop-filter: blur(3px); user-select: none; -webkit-user-select: none;
+        touch-action: none;
+      }
+      .t-btn small { font-size: 0.62rem; letter-spacing: 0.05em; }
+      .t-btn.wide { width: 4.6rem; height: 4.6rem; flex-direction: column; line-height: 1.05; background: rgba(146, 64, 0, 0.6); }
+      .t-btn:active, .t-btn.held { background: rgba(255, 183, 3, 0.75); color: #2a1503; }
+      @media (min-width: 760px) { .t-btn { width: 4.4rem; height: 4.4rem; } }
+
+      /* ---------- Profil karakter di HUD ---------- */
+      #chipChar { padding: 0.22rem 0.7rem 0.22rem 0.3rem; }
+      #hudFace { width: 2rem; height: 2rem; border-radius: 50%; background: #dcefe0; border: 2px solid rgba(255,255,255,0.5); flex: none; }
+      #chipEnergy { min-width: 7.2rem; }
+      .energy-track {
+        width: 5.6rem; height: 0.62rem; border-radius: 999px;
+        background: rgba(255,255,255,0.18); overflow: hidden; flex: none;
+      }
+      #energyFill {
+        height: 100%; width: 0%;
+        background: linear-gradient(90deg, #37b6ff, #7CFC98);
+        border-radius: 999px; transition: width 0.15s ease;
+      }
+      #chipEnergy.full #energyFill { background: linear-gradient(90deg, #ffd23f, #ff7847); }
+      #chipEnergy.full { border-color: #ffd23f; box-shadow: 0 0 12px rgba(255, 210, 63, 0.65); }
+
+      /* ---------- Tombol skill sentuh ---------- */
+      .t-cluster.skills { gap: 0.45rem; }
+      .t-btn.skill {
+        width: 3.4rem; height: 3.4rem; flex-direction: column; line-height: 1.02;
+        font-size: 0.95rem; background: rgba(20, 40, 80, 0.62);
+      }
+      .t-btn.skill small { font-size: 0.52rem; letter-spacing: 0.04em; opacity: 0.85; }
+      .t-btn.skill.cd { opacity: 0.42; }
+      .t-btn.skill.ready { background: rgba(255, 183, 3, 0.8); color: #2a1503; border-color: #ffd23f; box-shadow: 0 0 14px rgba(255, 210, 63, 0.7); }
+      @media (max-width: 600px) {
+        .t-btn { width: 3.1rem; height: 3.1rem; font-size: 1.05rem; }
+        .t-btn.wide { width: 3.5rem; height: 3.5rem; }
+        .t-btn.skill { width: 2.65rem; height: 2.65rem; font-size: 0.8rem; }
+        .t-cluster { gap: 0.4rem; }
+        .t-cluster.skills { gap: 0.3rem; }
+        #chipChar .val { font-size: 0.82rem; }
+        #chipEnergy { min-width: 0; }
+        .energy-track { width: 3.6rem; }
+      }
+
+      /* ---------- Penanda nama skill ---------- */
+      #skillName {
+        position: absolute; left: 50%; top: 16%;
+        transform: translateX(-50%) scale(0.8);
+        font-family: "Bungee", "Nunito", sans-serif;
+        font-size: clamp(1.15rem, 5vw, 2rem);
+        color: #ffd23f; text-align: center; white-space: nowrap;
+        text-shadow: 0 3px 0 #b3540a, 0 6px 18px rgba(0,0,0,0.6);
+        opacity: 0; pointer-events: none;
+        transition: opacity 0.15s ease, transform 0.15s ease;
+      }
+      #skillName.on { opacity: 1; transform: translateX(-50%) scale(1); }
+
+      /* ---------- Layar pilih karakter ---------- */
+      .char-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(9.6rem, 1fr));
+        gap: 0.6rem; margin-top: 0.8rem; text-align: left;
+      }
+      .char-card {
+        background: rgba(255, 255, 255, 0.07);
+        border: 2px solid rgba(255, 255, 255, 0.14);
+        border-radius: 16px; padding: 0.6rem 0.65rem 0.7rem;
+        color: #f2fbf3; font-family: inherit; text-align: left;
+        display: flex; flex-direction: column; gap: 0.3rem;
+        min-height: 0; height: auto; width: 100%;
+        transition: transform 0.08s ease, border-color 0.08s ease, background 0.08s ease;
+      }
+      .char-card:hover, .char-card:focus-visible { border-color: #ffd23f; background: rgba(255, 210, 63, 0.10); transform: translateY(-2px); outline: none; }
+      .char-card:active { transform: scale(0.97); }
+      .char-card canvas { width: 4.2rem; height: 4.2rem; border-radius: 50%; background: #dcefe0; border: 2px solid rgba(255,255,255,0.35); align-self: center; }
+      .char-card .cname { font-family: "Bungee", "Nunito", sans-serif; font-size: 0.92rem; color: #ffd23f; text-align: center; line-height: 1.15; }
+      .char-card .ctitle { font-size: 0.7rem; font-weight: 800; color: #bfe3c6; text-align: center; letter-spacing: 0.04em; }
+      .char-card .cweapon { font-size: 0.74rem; font-weight: 800; color: #ffe9a8; text-align: center; }
+      .char-card ul { margin: 0.15rem 0 0; padding-left: 0.95rem; font-size: 0.72rem; line-height: 1.45; font-weight: 700; color: #e6f4e8; }
+      .char-card ul b { color: #7CFC98; }
+      .boss-tag {
+        align-self: center; background: #ff2fd6; color: #fff; font-size: 0.6rem; font-weight: 900;
+        letter-spacing: 0.1em; border-radius: 999px; padding: 0.12rem 0.55rem;
+      }
+
+      /* ---------- Mode kesulitan ---------- */
+      .diff-box { margin: 1rem auto 0.2rem; max-width: 26rem; }
+      .diff-box small { display: block; color: #bfe3c6; letter-spacing: 0.12em; font-size: 0.66rem; font-weight: 900; margin-bottom: 0.45rem; }
+      .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+      .diff-btn {
+        border: 2px solid rgba(255,255,255,0.18); border-radius: 12px;
+        background: rgba(255,255,255,0.07); color: #e6f4e8;
+        font-weight: 800; font-size: 0.82rem; padding: 0.5rem 0.4rem; min-height: 2.6rem;
+      }
+      .diff-btn.on { border-color: #ffd23f; background: rgba(255,210,63,0.18); color: #ffd23f; }
+      #chipDiff .val { font-size: 0.72rem; }
+
+      /* ---------- Teriakan skill ---------- */
+      #shout {
+        position: absolute; left: 50%; top: 24%;
+        transform: translateX(-50%) rotate(-3deg) scale(0.6);
+        font-family: "Bungee", "Nunito", sans-serif;
+        font-size: clamp(1.3rem, 5.6vw, 2.4rem);
+        color: #fff; text-align: center; max-width: 92vw;
+        text-shadow: 0 3px 0 #b3540a, -2px 0 0 #7a2d00, 2px 0 0 #7a2d00, 0 -2px 0 #7a2d00, 0 8px 22px rgba(0,0,0,0.55);
+        opacity: 0; pointer-events: none;
+        transition: opacity 0.12s ease, transform 0.12s ease;
+      }
+      #shout.on { opacity: 1; transform: translateX(-50%) rotate(-3deg) scale(1); }
+
+      /* ---------- Kartu karakter: sepeda & tombol ubah ---------- */
+      .char-card { cursor: pointer; }
+      .char-card .cbike { font-size: 0.74rem; font-weight: 800; color: #a8d8ea; text-align: center; }
+      .cedit {
+        margin-top: 0.35rem; align-self: center;
+        border: 1.5px solid rgba(255,210,63,0.6); border-radius: 999px;
+        background: rgba(255,210,63,0.12); color: #ffd23f;
+        font-weight: 900; font-size: 0.7rem; letter-spacing: 0.05em;
+        padding: 0.3rem 0.8rem; min-height: 2rem;
+      }
+      .cedit:active { transform: scale(0.95); }
+
+      /* ---------- Formulir editor karakter ---------- */
+      .fld { display: block; text-align: left; margin: 0.75rem 0; }
+      .fld > span { display: block; font-size: 0.72rem; font-weight: 900; letter-spacing: 0.08em; color: #bfe3c6; margin-bottom: 0.35rem; text-transform: uppercase; }
+      .fld input[type="text"], .fld select {
+        width: 100%; padding: 0.6rem 0.7rem; border-radius: 10px;
+        border: 1.5px solid rgba(255,255,255,0.25);
+        background: rgba(255,255,255,0.1); color: #fff;
+        font-family: inherit; font-weight: 700; font-size: 0.95rem;
+      }
+      .fld select option { color: #17351f; }
+      .skill-blk { border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 0.7rem 0.8rem 0.8rem; margin: 0.8rem 0; background: rgba(255,255,255,0.04); }
+      .skill-blk h4 { margin: 0 0 0.2rem; font-family: "Bungee", "Nunito", sans-serif; font-weight: 400; color: #7CFC98; font-size: 0.95rem; text-align: left; }
+      .up-row { display: flex; gap: 0.7rem; align-items: center; flex-wrap: wrap; }
+      .prev-img { width: 4.2rem; height: 4.2rem; object-fit: contain; background: rgba(255,255,255,0.85); border-radius: 10px; border: 2px solid rgba(255,255,255,0.3); }
+      .prev-img.round { border-radius: 50%; object-fit: cover; }
+      .prev-img.wide { width: 6.4rem; }
+      .none-note { font-size: 0.78rem; font-weight: 700; color: #a9cdb0; }
+      .up-btns { display: flex; flex-direction: column; gap: 0.4rem; }
+      .mini-btn {
+        display: inline-block; text-align: center; cursor: pointer;
+        border: none; border-radius: 10px; padding: 0.5rem 0.9rem; min-height: 2.4rem;
+        background: linear-gradient(180deg, #ffc93c, #fb8500); color: #2a1503;
+        font-family: inherit; font-weight: 900; font-size: 0.8rem;
+      }
+      .mini-btn.alt { background: rgba(255,255,255,0.12); color: #e6f4e8; border: 1.5px solid rgba(255,255,255,0.3); }
+
+      /* ---------- Pengaturan arena ---------- */
+      .set-h { text-align: left; font-family: "Bungee", "Nunito", sans-serif; font-weight: 400; color: #ffd23f; font-size: 0.95rem; margin: 1rem 0 0.45rem; }
+      .set-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+      .set-btn {
+        border: 2px solid rgba(255,255,255,0.18); border-radius: 12px;
+        background: rgba(255,255,255,0.07); color: #e6f4e8;
+        font-weight: 800; font-size: 0.82rem; padding: 0.5rem 0.8rem; min-height: 2.5rem;
+      }
+      .set-btn.on { border-color: #ffd23f; background: rgba(255,210,63,0.18); color: #ffd23f; }
+      .set-btn:disabled { opacity: 0.4; }
+    </style>
+  </head>
+  <body>
+    <div id="wrap">
+      <canvas id="game"></canvas>
+
+      <!-- HUD -->
+      <div id="hud">
+        <div class="hud-row">
+          <span class="chip" id="chipChar"><canvas id="hudFace" width="64" height="64"></canvas><span><small>KARAKTER</small><span class="val" id="hudCharName">—</span></span></span>
+          <span class="chip" id="chipDiff"><span><small>MODE</small><span class="val" id="hudDiff">Normal (Gas Ae Dulu)</span></span></span>
+          <span class="chip" id="chipSpeed"><span><small>KECEPATAN</small><span class="val" id="hudSpeed">0</span> km/j</span></span>
+          <span class="chip"><span><small>JARAK</small><span class="val" id="hudDist">0</span> m</span></span>
+          <span class="chip"><span><small>SKOR</small><span class="val" id="hudScore">0</span></span></span>
+          <span class="chip"><span class="coin-dot"></span><span class="val" id="hudCoins">0</span></span>
+          <span class="chip" id="chipEnergy"><span><small>ENERGI SKILL 3</small></span><span class="energy-track"><span id="energyFill" style="display:block"></span></span></span>
+          <span class="hud-spacer"></span>
+          <button class="icon-btn" id="btnPause" aria-label="Jeda">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          </button>
+          <button class="icon-btn" id="btnMute" aria-label="Bisu / bunyikan suara">
+            <svg id="icoSoundOn" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.6a4.5 4.5 0 0 1 0 6.8l-1-1.2a3 3 0 0 0 0-4.4l1-1.2z"/><path d="M18.4 6a8 8 0 0 1 0 12l-1-1.2a6.5 6.5 0 0 0 0-9.6l1-1.2z"/></svg>
+            <svg id="icoSoundOff" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16.6 9.2l5.2 5.6-1.4 1.3-5.2-5.6-5.2 5.6-1.4-1.3 5.2-5.6-5.2-5.6 1.4-1.3 5.2 5.6 5.2-5.6 1.4 1.3-5.2 5.6z" transform="scale(0.92) translate(1,1)"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Countdown -->
+      <div id="count"><div id="countText">3</div></div>
+
+      <!-- Penanda nama skill -->
+      <div id="skillName"></div>
+
+      <!-- Teriakan skill -->
+      <div id="shout"></div>
+
+      <!-- Touch controls -->
+      <div id="touch">
+        <div class="t-cluster">
+          <button class="t-btn" id="tLeft" aria-label="Pindah jalur ke kiri">◀</button>
+          <button class="t-btn" id="tRight" aria-label="Pindah jalur ke kanan">▶</button>
+        </div>
+        <div class="t-cluster skills">
+          <button class="t-btn skill" id="tSkill1" aria-label="Skill 1"><span>J<br /><small>SKILL 1</small></span></button>
+          <button class="t-btn skill" id="tSkill2" aria-label="Skill 2"><span>K<br /><small>SKILL 2</small></span></button>
+          <button class="t-btn skill" id="tSkill3" aria-label="Skill 3"><span>L<br /><small>SKILL 3</small></span></button>
+        </div>
+        <div class="t-cluster">
+          <button class="t-btn" id="tBrake" aria-label="Rem"><span>▼<br /><small>REM</small></span></button>
+          <button class="t-btn wide" id="tJump" aria-label="Lompat"><span>▲<br /><small>LOMPAT</small></span></button>
+        </div>
+      </div>
+
+      <!-- MENU -->
+      <div class="overlay" id="menu">
+        <div class="panel">
+          <h1 class="game-title">GABUT'ers<br />SUNGAI BAUNG <span class="kabur">KABUR!</span></h1>
+          <p class="tagline">Turun gunung kamera belakang — meluncur sejauh-jauhnya, pungut koin, hindari rintangan!</p>
+          <div class="diff-box">
+            <small>MODE KESULITAN</small>
+            <div class="diff-grid" id="diffGrid">
+              <button type="button" class="diff-btn" data-diff="training">Training (Di Ospek Dulu)</button>
+              <button type="button" class="diff-btn" data-diff="mudah">Mudah (Kacang)</button>
+              <button type="button" class="diff-btn" data-diff="normal">Normal (Gas Ae Dulu)</button>
+              <button type="button" class="diff-btn" data-diff="hard">Hard (Anjay Pro Otw Cabut)</button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnPlay">▶ MAIN</button>
+            <button class="btn secondary" id="btnChars">UBAH KARAKTER</button>
+            <button class="btn secondary" id="btnArena">ARENA &amp; EFEK</button>
+            <button class="btn secondary" id="btnHow">CARA BERMAIN</button>
+          </div>
+          <div class="best-box">
+            <small>REKOR TERBAIK</small>
+            Jarak <span id="bestDist">0</span> m &nbsp;•&nbsp; Skor <span id="bestScore">0</span>
+          </div>
+          <p class="fine">Kontrol: panah / WASD di keyboard, sapu &amp; tombol di layar sentuh.</p>
+        </div>
+      </div>
+
+      <!-- PILIH KARAKTER -->
+      <div class="overlay" id="charSelect" hidden>
+        <div class="panel" style="max-width:44rem">
+          <h2 class="over-title" style="color:#ffd23f">PILIH KARAKTER</h2>
+          <p class="tagline" style="margin-bottom:0">Petarung dari GABUT'ers SUNGAI BAUNG OKI — senjata &amp; skill mereka ikut ke jalan! Tekan kartu untuk langsung main, atau tombol ✎ UBAH untuk mengganti nama, wajah, skill, teriakan &amp; sepeda.</p>
+          <div class="char-grid" id="charGrid"></div>
+          <div class="btn-row">
+            <button class="btn secondary" id="btnCharBack">KEMBALI</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- UBAH KARAKTER -->
+      <div class="overlay" id="charEdit" hidden>
+        <div class="panel" style="max-width:36rem">
+          <h2 class="over-title" style="color:#ffd23f">UBAH KARAKTER</h2>
+          <p class="tagline">Ganti nama, wajah, skill, teriakan &amp; sepeda — tersimpan otomatis di perangkat ini.</p>
+          <label class="fld"><span>Karakter yang diubah</span>
+            <select id="edCharSel"></select>
+          </label>
+          <label class="fld"><span>Nama karakter</span>
+            <input type="text" id="edName" maxlength="30" />
+          </label>
+          <div class="fld"><span>Foto wajah (PNG — latar transparan tetap terjaga)</span>
+            <div class="up-row">
+              <img id="edFacePrev" class="prev-img round" alt="Pratinjau wajah" hidden />
+              <canvas id="edFacePrevCv" width="96" height="96" class="prev-img round"></canvas>
+              <div class="up-btns">
+                <label class="mini-btn">Unggah Wajah<input type="file" id="edFaceFile" accept="image/*" hidden /></label>
+                <button type="button" class="mini-btn alt" id="edFaceReset">Wajah Bawaan</button>
+              </div>
+            </div>
+          </div>
+          <div id="edSkills"></div>
+          <label class="fld"><span>Nama sepeda</span>
+            <input type="text" id="edBikeName" maxlength="30" />
+          </label>
+          <div class="fld"><span>Gambar sepeda (PNG transparan — otomatis diperkecil maks ±256px)</span>
+            <div class="up-row">
+              <img id="edBikePrev" class="prev-img wide" alt="Pratinjau sepeda" hidden />
+              <span id="edBikeNone" class="none-note">Sepeda bawaan (gambar kode)</span>
+              <div class="up-btns">
+                <label class="mini-btn">Unggah Sepeda<input type="file" id="edBikeFile" accept="image/*" hidden /></label>
+                <button type="button" class="mini-btn alt" id="edBikeReset">Kembalikan Sepeda Bawaan</button>
+              </div>
+            </div>
+          </div>
+          <p class="fine" id="edMsg"></p>
+          <div class="btn-row">
+            <button class="btn secondary" id="edResetAll">RESET UBAHAN</button>
+            <button class="btn" id="edDone">SELESAI</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ARENA & EFEK -->
+      <div class="overlay" id="arenaEdit" hidden>
+        <div class="panel" style="max-width:34rem">
+          <h2 class="over-title" style="color:#ffd23f">ARENA &amp; EFEK</h2>
+          <h3 class="set-h">Rintangan yang Muncul</h3>
+          <div class="set-row" id="obsRow">
+            <button type="button" class="set-btn" data-obs="rock">Batu Besar</button>
+            <button type="button" class="set-btn" data-obs="log">Kayu Gelondongan</button>
+            <button type="button" class="set-btn" data-obs="barrier">Pembatas Jalan</button>
+          </div>
+          <h3 class="set-h">Kepadatan Rintangan</h3>
+          <div class="set-row" id="densRow">
+            <button type="button" class="set-btn" data-dens="0.6">Jarang</button>
+            <button type="button" class="set-btn" data-dens="1">Sedang</button>
+            <button type="button" class="set-btn" data-dens="1.5">Padat</button>
+          </div>
+          <h3 class="set-h">Latar Langit</h3>
+          <div class="set-row" id="themeRow">
+            <button type="button" class="set-btn" data-theme="siang">Siang</button>
+            <button type="button" class="set-btn" data-theme="senja">Senja</button>
+            <button type="button" class="set-btn" data-theme="malam">Malam</button>
+          </div>
+          <h3 class="set-h">Efek Suasana Saat Balapan</h3>
+          <div class="set-row" id="fxModeRow">
+            <button type="button" class="set-btn" data-fxmode="off">Mati</button>
+            <button type="button" class="set-btn" data-fxmode="fixed">Tetap</button>
+            <button type="button" class="set-btn" data-fxmode="random">Acak Berganti</button>
+          </div>
+          <div class="set-row" id="fxPickRow" style="margin-top:0.45rem">
+            <button type="button" class="set-btn" data-fxpick="badai">Badai</button>
+            <button type="button" class="set-btn" data-fxpick="romantis">Romantis</button>
+            <button type="button" class="set-btn" data-fxpick="perang">Perang</button>
+            <button type="button" class="set-btn" data-fxpick="salju">Salju</button>
+            <button type="button" class="set-btn" data-fxpick="kembangapi">Kembang Api</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnArenaBack">SELESAI</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARA BERMAIN -->
+      <div class="overlay" id="howto" hidden>
+        <div class="panel">
+          <h2 class="over-title" style="color:#ffd23f">CARA BERMAIN</h2>
+          <ul class="howto-list">
+            <li><b>Pindah jalur:</b> <kbd>◀</kbd> <kbd>▶</kbd> atau <kbd>A</kbd> <kbd>D</kbd> — di HP: sapu kiri/kanan atau tombol panah. Pesepeda <b>tidak bisa keluar dari badan jalan</b> — menempel tepi jalan memercikkan gesekan!</li>
+            <li><b>Lompat:</b> <kbd>▲</kbd> / <kbd>W</kbd> / <kbd>Spasi</kbd> — bisa melompati kayu &amp; pembatas, tapi <b>batu besar tidak bisa dilompati</b>, harus menghindar!</li>
+            <li><b>Rem:</b> tahan <kbd>▼</kbd> / <kbd>S</kbd> untuk melambat sesaat sebelum tikungan tajam.</li>
+            <li><b>Skill 1</b> <kbd>J</kbd>: ayunan senjata menghancurkan <b>satu rintangan</b> tepat di depan di jalurmu.</li>
+            <li><b>Skill 2</b> <kbd>K</kbd>: proyektil karakter melesat ke depan menghancurkan rintangan (yang bertubi-tubi menyebar ke <b>3 jalur</b>).</li>
+            <li><b>Skill 3</b> <kbd>L</kbd>: butuh <b>energi penuh</b> — summon karakter menabrak semua rintangan di depan selama beberapa detik. Energi terisi dari koin &amp; bonus NYARIS.</li>
+            <li>Rintangan yang hancur oleh skill = <b>+30 poin</b>. Menabrak tanpa skill tetap membuat jatuh!</li>
+            <li><b>Koin:</b> pungut deretan koin emas, tiap koin <b>+10 poin</b>.</li>
+            <li><b>Bonus NYARIS!:</b> lewat sangat dekat di samping rintangan tanpa menabrak = <b>+25 poin</b>.</li>
+            <li><b>Skor</b> = jarak (meter) + koin + bonus nyaris + rintangan hancur. Kecepatan naik sendiri seiring jarak — makin jauh, makin ngebut!</li>
+            <li>Menabrak rintangan = jatuh dan permainan selesai. Di tikungan, sepedamu terdorong ke luar — lawan dengan pindah jalur!</li>
+            <li><b>Lawan COM:</b> pembalap komputer ikut berlomba dan sesekali menyerang dengan skill mereka — serangan yang kena membuatmu melambat sesaat. Hindari dengan pindah jalur!</li>
+            <li><b>Mode &amp; arena:</b> pilih mode kesulitan di menu utama; atur rintangan, latar &amp; efek suasana (badai, romantis, perang, salju, kembang api) di menu ARENA &amp; EFEK. Mode <b>Training (Di Ospek Dulu)</b> tanpa game over — menabrak hanya memperlambat, pas untuk latihan skill.</li>
+          </ul>
+          <div class="btn-row">
+            <button class="btn" id="btnHowPlay">▶ GAS, MAIN!</button>
+            <button class="btn secondary" id="btnHowBack">KEMBALI</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME OVER -->
+      <div class="overlay" id="over" hidden>
+        <div class="panel">
+          <h2 class="over-title">💥 JATUH!</h2>
+          <div class="new-record" id="newRecord">★ REKOR BARU! ★</div>
+          <div class="stat-grid">
+            <div class="stat"><small>SKOR AKHIR</small><span class="v gold" id="ovScore">0</span></div>
+            <div class="stat"><small>JARAK</small><span class="v" id="ovDist">0 m</span></div>
+            <div class="stat"><small>KOIN</small><span class="v" id="ovCoins">0</span></div>
+            <div class="stat"><small>NYARIS!</small><span class="v" id="ovNear">0×</span></div>
+          </div>
+          <div class="best-box">
+            <small>REKOR TERBAIK</small>
+            Jarak <span id="ovBestDist">0</span> m &nbsp;•&nbsp; Skor <span id="ovBestScore">0</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnAgain">↻ MAIN LAGI</button>
+            <button class="btn secondary" id="btnMenu">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAUSE -->
+      <div class="overlay" id="pauseOv" hidden>
+        <div class="panel">
+          <h2 class="over-title" style="color:#ffd23f">JEDA</h2>
+          <p class="tagline">Istirahat dulu di pinggir jalan…</p>
+          <div class="btn-row">
+            <button class="btn" id="btnResume">▶ LANJUT</button>
+            <button class="btn secondary" id="btnPauseMenu">MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+<script>
+'use strict';
+/* ============================================================
+   GABUT'ers SUNGAI BAUNG KABUR — pseudo-3D endless downhill
+   Murni Canvas 2D: jalan dari segmen-segmen yang diproyeksikan.
+   ============================================================ */
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+/* ---------------- utils ---------------- */
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeIn = (a, b, t) => a + (b - a) * t * t;
+const easeInOut = (a, b, t) => a + (b - a) * (-Math.cos(t * Math.PI) / 2 + 0.5);
+const rand = (a, b) => a + Math.random() * (b - a);
+const randInt = (a, b) => Math.floor(rand(a, b + 1));
+const choice = arr => arr[Math.floor(Math.random() * arr.length)];
+const fmt = n => Math.floor(n).toLocaleString('id-ID');
+
+/* ---------------- audio (WebAudio) ---------------- */
+const AudioSys = {
+  ctx: null, master: null, windGain: null, windFilter: null, muted: false,
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : 0.9;
+      this.master.connect(this.ctx.destination);
+      // Angin: noise loop lewat bandpass, gain mengikuti kecepatan
+      const len = this.ctx.sampleRate * 2;
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf; src.loop = true;
+      this.windFilter = this.ctx.createBiquadFilter();
+      this.windFilter.type = 'bandpass'; this.windFilter.frequency.value = 400; this.windFilter.Q.value = 0.6;
+      this.windGain = this.ctx.createGain(); this.windGain.gain.value = 0;
+      src.connect(this.windFilter); this.windFilter.connect(this.windGain); this.windGain.connect(this.master);
+      src.start();
+    } catch (e) { this.ctx = null; }
+  },
+  setWind(ratio) {
+    if (!this.ctx || !this.windGain) return;
+    const t = this.ctx.currentTime;
+    this.windGain.gain.setTargetAtTime(ratio * 0.16, t, 0.15);
+    this.windFilter.frequency.setTargetAtTime(300 + ratio * 700, t, 0.2);
+  },
+  tone(freq, freq2, dur, type, vol, when) {
+    if (!this.ctx) return;
+    const t0 = this.ctx.currentTime + (when || 0);
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    if (freq2) o.frequency.exponentialRampToValueAtTime(Math.max(freq2, 1), t0 + dur);
+    g.gain.setValueAtTime(vol || 0.2, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(this.master);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  },
+  noiseBurst(dur, freq, vol) {
+    if (!this.ctx) return;
+    const t0 = this.ctx.currentTime;
+    const len = Math.ceil(this.ctx.sampleRate * dur);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = this.ctx.createBufferSource(); src.buffer = buf;
+    const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq;
+    const g = this.ctx.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(this.master);
+    src.start(t0);
+  },
+  coin() { this.tone(990, 990, 0.07, 'square', 0.10); this.tone(1320, 1320, 0.12, 'square', 0.10, 0.06); },
+  jump() { this.tone(280, 720, 0.22, 'sine', 0.18); },
+  near() { this.noiseBurst(0.18, 2400, 0.20); this.tone(620, 980, 0.14, 'triangle', 0.12); },
+  crash() { this.noiseBurst(0.5, 700, 0.5); this.tone(160, 40, 0.5, 'sawtooth', 0.25); },
+  smash() { this.noiseBurst(0.28, 1100, 0.4); this.tone(220, 60, 0.22, 'square', 0.18); },
+  skill() { this.tone(340, 880, 0.16, 'triangle', 0.16); this.noiseBurst(0.12, 3000, 0.10); },
+  summonSound() { this.tone(180, 720, 0.4, 'sawtooth', 0.14); this.tone(720, 1080, 0.3, 'square', 0.08, 0.12); },
+  scrape() { this.noiseBurst(0.07, 4200, 0.06); },
+  click() { this.tone(520, 660, 0.07, 'triangle', 0.12); },
+  count(final) { this.tone(final ? 880 : 440, final ? 1180 : 440, final ? 0.3 : 0.12, 'square', 0.12); },
+  setMuted(m) {
+    this.muted = m;
+    if (this.master) this.master.gain.value = m ? 0 : 0.9;
+  }
+};
+
+/* ---------------- konstanta pseudo-3D ---------------- */
+const SEG_LEN = 200;            // panjang 1 segmen (unit dunia)
+const RUMBLE = 3;               // segmen per belang warna
+const DRAW_DIST = 130;          // segmen yang digambar ke depan
+const CAM_H = 1050;             // tinggi kamera
+const CAM_DEPTH = 0.84;         // kedalaman kamera (dari FOV)
+const ROAD_W = 2200;            // lebar jalan (unit dunia)
+const PLAYER_Z = CAM_H * CAM_DEPTH;
+const MAX_SPEED = 13500;
+const START_SPEED = 5200;
+const LANES_X = [-0.64, 0, 0.64];
+const PLAYER_HALF = 0.15;       // setengah lebar pemain (relatif jalan)
+const OBS = {
+  rock:    { halfW: 0.21, h: 400, jumpable: false },
+  log:     { halfW: 0.25, h: 135, jumpable: true },
+  barrier: { halfW: 0.28, h: 175, jumpable: true }
+};
+
+/* ---------------- state ---------------- */
+let state = 'menu'; // menu | count | play | crash | over | pause
+let segments = [], segOffset = 0;
+let position = 0, speed = 0, playerX = 0, lane = 1, laneTarget = 1;
+let jumpY = 0, jumpVel = 0, squash = 0, pedal = 0, lean = 0;
+let braking = false, distM = 0, coinsGot = 0, nearCount = 0, score = 0;
+let prevPlayerSeg = -1, crashT = 0, countT = 0, lastCount = 4, time = 0;
+let skyOff = 0, hillOff = 0, menuT = 0;
+let floaters = [], streaks = [];
+let best = { dist: 0, score: 0 };
+try {
+  const raw = localStorage.getItem('gabutersSungaiBaungKabur.best');
+  if (raw) { const b = JSON.parse(raw); if (b) { best.dist = +b.dist || 0; best.score = +b.score || 0; } }
+} catch (e) {}
+function saveBest() {
+  try { localStorage.setItem('gabutersSungaiBaungKabur.best', JSON.stringify(best)); } catch (e) {}
+}
+
+/* ============================================================
+   KARAKTER — dari game fighting GABUT'ers SUNGAI BAUNG OKI
+   (digambar ulang dengan kode mengikuti rupa aslinya di sana)
+   ============================================================ */
+const CHARS = [
+  {
+    id: 'ilmi', name: 'Ilmi Hadisyah', title: 'Sang Teknisi Torsi', boss: false,
+    skin: '#8a5a38', hair: '#17130f', hat: 'hardhat', hatColor: '#2563eb',
+    shirt: '#eef1ee', sleeve: '#2e7d4f', accent: '#c62828',
+    weapon: 'Kunci Torsi', weaponKind: 'wrench',
+    s1: 'Pukulan Torsi Pak Harto', s2: 'Motor JB', s3: 'Oli Shutdown',
+    s2kind: 'motor', s2multi: false, s3kind: 'drum', s3label: 'Drum Oli'
+  },
+  {
+    id: 'herman', name: 'Herman Putra S', title: 'Si Juru Trik Sawit', boss: false,
+    skin: '#7c4f2c', hair: '#14100c', hat: 'none', hatColor: '#14100c',
+    shirt: '#cfe0bd', sleeve: '#aec79b', accent: '#7d9b68',
+    weapon: 'Es Cekek', weaponKind: 'escekek',
+    s1: 'Pukulan Es Cekek', s2: 'Nyawit Dulu Cuy', s3: 'Adek iOS Datang',
+    s2kind: 'sawit', s2multi: true, s3kind: 'suv', s3label: 'Mobil SUV'
+  },
+  {
+    id: 'bima', name: 'Bima Si Kilat', title: 'Secepat Angin', boss: false,
+    skin: '#c68e5e', hair: '#101010', hat: 'spiky', hatColor: '#101010',
+    shirt: '#2456c8', sleeve: '#1b3f92', accent: '#ffd23e',
+    weapon: 'Tendangan Kilat', weaponKind: 'kick',
+    s1: 'Tendangan Kilat', s2: 'Lemparan Petir', s3: 'Elang Kilat',
+    s2kind: 'petir', s2multi: false, s3kind: 'elang', s3label: 'Elang Kilat'
+  },
+  {
+    id: 'dewi', name: 'Dewi Baja', title: 'Badai Berponi', boss: false,
+    skin: '#a06a42', hair: '#2a1608', hat: 'ponytail', hatColor: '#2a1608',
+    shirt: '#b03060', sleeve: '#7e2145', accent: '#37b6ff',
+    weapon: 'Perisai Baja', weaponKind: 'shield',
+    s1: 'Pukulan Baja', s2: 'Lemparan Perisai Baja', s3: 'Robot Baja',
+    s2kind: 'perisai', s2multi: false, s3kind: 'robot', s3label: 'Robot Baja'
+  },
+  {
+    id: 'guntur', name: 'Guntur Raksasa', title: 'Si Pengguncang Tanah', boss: false,
+    skin: '#6f4527', hair: '#0d0d0d', hat: 'headband', hatColor: '#ff8a00',
+    shirt: '#3c4149', sleeve: '#2b2f36', accent: '#ff8a00',
+    weapon: 'Palu Raksasa', weaponKind: 'hammer',
+    s1: 'Pukulan Palu Raksasa', s2: 'Lemparan Batu Besar', s3: 'Gajah Baja',
+    s2kind: 'batu', s2multi: false, s3kind: 'gajah', s3label: 'Gajah Baja'
+  },
+  {
+    id: 'technowandri', name: 'TECHNO-WANDRI', title: 'SUPERBOSS — Raja Musik Bencana', boss: true,
+    skin: '#d9a06a', hair: '#0a0f1e', hat: 'visor', hatColor: '#00e5ff',
+    shirt: '#141a2e', sleeve: '#1d2542', accent: '#ff2fd6',
+    weapon: 'Kepalan Sonic Bass', weaponKind: 'sonic',
+    s1: 'Pukulan Sonic Bass', s2: 'Hujan Nada Digital', s3: 'MODE BENCANA TOTAL',
+    s2kind: 'nada', s2multi: true, s3kind: 'komputer', s3label: 'Komputer Raksasa Canggih'
+  }
+];
+let char = CHARS[0];
+
+/* ============================================================
+   UBAHAN PEMAIN — nama, wajah, skill 1/2/3, teks teriakan,
+   nama & gambar sepeda (tersimpan per karakter di localStorage)
+   ============================================================ */
+for (const ch of CHARS) {
+  ch.base = { name: ch.name, s1: ch.s1, s2: ch.s2, s3: ch.s3 };
+  ch.shout1 = ''; ch.shout2 = ''; ch.shout3 = '';
+  ch.faceImg = null; ch.s1Img = null; ch.s2Img = null; ch.s3Img = null;
+  ch.bikeName = ''; ch.bikeImg = null;
+}
+let overrides = {};
+try {
+  const rawO = localStorage.getItem('gabutersKabur.custom.v1');
+  if (rawO) { const p = JSON.parse(rawO); if (p && typeof p === 'object') overrides = p; }
+} catch (e) {}
+const imgCache = {};
+function loadImg(dataUrl) {
+  if (!dataUrl) return null;
+  if (!imgCache[dataUrl]) { const im = new Image(); im.src = dataUrl; imgCache[dataUrl] = im; }
+  return imgCache[dataUrl];
+}
+function applyOverrides() {
+  for (const ch of CHARS) {
+    const o = overrides[ch.id] || {};
+    ch.name = o.name || ch.base.name;
+    ch.s1 = o.s1 || ch.base.s1;
+    ch.s2 = o.s2 || ch.base.s2;
+    ch.s3 = o.s3 || ch.base.s3;
+    ch.shout1 = o.shout1 || '';
+    ch.shout2 = o.shout2 || '';
+    ch.shout3 = o.shout3 || '';
+    ch.faceImg = loadImg(o.faceImg);
+    ch.s1Img = loadImg(o.s1Img);
+    ch.s2Img = loadImg(o.s2Img);
+    ch.s3Img = loadImg(o.s3Img);
+    ch.bikeName = o.bikeName || '';
+    ch.bikeImg = loadImg(o.bikeImg);
+  }
+}
+function saveOverrides() {
+  try { localStorage.setItem('gabutersKabur.custom.v1', JSON.stringify(overrides)); return true; }
+  catch (e) { return false; }
+}
+applyOverrides();
+
+/* ============================================================
+   MODE KESULITAN + PENGATURAN ARENA (rintangan, latar, efek)
+   ============================================================ */
+const DIFFS = {
+  training: { label: 'Training (Di Ospek Dulu)', startSpeed: 4200, topBase: 5200, topGrowth: 1.0, gapMul: 1.9, spawnMul: 0.55, doubleMul: 0.3, energyMul: 3, cdMul: 0.45, noGameOver: true, comAtk: null },
+  mudah: { label: 'Mudah (Kacang)', startSpeed: 4300, topBase: 5400, topGrowth: 1.15, gapMul: 1.5, spawnMul: 0.7, doubleMul: 0.5, energyMul: 1.3, cdMul: 0.85, noGameOver: false, comAtk: { min: 9, max: 15, slow: 0.75 } },
+  normal: { label: 'Normal (Gas Ae Dulu)', startSpeed: 5200, topBase: 5600, topGrowth: 1.45, gapMul: 1, spawnMul: 1, doubleMul: 1, energyMul: 1, cdMul: 1, noGameOver: false, comAtk: { min: 6, max: 11, slow: 0.55 } },
+  hard: { label: 'Hard (Anjay Pro Otw Cabut)', startSpeed: 6800, topBase: 7200, topGrowth: 1.9, gapMul: 0.62, spawnMul: 1.35, doubleMul: 1.6, energyMul: 0.9, cdMul: 1.1, noGameOver: false, comAtk: { min: 3.5, max: 7, slow: 0.4 } }
+};
+let diffKey = 'normal';
+try { diffKey = localStorage.getItem('gabutersKabur.difficulty') || 'normal'; } catch (e) {}
+if (!DIFFS[diffKey]) diffKey = 'normal';
+let DIFF = DIFFS[diffKey];
+
+const BG_THEMES = {
+  siang: { sky: ['#4f9fd8', '#a8d8ea', '#fdf0c0'], sun: '#ffecaa', ridges: ['#7fb069', '#588157', '#3a6b35'], grassA: '#5da244', grassB: '#54953d', night: false },
+  senja: { sky: ['#2e3a67', '#e2703a', '#ffd29d'], sun: '#ffb703', ridges: ['#6b4e71', '#54395e', '#3c2a47'], grassA: '#4a7a3a', grassB: '#427033', night: false },
+  malam: { sky: ['#060b26', '#12234d', '#274069'], sun: '#e8edf2', ridges: ['#1d3320', '#16281a', '#0f1f12'], grassA: '#2c5226', grassB: '#274d22', night: true }
+};
+let arena = { obstacles: { rock: true, log: true, barrier: true }, density: 1, theme: 'siang', fxMode: 'off', fxPick: 'badai' };
+try {
+  const rawS = localStorage.getItem('gabutersKabur.settings.v1');
+  if (rawS) {
+    const s = JSON.parse(rawS);
+    if (s && typeof s === 'object') {
+      if (+s.density) arena.density = +s.density;
+      if (BG_THEMES[s.theme]) arena.theme = s.theme;
+      if (['off', 'fixed', 'random'].indexOf(s.fxMode) >= 0) arena.fxMode = s.fxMode;
+      if (['badai', 'romantis', 'perang', 'salju', 'kembangapi'].indexOf(s.fxPick) >= 0) arena.fxPick = s.fxPick;
+      if (s.obstacles) for (const k of ['rock', 'log', 'barrier']) arena.obstacles[k] = s.obstacles[k] !== false;
+    }
+  }
+} catch (e) {}
+let THEME = BG_THEMES[arena.theme];
+function saveSettings() {
+  try { localStorage.setItem('gabutersKabur.settings.v1', JSON.stringify(arena)); } catch (e) {}
+}
+
+/* ---------------- lawan COM & efek guncangan ---------------- */
+let rivals = [], atkProjectiles = [], invulnT = 0, shakeT = 0;
+
+/* ---------------- state skill ---------------- */
+const ROAD_LIMIT = 0.78;        // batas tegas badan jalan (relatif setengah lebar jalan)
+const SKILL1_CD = 1.3, SKILL2_CD = 3.2, SUMMON_DUR = 5;
+let energy = 0;                 // 0..100 — penuh untuk Skill 3
+let cd1 = 0, cd2 = 0, meleeT = 0;
+let destroyedCount = 0;
+let projectiles = [];           // {z, offset, kind, spin}
+let debris = [];                // {z, offset, dx, dy, vy, life, color, size}
+let sparks = [];                // partikel gesekan tepi jalan (ruang layar) {x,y,vx,vy,life}
+let summon = null;              // {kind, t, offset}
+let disaster = null;            // khusus TECHNO-WANDRI: {type, t, cycle}
+const DISASTERS = [
+  { id: 'badai', label: 'BADAI!' },
+  { id: 'kebakaran', label: 'KEBAKARAN!' },
+  { id: 'banjir', label: 'BANJIR!' },
+  { id: 'gempa', label: 'GEMPA!' },
+  { id: 'puting', label: 'PUTING BELIUNG!' }
+];
+let skillNameT = 0;
+function showSkillName(text) {
+  const el = document.getElementById('skillName');
+  el.textContent = text;
+  el.classList.add('on');
+  skillNameT = 1.5;
+}
+let shoutT = 0;
+function showShout(text) {
+  const el = document.getElementById('shout');
+  el.textContent = text;
+  el.classList.add('on');
+  shoutT = 1.25;
+}
+
+/* ---------------- pembuatan jalan prosedural ---------------- */
+let lastObstacleIdx = -100, coinLeft = 0, coinLane = 1;
+function lastY() { return segments.length ? segments[segments.length - 1].p2.world.y : 0; }
+
+function placeContent(seg) {
+  const i = seg.index;
+  // Dekorasi pinggir jalan: pohon / rambu / tebing batu
+  if (Math.random() < 0.62) {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const r = Math.random();
+    const type = r < 0.62 ? 'tree' : (r < 0.82 ? 'rockside' : 'sign');
+    seg.sprites.push({ type, offset: side * rand(1.45, 2.5), variant: randInt(0, 2), roadside: true });
+    if (Math.random() < 0.22) {
+      seg.sprites.push({ type: Math.random() < 0.7 ? 'tree' : 'rockside', offset: -side * rand(1.5, 2.6), variant: randInt(0, 2), roadside: true });
+    }
+  }
+  if (i < 48) return; // zona aman di awal
+  // Deretan koin yang sedang berjalan
+  if (coinLeft > 0) {
+    const blocked = seg.sprites.some(s => s.obstacle && Math.abs(s.offset - LANES_X[coinLane]) < 0.5);
+    if (!blocked) seg.sprites.push({ type: 'coin', offset: LANES_X[coinLane], collected: false });
+    coinLeft--;
+    return;
+  }
+  // Rintangan (jenis & kepadatan mengikuti pengaturan arena + mode kesulitan)
+  const enabledObs = ['rock', 'log', 'barrier'].filter(t => arena.obstacles[t]);
+  const gapNeed = Math.max(5, Math.round((12 - Math.floor(i / 320)) * DIFF.gapMul / arena.density));
+  if (enabledObs.length && i > lastObstacleIdx + gapNeed && Math.random() < 0.6 * DIFF.spawnMul * arena.density) {
+    const type = choice(enabledObs);
+    const ln = randInt(0, 2);
+    seg.sprites.push({ type, offset: LANES_X[ln], obstacle: true, passed: false });
+    lastObstacleIdx = i;
+    // Kadang dua jalur tertutup sekaligus (selalu sisakan 1 jalur bebas)
+    if (Math.random() < Math.min(0.7, 0.3 * DIFF.doubleMul * arena.density)) {
+      const others = [0, 1, 2].filter(x => x !== ln);
+      const ln2 = choice(others);
+      seg.sprites.push({ type: choice(enabledObs), offset: LANES_X[ln2], obstacle: true, passed: false });
+    }
+    return;
+  }
+  // Mulai deretan koin baru
+  if (Math.random() < 0.15) { coinLane = randInt(0, 2); coinLeft = randInt(4, 6); }
+}
+
+function addSegment(curve, y) {
+  const n = segOffset + segments.length;
+  const seg = {
+    index: n, curve,
+    p1: { world: { y: lastY(), z: n * SEG_LEN }, screen: {}, camera: {} },
+    p2: { world: { y, z: (n + 1) * SEG_LEN }, screen: {}, camera: {} },
+    sprites: [], clip: 0
+  };
+  segments.push(seg);
+  placeContent(seg);
+}
+function addRoad(enter, hold, leave, curve, dy) {
+  const startY = lastY(), endY = startY + dy, total = enter + hold + leave;
+  for (let n = 0; n < enter; n++) addSegment(easeIn(0, curve, n / enter), easeInOut(startY, endY, n / total));
+  for (let n = 0; n < hold; n++) addSegment(curve, easeInOut(startY, endY, (enter + n) / total));
+  for (let n = 0; n < leave; n++) addSegment(easeInOut(curve, 0, n / leave), easeInOut(startY, endY, (enter + hold + n) / total));
+}
+function addStretch() {
+  const curve = choice([0, 0, 1.2, -1.2, 2.2, -2.2, 3.4, -3.4, 4.6, -4.6]);
+  const dy = curve === 0 && Math.random() < 0.4
+    ? rand(-500, 500)
+    : rand(-3000, 1100); // bias menurun: ini turunan!
+  addRoad(randInt(18, 30), randInt(18, 34), randInt(18, 30), curve, dy);
+}
+function ensureRoad() {
+  const needZ = position + (DRAW_DIST + 70) * SEG_LEN;
+  while ((segOffset + segments.length) * SEG_LEN < needZ) addStretch();
+}
+function findSegment(z) {
+  let i = Math.floor(z / SEG_LEN) - segOffset;
+  i = clamp(i, 0, segments.length - 1);
+  return segments[i];
+}
+function resetWorld() {
+  segments = []; segOffset = 0; lastObstacleIdx = -100; coinLeft = 0;
+  position = 0; speed = 0; playerX = 0; lane = 1; laneTarget = 1;
+  jumpY = 0; jumpVel = 0; squash = 0; pedal = 0; lean = 0; braking = false;
+  distM = 0; coinsGot = 0; nearCount = 0; score = 0;
+  prevPlayerSeg = -1; crashT = 0; floaters = []; streaks = [];
+  energy = 0; cd1 = 0; cd2 = 0; meleeT = 0; destroyedCount = 0;
+  projectiles = []; debris = []; sparks = []; summon = null; disaster = null;
+  // lawan COM: 3 pembalap komputer dari karakter lain, posisi acak di depan
+  atkProjectiles = []; invulnT = 0; shakeT = 0;
+  rivals = [];
+  const rPool = CHARS.filter(c => c.id !== char.id);
+  for (let i = 0; i < 3 && rPool.length; i++) {
+    const rc = rPool.splice(Math.floor(Math.random() * rPool.length), 1)[0];
+    rivals.push({
+      ch: rc, z: 1200 + i * 3000 + rand(0, 1500),
+      offset: choice(LANES_X), targetOffset: choice(LANES_X),
+      speedF: rand(0.94, 1.04), atkT: rand(5, 10), wob: rand(0, 6)
+    });
+  }
+  addRoad(30, 30, 30, 0, 0); // jalan pembuka lurus & rata
+  ensureRoad();
+}
+
+/* ============================================================
+   MENGGAMBAR SPRITE (semua digambar kode)
+   x,y = titik tumpu bawah-tengah sprite; w = lebar di layar
+   ============================================================ */
+function drawRockShape(x, y, w, tone) {
+  const h = w * 0.78;
+  ctx.fillStyle = tone || '#8d9299';
+  ctx.beginPath();
+  ctx.moveTo(x - w * 0.5, y);
+  ctx.lineTo(x - w * 0.42, y - h * 0.55);
+  ctx.lineTo(x - w * 0.15, y - h * 0.95);
+  ctx.lineTo(x + w * 0.18, y - h);
+  ctx.lineTo(x + w * 0.44, y - h * 0.6);
+  ctx.lineTo(x + w * 0.5, y);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.20)';
+  ctx.beginPath();
+  ctx.moveTo(x - w * 0.15, y - h * 0.95);
+  ctx.lineTo(x + w * 0.18, y - h);
+  ctx.lineTo(x + w * 0.05, y - h * 0.45);
+  ctx.lineTo(x - w * 0.2, y - h * 0.5);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath();
+  ctx.moveTo(x + w * 0.44, y - h * 0.6);
+  ctx.lineTo(x + w * 0.5, y);
+  ctx.lineTo(x + w * 0.1, y);
+  ctx.lineTo(x + w * 0.05, y - h * 0.45);
+  ctx.closePath(); ctx.fill();
+}
+function drawLog(x, y, w) {
+  const h = w * 0.34, r = h / 2;
+  ctx.fillStyle = '#7a4a21';
+  ctx.beginPath();
+  ctx.moveTo(x - w / 2, y - r);
+  ctx.lineTo(x + w / 2, y - r);
+  ctx.lineTo(x + w / 2, y);
+  ctx.lineTo(x - w / 2, y);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#96622c';
+  ctx.fillRect(x - w / 2, y - h, w, h * 0.38);
+  // ujung potongan kayu
+  ctx.fillStyle = '#d9a45f';
+  ctx.beginPath(); ctx.ellipse(x + w / 2, y - r, w * 0.075, r, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#a5713a'; ctx.lineWidth = Math.max(1, w * 0.012);
+  ctx.beginPath(); ctx.ellipse(x + w / 2, y - r, w * 0.04, r * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#c98d45';
+  ctx.beginPath(); ctx.ellipse(x - w / 2, y - r, w * 0.05, r * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+}
+function drawBarrier(x, y, w) {
+  const h = w * 0.62, postW = w * 0.07;
+  ctx.fillStyle = '#5b6066';
+  ctx.fillRect(x - w * 0.42, y - h * 0.72, postW, h * 0.72);
+  ctx.fillRect(x + w * 0.35, y - h * 0.72, postW, h * 0.72);
+  ctx.fillRect(x - w * 0.5, y - h * 0.06, w * 0.2, h * 0.06);
+  ctx.fillRect(x + w * 0.3, y - h * 0.06, w * 0.2, h * 0.06);
+  // papan belang merah-putih
+  const bx = x - w / 2, by = y - h, bw = w, bh = h * 0.34;
+  ctx.fillStyle = '#f4f1e8'; ctx.fillRect(bx, by, bw, bh);
+  ctx.fillStyle = '#d23b2e';
+  const stripe = bw / 5;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
+  for (let i = -1; i < 6; i += 2) {
+    ctx.beginPath();
+    ctx.moveTo(bx + i * stripe, by + bh);
+    ctx.lineTo(bx + i * stripe + stripe * 0.7, by);
+    ctx.lineTo(bx + i * stripe + stripe * 1.7, by);
+    ctx.lineTo(bx + i * stripe + stripe, by + bh);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = Math.max(1, w * 0.008);
+  ctx.strokeRect(bx, by, bw, bh);
+  // lampu peringatan
+  ctx.fillStyle = '#ffb703';
+  ctx.beginPath(); ctx.arc(x, by - h * 0.05, w * 0.045, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#7a4d00'; ctx.fillRect(x - w * 0.012, by - h * 0.02, w * 0.024, h * 0.05);
+}
+function drawCoinSprite(x, y, w, phase) {
+  const sq = Math.abs(Math.cos(phase));
+  const rw = Math.max(w * 0.5 * (0.25 + 0.75 * sq), w * 0.08);
+  const r = w * 0.5;
+  const cy = y - r - Math.sin(phase * 0.5) * w * 0.03;
+  ctx.fillStyle = '#e0a400';
+  ctx.beginPath(); ctx.ellipse(x, cy, rw, r, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffd23f';
+  ctx.beginPath(); ctx.ellipse(x, cy, rw * 0.82, r * 0.82, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff3b0';
+  ctx.beginPath(); ctx.ellipse(x, cy, rw * 0.5, r * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#c07f00';
+  ctx.font = '900 ' + Math.round(r * 0.95) + 'px Nunito, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (sq > 0.35) ctx.fillText('G', x, cy + r * 0.05);
+}
+function drawTree(x, y, w, variant) {
+  const h = w * (variant === 1 ? 2.5 : 2.1);
+  if (variant === 1) {
+    // Palem: batang melengkung + daun menjuntai
+    ctx.strokeStyle = '#7a5230'; ctx.lineWidth = w * 0.09; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + w * 0.08, y - h * 0.6, x + w * 0.22, y - h * 0.92);
+    ctx.stroke();
+    const tx = x + w * 0.22, ty = y - h * 0.92;
+    ctx.strokeStyle = '#2e8b3a'; ctx.lineWidth = w * 0.055;
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI * (0.08 + i * 0.17);
+      ctx.beginPath(); ctx.moveTo(tx, ty);
+      ctx.quadraticCurveTo(tx + Math.cos(a) * w * 0.5, ty + Math.sin(a) * w * 0.42 - w * 0.1,
+                           tx + Math.cos(a) * w * 0.78, ty + Math.sin(a) * w * 0.5 + w * 0.3);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#5b3a1a';
+    ctx.beginPath(); ctx.arc(tx - w * 0.06, ty + w * 0.06, w * 0.07, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(tx + w * 0.08, ty + w * 0.08, w * 0.06, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // Pohon rindang tropis
+    ctx.fillStyle = '#6e4a26';
+    ctx.fillRect(x - w * 0.05, y - h * 0.45, w * 0.1, h * 0.45);
+    const greens = ['#2f9e44', '#37b24d', '#2b8a3e'];
+    const blobs = [[0, 0.62, 0.52], [-0.3, 0.45, 0.36], [0.3, 0.45, 0.38], [0, 0.85, 0.34]];
+    blobs.forEach((b, i) => {
+      ctx.fillStyle = greens[i % 3];
+      ctx.beginPath(); ctx.arc(x + b[0] * w, y - h * b[1], w * b[2] * 0.62, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = 'rgba(255,255,255,0.13)';
+    ctx.beginPath(); ctx.arc(x - w * 0.14, y - h * 0.68, w * 0.16, 0, Math.PI * 2); ctx.fill();
+  }
+}
+function drawSign(x, y, w) {
+  const h = w * 1.5;
+  ctx.fillStyle = '#6b7280'; ctx.fillRect(x - w * 0.045, y - h * 0.78, w * 0.09, h * 0.78);
+  ctx.fillStyle = '#f59e0b';
+  const bw = w * 0.95, bh = h * 0.34, bx = x - bw / 2, by = y - h;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, w * 0.06); else ctx.rect(bx, by, bw, bh);
+  ctx.fill();
+  ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = Math.max(1, w * 0.02); ctx.stroke();
+  ctx.fillStyle = '#7c2d12';
+  ctx.font = '900 ' + Math.round(bh * 0.62) + 'px Nunito, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('!', x, by + bh * 0.54);
+}
+function drawSprite(spr, x, y, w) {
+  switch (spr.type) {
+    case 'rock': drawRockShape(x, y, w); break;
+    case 'log': drawLog(x, y, w); break;
+    case 'barrier': drawBarrier(x, y, w); break;
+    case 'coin': drawCoinSprite(x, y, w, time * 5 + spr.offset * 7); break;
+    case 'tree': drawTree(x, y, w, spr.variant); break;
+    case 'sign': drawSign(x, y, w); break;
+    case 'rockside': drawRockShape(x, y, w, '#7d7468'); break;
+  }
+}
+// Lebar sprite dalam unit dunia (untuk penskalaan proyeksi)
+function spriteWorldW(spr) {
+  switch (spr.type) {
+    case 'rock': return 950;
+    case 'log': return 1150;
+    case 'barrier': return 1250;
+    case 'coin': return 340;
+    case 'tree': return 1500;
+    case 'sign': return 620;
+    case 'rockside': return 2100;
+    default: return 800;
+  }
+}
+
+/* ---------------- wajah karakter (ikon profil & kartu pilihan) ---------------- */
+function drawFace(c2, ch, S) {
+  const u = S / 100;
+  c2.clearRect(0, 0, S, S);
+  c2.save();
+  c2.scale(u, u);
+  c2.lineCap = 'round';
+  // wajah unggahan pemain (PNG, transparansi terjaga) menutupi seluruh ikon
+  if (ch.faceImg && ch.faceImg.complete && ch.faceImg.naturalWidth > 0) {
+    const iw = ch.faceImg.naturalWidth, ih = ch.faceImg.naturalHeight;
+    const sc2 = Math.max(100 / iw, 100 / ih);
+    c2.drawImage(ch.faceImg, (100 - iw * sc2) / 2, (100 - ih * sc2) / 2, iw * sc2, ih * sc2);
+    c2.restore();
+    return;
+  }
+  const closeup = ch.id === 'herman';
+  const fr = closeup ? 33 : 27;              // jari-jari wajah (unit 100)
+  const fx = 50, fy = closeup ? 52 : 48;
+  // bahu / baju
+  c2.fillStyle = ch.shirt;
+  c2.beginPath();
+  c2.moveTo(fx - fr - 13 * 1, 100);
+  c2.lineTo(fx - fr * 0.55, fy + fr * 0.82);
+  c2.lineTo(fx + fr * 0.55, fy + fr * 0.82);
+  c2.lineTo(fx + fr + 13, 100);
+  c2.closePath(); c2.fill();
+  c2.fillStyle = ch.accent;
+  c2.beginPath();
+  c2.moveTo(fx - 7, fy + fr * 0.8); c2.lineTo(fx + 7, fy + fr * 0.8); c2.lineTo(fx, fy + fr * 1.12);
+  c2.closePath(); c2.fill();
+  if (ch.id === 'ilmi') { // seragam hijau-putih-merah: panel hijau di bahu
+    c2.fillStyle = ch.sleeve;
+    c2.fillRect(fx - fr - 13, 100 - 16, 15, 16);
+    c2.fillRect(fx + fr - 2, 100 - 16, 15, 16);
+  }
+  // leher + wajah
+  c2.fillStyle = ch.skin;
+  c2.fillRect(fx - 6, fy + fr * 0.62, 12, 12);
+  c2.beginPath(); c2.arc(fx - fr, fy + 2, 4.5, 0, Math.PI * 2); c2.fill();
+  c2.beginPath(); c2.arc(fx + fr, fy + 2, 4.5, 0, Math.PI * 2); c2.fill();
+  c2.beginPath(); c2.arc(fx, fy, fr, 0, Math.PI * 2); c2.fill();
+  // rambut dasar (di belakang fitur khas)
+  if (ch.hat !== 'hardhat') {
+    c2.fillStyle = ch.hair;
+    c2.beginPath(); c2.arc(fx, fy - fr * 0.18, fr * 0.99, Math.PI * 1.02, Math.PI * 1.98); c2.fill();
+  }
+  if (ch.hat === 'hardhat') {
+    // helm proyek biru
+    c2.fillStyle = ch.hatColor;
+    c2.beginPath(); c2.arc(fx, fy - fr * 0.22, fr * 1.0, Math.PI, Math.PI * 2); c2.fill();
+    c2.fillRect(fx - fr * 1.14, fy - fr * 0.3, fr * 2.28, fr * 0.17);
+    c2.fillStyle = 'rgba(255,255,255,0.35)';
+    c2.fillRect(fx - fr * 0.14, fy - fr * 1.22, fr * 0.28, fr * 0.95);
+  } else if (ch.hat === 'spiky') {
+    c2.fillStyle = ch.hair;
+    for (let i = -2; i <= 2; i++) {
+      c2.beginPath();
+      c2.moveTo(fx + i * fr * 0.34 - fr * 0.15, fy - fr * 0.78);
+      c2.lineTo(fx + i * fr * 0.34 + fr * 0.06, fy - fr * 1.3);
+      c2.lineTo(fx + i * fr * 0.34 + fr * 0.17, fy - fr * 0.74);
+      c2.closePath(); c2.fill();
+    }
+  } else if (ch.hat === 'ponytail') {
+    // poni + kuncir samping
+    c2.fillStyle = ch.hair;
+    c2.beginPath(); c2.arc(fx, fy - fr * 0.32, fr * 0.98, Math.PI * 1.05, Math.PI * 1.95); c2.fill();
+    c2.beginPath(); c2.ellipse(fx + fr * 1.02, fy + fr * 0.28, fr * 0.2, fr * 0.52, 0.25, 0, Math.PI * 2); c2.fill();
+    c2.fillStyle = ch.accent;
+    c2.beginPath(); c2.arc(fx + fr * 0.88, fy - fr * 0.22, fr * 0.11, 0, Math.PI * 2); c2.fill();
+  } else if (ch.hat === 'headband') {
+    c2.fillStyle = ch.hatColor;
+    c2.fillRect(fx - fr * 0.98, fy - fr * 0.62, fr * 1.96, fr * 0.24);
+    c2.beginPath();
+    c2.moveTo(fx + fr * 0.98, fy - fr * 0.5);
+    c2.lineTo(fx + fr * 1.3, fy - fr * 0.2);
+    c2.lineTo(fx + fr * 0.95, fy - fr * 0.28);
+    c2.closePath(); c2.fill();
+  } else if (ch.hat === 'visor') {
+    // headphone menyala
+    c2.strokeStyle = '#ff2fd6'; c2.lineWidth = 4.5;
+    c2.beginPath(); c2.arc(fx, fy - fr * 0.05, fr * 1.08, Math.PI * 1.08, Math.PI * 1.92); c2.stroke();
+    c2.fillStyle = '#ff2fd6';
+    c2.beginPath(); if (c2.roundRect) c2.roundRect(fx - fr * 1.22, fy - fr * 0.28, fr * 0.3, fr * 0.62, 3); else c2.rect(fx - fr * 1.22, fy - fr * 0.28, fr * 0.3, fr * 0.62); c2.fill();
+    c2.beginPath(); if (c2.roundRect) c2.roundRect(fx + fr * 0.92, fy - fr * 0.28, fr * 0.3, fr * 0.62, 3); else c2.rect(fx + fr * 0.92, fy - fr * 0.28, fr * 0.3, fr * 0.62); c2.fill();
+    c2.fillStyle = '#00e5ff';
+    c2.beginPath(); c2.arc(fx - fr * 1.07, fy + fr * 0.03, fr * 0.07, 0, Math.PI * 2); c2.fill();
+    c2.beginPath(); c2.arc(fx + fr * 1.07, fy + fr * 0.03, fr * 0.07, 0, Math.PI * 2); c2.fill();
+    // visor neon menutupi mata
+    c2.fillStyle = 'rgba(0,20,30,0.92)';
+    c2.beginPath(); if (c2.roundRect) c2.roundRect(fx - fr * 0.92, fy - fr * 0.26, fr * 1.84, fr * 0.42, fr * 0.2); else c2.rect(fx - fr * 0.92, fy - fr * 0.26, fr * 1.84, fr * 0.42); c2.fill();
+    c2.fillStyle = ch.hatColor;
+    c2.fillRect(fx - fr * 0.8, fy - fr * 0.13, fr * 1.6, fr * 0.13);
+    c2.fillStyle = 'rgba(0,229,255,0.5)';
+    c2.fillRect(fx - fr * 0.8, fy - fr * 0.02, fr * 1.6, fr * 0.05);
+  }
+  if (ch.hat !== 'visor') {
+    // alis + mata
+    c2.strokeStyle = 'rgba(20,12,6,0.85)'; c2.lineWidth = 2.6;
+    c2.beginPath(); c2.moveTo(fx - fr * 0.52, fy - fr * 0.18); c2.lineTo(fx - fr * 0.16, fy - fr * 0.24); c2.stroke();
+    c2.beginPath(); c2.moveTo(fx + fr * 0.16, fy - fr * 0.24); c2.lineTo(fx + fr * 0.52, fy - fr * 0.18); c2.stroke();
+    c2.fillStyle = '#191008';
+    c2.beginPath(); c2.ellipse(fx - fr * 0.34, fy + fr * 0.02, fr * 0.085, fr * 0.12, 0, 0, Math.PI * 2); c2.fill();
+    c2.beginPath(); c2.ellipse(fx + fr * 0.34, fy + fr * 0.02, fr * 0.085, fr * 0.12, 0, 0, Math.PI * 2); c2.fill();
+    c2.fillStyle = '#fff';
+    c2.beginPath(); c2.arc(fx - fr * 0.31, fy - fr * 0.02, fr * 0.03, 0, Math.PI * 2); c2.fill();
+    c2.beginPath(); c2.arc(fx + fr * 0.37, fy - fr * 0.02, fr * 0.03, 0, Math.PI * 2); c2.fill();
+  }
+  // hidung + mulut
+  c2.strokeStyle = 'rgba(0,0,0,0.28)'; c2.lineWidth = 2;
+  c2.beginPath(); c2.moveTo(fx + 1, fy + fr * 0.14); c2.lineTo(fx - 1.5, fy + fr * 0.3); c2.stroke();
+  c2.strokeStyle = ch.id === 'guntur' ? 'rgba(15,8,4,0.9)' : 'rgba(90,30,20,0.9)';
+  c2.lineWidth = ch.id === 'guntur' ? 3.4 : 2.6;
+  c2.beginPath(); c2.arc(fx, fy + fr * 0.42, fr * 0.3, Math.PI * 0.18, Math.PI * 0.82); c2.stroke();
+  c2.restore();
+}
+
+/* ---------------- pesepeda dari belakang ---------------- */
+function drawCyclist(cx, baseY, s, opts) {
+  // s = tinggi sprite kira-kira (px). opts: lean, jumpPx, pedal, crashT, squashT
+  const jumpPx = opts.jumpPx || 0;
+  // bayangan di tanah
+  const shScale = clamp(1 - jumpPx / (s * 1.1), 0.35, 1);
+  ctx.fillStyle = 'rgba(0,0,0,' + (0.30 * shScale) + ')';
+  ctx.beginPath(); ctx.ellipse(cx, baseY + s * 0.01, s * 0.20 * shScale + s * 0.05, s * 0.035, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.save();
+  ctx.translate(cx, baseY - jumpPx);
+  if (opts.crashT > 0) {
+    const t = opts.crashT;
+    ctx.translate(Math.sin(t * 3) * s * 0.2, -Math.sin(Math.min(t * Math.PI, Math.PI)) * s * 0.55);
+    ctx.rotate(t * 7.5);
+    ctx.globalAlpha = clamp(1.25 - t, 0, 1);
+  } else {
+    ctx.rotate(opts.lean || 0);
+    const sq = opts.squashT > 0 ? Math.sin(opts.squashT * Math.PI) * 0.12 : 0;
+    ctx.scale(1 + sq, 1 - sq);
+  }
+  const u = s / 100; // satuan relatif
+  ctx.lineCap = 'round';
+  // sepeda: gambar unggahan pemain bila ada, selain itu sepeda gambar kode bawaan
+  if (char.bikeImg && char.bikeImg.complete && char.bikeImg.naturalWidth > 0) {
+    const bw = 54 * u, bh = bw * char.bikeImg.naturalHeight / char.bikeImg.naturalWidth;
+    ctx.drawImage(char.bikeImg, -bw / 2, 2 * u - bh, bw, bh);
+  } else {
+  // roda belakang
+  ctx.strokeStyle = '#22252a'; ctx.lineWidth = 7 * u;
+  ctx.beginPath(); ctx.ellipse(0, -14 * u, 13.5 * u, 17 * u, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#9aa3ab'; ctx.lineWidth = 2.4 * u;
+  ctx.beginPath(); ctx.ellipse(0, -14 * u, 9.5 * u, 12.5 * u, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(154,163,171,0.7)'; ctx.lineWidth = 1.3 * u;
+  for (let i = 0; i < 3; i++) {
+    const a = i * Math.PI / 3 + opts.pedal * 0.4;
+    ctx.beginPath();
+    ctx.moveTo(-Math.cos(a) * 9 * u, -14 * u - Math.sin(a) * 12 * u);
+    ctx.lineTo(Math.cos(a) * 9 * u, -14 * u + Math.sin(a) * 12 * u);
+    ctx.stroke();
+  }
+  // rangka & sadel
+  ctx.strokeStyle = '#0e7a5f'; ctx.lineWidth = 3.4 * u;
+  ctx.beginPath(); ctx.moveTo(0, -14 * u); ctx.lineTo(0, -46 * u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -14 * u); ctx.lineTo(-1 * u, -34 * u); ctx.stroke();
+  ctx.fillStyle = '#22252a';
+  ctx.beginPath(); ctx.ellipse(0, -48 * u, 6.5 * u, 2.6 * u, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // kaki mengayuh (paha celana + betis)
+  for (let side = -1; side <= 1; side += 2) {
+    const ph = opts.pedal + (side > 0 ? Math.PI : 0);
+    const fx = side * 8 * u + Math.cos(ph) * 3.5 * u;
+    const fy = -24 * u + Math.sin(ph) * 6.5 * u;
+    const kx = side * 10.5 * u, ky = -38 * u + Math.sin(ph) * 2 * u;
+    ctx.strokeStyle = '#1d3557'; ctx.lineWidth = 6.4 * u;
+    ctx.beginPath(); ctx.moveTo(side * 6.5 * u, -50 * u); ctx.lineTo(kx, ky); ctx.stroke();
+    ctx.strokeStyle = char.skin; ctx.lineWidth = 4.6 * u;
+    ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+    ctx.fillStyle = '#f4f1e8';
+    ctx.beginPath(); ctx.ellipse(fx, fy + 1 * u, 4.4 * u, 2.4 * u, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // punggung / jersey (warna karakter terpilih)
+  const jerseyGrad = ctx.createLinearGradient(0, -88 * u, 0, -48 * u);
+  jerseyGrad.addColorStop(0, char.shirt); jerseyGrad.addColorStop(1, char.sleeve);
+  ctx.fillStyle = jerseyGrad;
+  ctx.beginPath();
+  ctx.moveTo(-15.5 * u, -86 * u);
+  ctx.lineTo(15.5 * u, -86 * u);
+  ctx.lineTo(11 * u, -50 * u);
+  ctx.lineTo(-11 * u, -50 * u);
+  ctx.closePath(); ctx.fill();
+  // tambalan inisial karakter
+  ctx.fillStyle = '#fff8e7';
+  ctx.fillRect(-6.5 * u, -78 * u, 13 * u, 12 * u);
+  ctx.fillStyle = '#17351f';
+  ctx.font = '900 ' + Math.round(10 * u) + 'px Nunito, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(char.name.charAt(0), 0, -71.5 * u);
+  // lengan ke setang
+  for (let side = -1; side <= 1; side += 2) {
+    ctx.strokeStyle = char.sleeve; ctx.lineWidth = 5.6 * u;
+    ctx.beginPath(); ctx.moveTo(side * 14.5 * u, -84 * u); ctx.lineTo(side * 19 * u, -62 * u); ctx.stroke();
+    ctx.strokeStyle = char.skin; ctx.lineWidth = 4.4 * u;
+    ctx.beginPath(); ctx.moveTo(side * 19 * u, -62 * u); ctx.lineTo(side * 17.5 * u, -52 * u); ctx.stroke();
+  }
+  // setang
+  ctx.strokeStyle = '#22252a'; ctx.lineWidth = 3.2 * u;
+  ctx.beginPath(); ctx.moveTo(-19 * u, -52 * u); ctx.lineTo(19 * u, -52 * u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -52 * u); ctx.lineTo(0, -40 * u); ctx.stroke();
+  // kepala + ciri khas karakter terpilih
+  if (char.hat === 'ponytail') {
+    ctx.fillStyle = char.hair;
+    ctx.beginPath(); ctx.ellipse(0, -76 * u, 3.6 * u, 9 * u, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = char.skin;
+  ctx.beginPath(); ctx.arc(0, -90 * u, 6.4 * u, 0, Math.PI * 2); ctx.fill();
+  if (char.hat === 'hardhat') {
+    ctx.fillStyle = char.hatColor;
+    ctx.beginPath(); ctx.arc(0, -92.5 * u, 8.6 * u, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-8.6 * u, -93.5 * u, 17.2 * u, 2.6 * u);
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.fillRect(-1.6 * u, -101 * u, 3.2 * u, 8 * u);
+  } else if (char.hat === 'spiky') {
+    ctx.fillStyle = char.hair;
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 3 * u - 2.4 * u, -94 * u);
+      ctx.lineTo(i * 3 * u + 0.6 * u, -102 * u);
+      ctx.lineTo(i * 3 * u + 2.6 * u, -93.5 * u);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(0, -93 * u, 7.6 * u, Math.PI, Math.PI * 2); ctx.fill();
+  } else if (char.hat === 'ponytail') {
+    ctx.fillStyle = char.hair;
+    ctx.beginPath(); ctx.arc(0, -92.5 * u, 8.2 * u, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = char.accent;
+    ctx.beginPath(); ctx.arc(4.5 * u, -97 * u, 1.8 * u, 0, Math.PI * 2); ctx.fill();
+  } else if (char.hat === 'headband') {
+    ctx.fillStyle = char.hair;
+    ctx.beginPath(); ctx.arc(0, -92.5 * u, 8.4 * u, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = char.hatColor;
+    ctx.fillRect(-8.4 * u, -95.5 * u, 16.8 * u, 3 * u);
+  } else if (char.hat === 'visor') {
+    ctx.fillStyle = char.hair;
+    ctx.beginPath(); ctx.arc(0, -92.5 * u, 8.4 * u, Math.PI, Math.PI * 2); ctx.fill();
+    // pita visor neon + headphone menyala (tampak dari belakang)
+    ctx.fillStyle = '#00e5ff';
+    ctx.fillRect(-8.4 * u, -94.5 * u, 16.8 * u, 2.4 * u);
+    ctx.fillStyle = '#ff2fd6';
+    ctx.beginPath(); ctx.ellipse(-8.6 * u, -89 * u, 2.2 * u, 3.6 * u, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(8.6 * u, -89 * u, 2.2 * u, 3.6 * u, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ff2fd6'; ctx.lineWidth = 1.6 * u;
+    ctx.beginPath(); ctx.arc(0, -90 * u, 9.6 * u, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+  } else {
+    // rambut pendek polos (Herman)
+    ctx.fillStyle = char.hair;
+    ctx.beginPath(); ctx.arc(0, -92.5 * u, 8.2 * u, Math.PI, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------------- proyektil & summon skill (digambar kode) ---------------- */
+function drawProjectile(kind, x, y, w, spin) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (kind === 'motor') {
+    // Motor JB — motor listrik kecil melesat (Skill 2 Ilmi)
+    const h = w * 0.5;
+    ctx.fillStyle = '#17351f';
+    ctx.beginPath(); ctx.arc(-w * 0.3, -h * 0.18, w * 0.13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(w * 0.3, -h * 0.18, w * 0.13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2e7d4f';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-w * 0.42, -h * 0.95, w * 0.84, h * 0.62, w * 0.1); else ctx.rect(-w * 0.42, -h * 0.95, w * 0.84, h * 0.62);
+    ctx.fill();
+    ctx.fillStyle = '#00e5ff';
+    ctx.fillRect(-w * 0.42, -h * 0.62, w * 0.84, h * 0.14);
+    ctx.fillStyle = '#ffd23f';
+    ctx.beginPath(); ctx.arc(w * 0.34, -h * 0.78, w * 0.07, 0, Math.PI * 2); ctx.fill();
+  } else if (kind === 'sawit') {
+    // Buah Sawit — tandan oranye kemerahan (Skill 2 Herman)
+    ctx.fillStyle = '#b34700';
+    ctx.beginPath(); ctx.ellipse(0, -w * 0.3, w * 0.34, w * 0.3, spin * 0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e86a10';
+    [[-0.15, -0.42], [0.12, -0.48], [0, -0.22], [-0.2, -0.2], [0.18, -0.26]].forEach(p => {
+      ctx.beginPath(); ctx.arc(p[0] * w, p[1] * w, w * 0.11, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.strokeStyle = '#5b3a1a'; ctx.lineWidth = Math.max(1.5, w * 0.05);
+    ctx.beginPath(); ctx.moveTo(0, -w * 0.58); ctx.quadraticCurveTo(w * 0.1, -w * 0.75, w * 0.22, -w * 0.72); ctx.stroke();
+  } else if (kind === 'petir') {
+    // Lemparan Petir (Skill 2 Bima)
+    ctx.fillStyle = '#ffd23e';
+    ctx.strokeStyle = '#e0a400'; ctx.lineWidth = Math.max(1, w * 0.03);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.08, -w * 0.95); ctx.lineTo(-w * 0.22, -w * 0.38); ctx.lineTo(-w * 0.02, -w * 0.36);
+    ctx.lineTo(-w * 0.12, 0); ctx.lineTo(w * 0.26, -w * 0.55); ctx.lineTo(w * 0.05, -w * 0.55);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (kind === 'perisai') {
+    // Perisai Baja berputar (Skill 2 Dewi)
+    ctx.rotate(spin);
+    ctx.fillStyle = '#9aa3ab';
+    ctx.beginPath(); ctx.arc(0, -w * 0.4, w * 0.36, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#37b6ff';
+    ctx.beginPath(); ctx.arc(0, -w * 0.4, w * 0.24, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e8edf2';
+    ctx.beginPath(); ctx.arc(0, -w * 0.4, w * 0.11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = Math.max(1.5, w * 0.045);
+    ctx.beginPath(); ctx.moveTo(-w * 0.3, -w * 0.4); ctx.lineTo(w * 0.3, -w * 0.4); ctx.stroke();
+  } else if (kind === 'batu') {
+    drawRockShape(0, 0, w * 1.15, '#6f6e68');
+  } else if (kind === 'nada') {
+    // Nada Digital neon (Skill 2 TECHNO-WANDRI)
+    ctx.font = '900 ' + Math.round(w * 0.95) + 'px Nunito, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.shadowColor = '#ff2fd6'; ctx.shadowBlur = w * 0.22;
+    ctx.fillStyle = '#7df3ff';
+    ctx.fillText('♪', 0, 0);
+    ctx.shadowBlur = 0;
+  }
+  ctx.restore();
+}
+function drawSummon(kind, x, y, w, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  const bob = Math.abs(Math.sin(t * 10)) * w * 0.03;
+  if (kind === 'drum') {
+    // Drum Oli menggelinding (Skill 3 Ilmi)
+    const h = w * 0.95;
+    ctx.fillStyle = '#20303c';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-w * 0.3, -h + bob * 0.3, w * 0.6, h, w * 0.06); else ctx.rect(-w * 0.3, -h + bob * 0.3, w * 0.6, h);
+    ctx.fill();
+    ctx.fillStyle = '#31485a';
+    ctx.fillRect(-w * 0.3, -h * 0.72 + bob * 0.3, w * 0.6, h * 0.1);
+    ctx.fillRect(-w * 0.3, -h * 0.34 + bob * 0.3, w * 0.6, h * 0.1);
+    ctx.fillStyle = '#ffd23f';
+    ctx.beginPath(); ctx.arc(0, -h * 0.52 + bob * 0.3, w * 0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#111';
+    ctx.font = '900 ' + Math.round(w * 0.13) + 'px Nunito, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('OLI', 0, -h * 0.14 + bob * 0.3);
+  } else if (kind === 'suv') {
+    // Mobil SUV dari belakang (Skill 3 Herman)
+    const h = w * 0.78;
+    ctx.fillStyle = '#15181d';
+    ctx.beginPath(); ctx.arc(-w * 0.36, -h * 0.1, w * 0.13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(w * 0.36, -h * 0.1, w * 0.13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2e4a63';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-w * 0.5, -h, w, h * 0.92, w * 0.08); else ctx.rect(-w * 0.5, -h, w, h * 0.92);
+    ctx.fill();
+    ctx.fillStyle = '#a8d8ea';
+    ctx.fillRect(-w * 0.4, -h * 0.94, w * 0.8, h * 0.3);
+    ctx.fillStyle = '#d23b2e';
+    ctx.fillRect(-w * 0.46, -h * 0.42, w * 0.13, h * 0.13);
+    ctx.fillRect(w * 0.33, -h * 0.42, w * 0.13, h * 0.13);
+    ctx.fillStyle = '#f4f1e8';
+    ctx.fillRect(-w * 0.14, -h * 0.3, w * 0.28, h * 0.16);
+    ctx.fillStyle = '#17351f';
+    ctx.font = '900 ' + Math.round(h * 0.15) + 'px Nunito, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('iOS', 0, -h * 0.21);
+  } else if (kind === 'elang') {
+    // Elang Kilat menyambar dari atas (Skill 3 Bima) — digambar melayang
+    const flap = Math.sin(t * 16) * w * 0.16;
+    ctx.fillStyle = '#5b4632';
+    ctx.beginPath();
+    ctx.moveTo(0, -w * 0.1);
+    ctx.quadraticCurveTo(-w * 0.55, -w * 0.3 - flap, -w * 0.62, -w * 0.05 - flap);
+    ctx.quadraticCurveTo(-w * 0.3, -w * 0.02, 0, w * 0.08);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, -w * 0.1);
+    ctx.quadraticCurveTo(w * 0.55, -w * 0.3 - flap, w * 0.62, -w * 0.05 - flap);
+    ctx.quadraticCurveTo(w * 0.3, -w * 0.02, 0, w * 0.08);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#7a5c3e';
+    ctx.beginPath(); ctx.ellipse(0, 0, w * 0.13, w * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f4f1e8';
+    ctx.beginPath(); ctx.arc(0, -w * 0.2, w * 0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffd23e';
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.03, -w * 0.16); ctx.lineTo(w * 0.1, -w * 0.1); ctx.lineTo(-w * 0.03, -w * 0.05);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#ffd23e'; ctx.lineWidth = Math.max(1.5, w * 0.03);
+    ctx.beginPath(); ctx.moveTo(-w * 0.08, w * 0.16); ctx.lineTo(-w * 0.14, w * 0.3); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w * 0.08, w * 0.16); ctx.lineTo(w * 0.14, w * 0.3); ctx.stroke();
+  } else if (kind === 'robot') {
+    // Robot Baja berlari (Skill 3 Dewi)
+    const h = w * 1.25, step = Math.sin(t * 11) * w * 0.09;
+    ctx.strokeStyle = '#5f6b76'; ctx.lineWidth = w * 0.11; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-w * 0.12, -h * 0.38); ctx.lineTo(-w * 0.12 - step, 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w * 0.12, -h * 0.38); ctx.lineTo(w * 0.12 + step, 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-w * 0.3, -h * 0.62); ctx.lineTo(-w * 0.44, -h * 0.4 + step * 0.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w * 0.3, -h * 0.62); ctx.lineTo(w * 0.44, -h * 0.4 - step * 0.6); ctx.stroke();
+    ctx.fillStyle = '#8d99a6';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-w * 0.3, -h * 0.82, w * 0.6, h * 0.46, w * 0.07); else ctx.rect(-w * 0.3, -h * 0.82, w * 0.6, h * 0.46);
+    ctx.fill();
+    ctx.fillStyle = '#37b6ff';
+    ctx.fillRect(-w * 0.18, -h * 0.72, w * 0.36, h * 0.1);
+    ctx.fillStyle = '#aeb9c4';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-w * 0.2, -h, w * 0.4, h * 0.2, w * 0.05); else ctx.rect(-w * 0.2, -h, w * 0.4, h * 0.2);
+    ctx.fill();
+    ctx.fillStyle = '#37b6ff';
+    ctx.fillRect(-w * 0.13, -h * 0.93, w * 0.09, h * 0.06);
+    ctx.fillRect(w * 0.04, -h * 0.93, w * 0.09, h * 0.06);
+    ctx.strokeStyle = '#5f6b76'; ctx.lineWidth = w * 0.045;
+    ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(0, -h * 1.1); ctx.stroke();
+    ctx.fillStyle = '#ff2fd6';
+    ctx.beginPath(); ctx.arc(0, -h * 1.12, w * 0.045, 0, Math.PI * 2); ctx.fill();
+  } else if (kind === 'gajah') {
+    // Gajah Baja menabrak (Skill 3 Guntur)
+    const h = w * 0.95, step = Math.sin(t * 9) * w * 0.05;
+    ctx.fillStyle = '#78818c';
+    ctx.fillRect(-w * 0.34, -h * 0.42, w * 0.15, h * 0.42);
+    ctx.fillRect(w * 0.2, -h * 0.42, w * 0.15, h * 0.42);
+    ctx.fillRect(-w * 0.1 + step, -h * 0.42, w * 0.15, h * 0.42);
+    ctx.beginPath(); ctx.ellipse(0, -h * 0.62, w * 0.48, h * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#8d97a3';
+    ctx.beginPath(); ctx.arc(w * 0.42, -h * 0.68, w * 0.21, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#78818c';
+    ctx.beginPath(); ctx.ellipse(w * 0.28, -h * 0.7, w * 0.13, h * 0.22, 0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#78818c'; ctx.lineWidth = w * 0.07; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(w * 0.5, -h * 0.6); ctx.quadraticCurveTo(w * 0.56, -h * 0.3, w * 0.46, -h * 0.12); ctx.stroke();
+    ctx.strokeStyle = '#e8edf2'; ctx.lineWidth = w * 0.035;
+    ctx.beginPath(); ctx.moveTo(w * 0.55, -h * 0.52); ctx.lineTo(w * 0.64, -h * 0.4); ctx.stroke();
+    ctx.fillStyle = '#14100c';
+    ctx.beginPath(); ctx.arc(w * 0.47, -h * 0.74, w * 0.028, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff8a00';
+    ctx.fillRect(-w * 0.2, -h * 0.99, w * 0.42, h * 0.09);
+  } else if (kind === 'komputer') {
+    // Komputer Raksasa Canggih (Skill 3 TECHNO-WANDRI)
+    const h = w * 1.05;
+    ctx.fillStyle = '#0d1220';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-w * 0.5, -h, w, h * 0.78, w * 0.05); else ctx.rect(-w * 0.5, -h, w, h * 0.78);
+    ctx.fill();
+    ctx.fillStyle = '#12233a';
+    ctx.fillRect(-w * 0.44, -h * 0.94, w * 0.88, h * 0.64);
+    ctx.fillStyle = '#00e5ff';
+    ctx.font = '900 ' + Math.round(w * 0.11) + 'px monospace';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('> GABUT.EXE', -w * 0.4, -h * 0.78);
+    ctx.fillStyle = '#7CFC98';
+    ctx.fillText('> BENCANA: ON', -w * 0.4, -h * 0.62);
+    ctx.fillStyle = '#ff2fd6';
+    ctx.fillText('> ♪♪♪ BASS ♪♪♪', -w * 0.4, -h * 0.46);
+    ctx.fillStyle = '#232c47';
+    ctx.fillRect(-w * 0.07, -h * 0.22, w * 0.14, h * 0.14);
+    ctx.fillRect(-w * 0.3, -h * 0.09, w * 0.6, h * 0.05);
+    ctx.fillStyle = '#00e5ff';
+    ctx.beginPath(); ctx.arc(w * 0.42, -h * 0.15, w * 0.03, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ff2fd6'; ctx.lineWidth = Math.max(1.5, w * 0.025);
+    ctx.strokeRect(-w * 0.5, -h, w, h * 0.78);
+  }
+  ctx.restore();
+}
+
+/* ---------------- latar langit & pegunungan ---------------- */
+function ridge(baseY, amp, off, seed, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(-4, H);
+  for (let x = -4; x <= W + 8; x += 14) {
+    const y = baseY
+      - Math.abs(Math.sin((x + off) * 0.004 + seed)) * amp
+      - Math.abs(Math.sin((x + off) * 0.011 + seed * 2.7)) * amp * 0.38;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(W + 4, H);
+  ctx.closePath(); ctx.fill();
+}
+function drawBackground(playerSeg) {
+  const horizonY = H * 0.44 + clamp(hillOff, -H * 0.05, H * 0.06);
+  const sky = ctx.createLinearGradient(0, 0, 0, horizonY * 1.25);
+  sky.addColorStop(0, THEME.sky[0]);
+  sky.addColorStop(0.65, THEME.sky[1]);
+  sky.addColorStop(1, THEME.sky[2]);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+  if (THEME.night) {
+    // bintang-bintang + bulan
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (let i = 0; i < 60; i++) {
+      ctx.fillRect((i * 197.3) % W, (i * 89.7) % (H * 0.34), 2, 2);
+    }
+    ctx.fillStyle = '#e8edf2';
+    ctx.beginPath(); ctx.arc(W * 0.8, H * 0.13, H * 0.04, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = THEME.sky[0];
+    ctx.beginPath(); ctx.arc(W * 0.8 + H * 0.016, H * 0.115, H * 0.034, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // matahari
+    ctx.fillStyle = THEME.sun;
+    ctx.globalAlpha = 0.9;
+    ctx.beginPath(); ctx.arc(W * 0.8, H * 0.13, H * 0.045, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.3;
+    ctx.beginPath(); ctx.arc(W * 0.8, H * 0.13, H * 0.075, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  // awan
+  ctx.fillStyle = THEME.night ? 'rgba(200,210,230,0.35)' : 'rgba(255,255,255,0.85)';
+  const cw = W * 0.16;
+  for (let i = 0; i < 4; i++) {
+    const cxx = ((i * 0.29 + 0.08) * W - skyOff * (6 + i * 3)) % (W + cw * 2);
+    const cx = cxx < -cw ? cxx + W + cw * 2 : cxx;
+    const cy = H * (0.06 + (i % 3) * 0.055);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, cw * 0.32, H * 0.02, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + cw * 0.22, cy + H * 0.006, cw * 0.24, H * 0.016, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - cw * 0.24, cy + H * 0.007, cw * 0.2, H * 0.014, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // pegunungan tropis berlapis (paralaks mengikuti tikungan)
+  ridge(horizonY + H * 0.012, H * 0.20, skyOff * 14, 1.3, THEME.ridges[0]);
+  ridge(horizonY + H * 0.03, H * 0.15, skyOff * 30, 4.1, THEME.ridges[1]);
+  ridge(horizonY + H * 0.055, H * 0.10, skyOff * 55, 8.6, THEME.ridges[2]);
+  return horizonY;
+}
+
+/* ---------------- efek bencana (Skill 3 TECHNO-WANDRI) ---------------- */
+let flashT = 0;
+function drawDisaster(id) {
+  if (id === 'badai') {
+    ctx.strokeStyle = 'rgba(210,235,255,0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 0; i < 46; i++) {
+      const rx = Math.random() * W, ry = Math.random() * H;
+      ctx.moveTo(rx, ry); ctx.lineTo(rx - 7, ry + 20);
+    }
+    ctx.stroke();
+    if (Math.random() < 0.03) flashT = 0.12;
+    if (flashT > 0) {
+      ctx.fillStyle = 'rgba(255,255,240,' + (flashT * 3.2) + ')';
+      ctx.fillRect(0, 0, W, H);
+      flashT -= 0.016;
+    }
+    ctx.fillStyle = 'rgba(40,60,90,0.14)';
+    ctx.fillRect(0, 0, W, H);
+  } else if (id === 'kebakaran') {
+    const fl = 0.5 + Math.sin(time * 23) * 0.16 + Math.sin(time * 41) * 0.1;
+    const gL = ctx.createLinearGradient(0, H, W * 0.24, H);
+    gL.addColorStop(0, 'rgba(255,110,0,' + (0.4 * fl + 0.2) + ')');
+    gL.addColorStop(1, 'rgba(255,110,0,0)');
+    ctx.fillStyle = gL; ctx.fillRect(0, 0, W * 0.24, H);
+    const gR = ctx.createLinearGradient(W, H, W * 0.76, H);
+    gR.addColorStop(0, 'rgba(255,60,0,' + (0.4 * fl + 0.2) + ')');
+    gR.addColorStop(1, 'rgba(255,60,0,0)');
+    ctx.fillStyle = gR; ctx.fillRect(W * 0.76, 0, W * 0.24, H);
+    ctx.fillStyle = 'rgba(255,170,40,0.9)';
+    for (let i = 0; i < 12; i++) {
+      const ex = Math.random() < 0.5 ? Math.random() * W * 0.1 : W - Math.random() * W * 0.1;
+      ctx.fillRect(ex, H - Math.random() * H * 0.4, 3, 3);
+    }
+  } else if (id === 'banjir') {
+    const lvl = H * 0.16 + Math.sin(time * 2.2) * H * 0.012;
+    ctx.fillStyle = 'rgba(40,120,200,0.5)';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 18) ctx.lineTo(x, H - lvl + Math.sin(x * 0.02 + time * 5) * 5);
+    ctx.lineTo(W, H);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(200,235,255,0.7)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 18) {
+      const y = H - lvl + Math.sin(x * 0.02 + time * 5) * 5;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  } else if (id === 'puting') {
+    const tx = W * (0.5 + Math.sin(time * 0.7) * 0.3);
+    ctx.fillStyle = 'rgba(105,115,130,0.5)';
+    ctx.beginPath();
+    ctx.moveTo(tx - W * 0.17, H * 0.06);
+    ctx.lineTo(tx + W * 0.17, H * 0.06);
+    ctx.lineTo(tx + W * 0.028, H * 0.62);
+    ctx.lineTo(tx - W * 0.028, H * 0.62);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(220,228,238,0.55)'; ctx.lineWidth = 2.4;
+    for (let i = 0; i < 5; i++) {
+      const yy = H * (0.12 + i * 0.1), ww = W * (0.15 - i * 0.024);
+      ctx.beginPath(); ctx.ellipse(tx + Math.sin(time * 6 + i * 1.4) * 8, yy, ww, H * 0.02, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(90,80,60,0.7)';
+    for (let i = 0; i < 8; i++) {
+      const a = time * 5 + i * 0.8;
+      ctx.fillRect(tx + Math.cos(a) * W * 0.05, H * 0.55 + Math.sin(a * 1.3) * H * 0.05, 4, 4);
+    }
+  }
+  // gempa ditangani dengan guncangan layar di render()
+}
+
+/* ---------------- efek suasana (mood) saat balapan ----------------
+   Murni visual: partikel & overlay digambar kode, tidak mengubah
+   kendali permainan. Mode: mati / tetap / acak berganti ±7 detik. */
+const MOOD_LIST = ['badai', 'romantis', 'perang', 'salju', 'kembangapi'];
+let moodParts = [], moodExplosions = [], moodFlash = 0, moodTimer = 1.5, fxCurrent = 'badai', fxRotateT = 7;
+function activeMood() {
+  if (arena.fxMode === 'off') return null;
+  if (arena.fxMode === 'fixed') return arena.fxPick;
+  return fxCurrent;
+}
+function updateMood(dt) {
+  if (arena.fxMode === 'random' && state === 'play') {
+    fxRotateT -= dt;
+    if (fxRotateT <= 0) {
+      fxRotateT = 7;
+      let n = choice(MOOD_LIST);
+      if (n === fxCurrent) n = choice(MOOD_LIST);
+      fxCurrent = n;
+      moodParts = []; moodExplosions = [];
+      showSkillName('EFEK: ' + n.toUpperCase());
+    }
+  }
+  if (moodFlash > 0) moodFlash -= dt;
+  const m = activeMood();
+  if (!m) { moodParts = []; moodExplosions = []; return; }
+  if (m === 'badai') {
+    if (Math.random() < dt * 0.5) {
+      moodFlash = 0.13;
+      shakeT = Math.max(shakeT, 0.15);
+      AudioSys.noiseBurst(0.45, 220, 0.16);
+    }
+  } else if (m === 'romantis') {
+    if (moodParts.length < 80 && Math.random() < dt * 16) {
+      moodParts.push({ kind: Math.random() < 0.3 ? 'heart' : 'petal', x: rand(-20, W + 20), y: -24, vx: rand(-12, 26), vy: rand(30, 68), rot: rand(0, 6.28), vr: rand(-2, 2), s: rand(6, 13), ph: rand(0, 6.28) });
+    }
+    for (let i = moodParts.length - 1; i >= 0; i--) {
+      const p = moodParts[i];
+      p.x += (p.vx + Math.sin(time * 2 + p.ph) * 20) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vr * dt;
+      if (p.y > H + 30) moodParts.splice(i, 1);
+    }
+  } else if (m === 'perang') {
+    moodTimer -= dt;
+    if (moodTimer <= 0) {
+      moodTimer = rand(1.8, 3.8);
+      const ex = { x: rand(W * 0.08, W * 0.92), y: H * 0.40 + rand(-H * 0.05, H * 0.03), t: 0, dur: 0.55 };
+      moodExplosions.push(ex);
+      shakeT = Math.max(shakeT, 0.22);
+      AudioSys.noiseBurst(0.5, 200, 0.22);
+      for (let i = 0; i < 6; i++) moodParts.push({ kind: 'smoke', x: ex.x + rand(-24, 24), y: ex.y, vx: rand(-8, 8), vy: rand(-46, -22), r: rand(8, 18), a: 0.4 });
+      for (let i = 0; i < 8; i++) moodParts.push({ kind: 'ember', x: ex.x + rand(-30, 30), y: ex.y + rand(-6, 10), vx: rand(-30, 30), vy: rand(-70, -20), r: rand(1.5, 3), a: 1 });
+    }
+    if (moodParts.length < 46 && Math.random() < dt * 9) {
+      moodParts.push({ kind: 'ember', x: rand(0, W), y: H + 6, vx: rand(-12, 12), vy: rand(-60, -30), r: rand(1.2, 2.6), a: 1 });
+    }
+    for (let i = moodExplosions.length - 1; i >= 0; i--) {
+      moodExplosions[i].t += dt;
+      if (moodExplosions[i].t > moodExplosions[i].dur) moodExplosions.splice(i, 1);
+    }
+    for (let i = moodParts.length - 1; i >= 0; i--) {
+      const p = moodParts[i];
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.kind === 'smoke') { p.r += 14 * dt; p.a -= dt * 0.35; }
+      else { p.a -= dt * 0.5; }
+      if (p.a <= 0 || p.y < -30) moodParts.splice(i, 1);
+    }
+  } else if (m === 'salju') {
+    if (moodParts.length < 130 && Math.random() < dt * 26) {
+      moodParts.push({ kind: 'flake', x: rand(-10, W + 10), y: -12, vy: rand(42, 96), r: rand(1.5, 3.8), ph: rand(0, 6.28) });
+    }
+    for (let i = moodParts.length - 1; i >= 0; i--) {
+      const p = moodParts[i];
+      p.y += p.vy * dt;
+      p.x += Math.sin(time * 1.6 + p.ph) * 24 * dt - 12 * dt;
+      if (p.y > H + 12) moodParts.splice(i, 1);
+    }
+  } else if (m === 'kembangapi') {
+    moodTimer -= dt;
+    if (moodTimer <= 0) {
+      moodTimer = rand(1.1, 2.1);
+      moodParts.push({ kind: 'rocket', x: rand(W * 0.15, W * 0.85), y: H * 0.52, vy: -rand(300, 420), ty: rand(H * 0.08, H * 0.26), color: choice(['#ffd23f', '#ff2fd6', '#37b6ff', '#7CFC98', '#ff7847']) });
+    }
+    for (let i = moodParts.length - 1; i >= 0; i--) {
+      const p = moodParts[i];
+      if (p.kind === 'rocket') {
+        p.y += p.vy * dt;
+        if (p.y <= p.ty) {
+          for (let j = 0; j < 26; j++) {
+            const a = (j / 26) * Math.PI * 2, sp = rand(60, 190);
+            moodParts.push({ kind: 'spark', x: p.x, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(0.7, 1.25), color: p.color, r: rand(1.6, 3) });
+          }
+          moodParts.splice(i, 1);
+        }
+      } else {
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 150 * dt; p.life -= dt;
+        if (p.life <= 0) moodParts.splice(i, 1);
+      }
+    }
+  }
+}
+function drawHeartShape(x, y, s, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.85);
+  ctx.bezierCurveTo(x - s * 1.15, y + s * 0.05, x - s * 0.55, y - s * 0.85, x, y - s * 0.22);
+  ctx.bezierCurveTo(x + s * 0.55, y - s * 0.85, x + s * 1.15, y + s * 0.05, x, y + s * 0.85);
+  ctx.fill();
+}
+function drawMood() {
+  if (state !== 'play' && state !== 'count' && state !== 'crash') return;
+  const m = activeMood();
+  if (!m) return;
+  if (m === 'badai') {
+    ctx.fillStyle = 'rgba(30,45,70,0.16)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(210,235,255,0.5)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 0; i < 52; i++) {
+      const rx = Math.random() * W, ry = Math.random() * H;
+      ctx.moveTo(rx, ry); ctx.lineTo(rx - 8, ry + 22);
+    }
+    ctx.stroke();
+    if (moodFlash > 0) {
+      ctx.fillStyle = 'rgba(255,255,240,' + (moodFlash * 3.2) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+  } else if (m === 'romantis') {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(255,150,180,0.10)');
+    g.addColorStop(1, 'rgba(255,110,150,0.15)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    for (const p of moodParts) {
+      if (p.kind === 'heart') {
+        drawHeartShape(p.x, p.y, p.s * 0.8, 'rgba(255,90,130,0.85)');
+      } else {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = 'rgba(255,170,200,0.9)';
+        ctx.beginPath(); ctx.ellipse(0, 0, p.s, p.s * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+  } else if (m === 'perang') {
+    ctx.fillStyle = 'rgba(80,60,40,0.10)';
+    ctx.fillRect(0, 0, W, H);
+    for (const p of moodParts) {
+      if (p.kind === 'smoke') {
+        ctx.fillStyle = 'rgba(90,85,80,' + (p.a * 0.55) + ')';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    for (const ex of moodExplosions) {
+      const pr = ex.t / ex.dur;
+      ctx.fillStyle = 'rgba(255,150,40,' + (0.75 * (1 - pr)) + ')';
+      ctx.beginPath(); ctx.arc(ex.x, ex.y, 12 + pr * 66, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,230,160,' + (0.9 * (1 - pr)) + ')';
+      ctx.beginPath(); ctx.arc(ex.x, ex.y, 5 + pr * 30, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const p of moodParts) {
+      if (p.kind === 'ember') {
+        ctx.fillStyle = 'rgba(255,' + Math.round(120 + Math.random() * 80) + ',30,' + (p.a * 0.9) + ')';
+        ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r);
+      }
+    }
+  } else if (m === 'salju') {
+    ctx.fillStyle = 'rgba(240,248,255,0.06)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    for (const p of moodParts) {
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (m === 'kembangapi') {
+    ctx.fillStyle = 'rgba(8,8,36,0.10)';
+    ctx.fillRect(0, 0, W, H);
+    for (const p of moodParts) {
+      if (p.kind === 'rocket') {
+        ctx.fillStyle = '#fff3b0';
+        ctx.fillRect(p.x - 1.5, p.y, 3, 10);
+      } else {
+        ctx.globalAlpha = clamp(p.life, 0, 1);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+}
+
+/* ---------------- render jalan ---------------- */
+function project(p, camX, camY, camZ) {
+  p.camera.x = 0 - camX;
+  p.camera.y = p.world.y - camY;
+  p.camera.z = p.world.z - camZ;
+  p.screen.scale = CAM_DEPTH / Math.max(p.camera.z, 1);
+  p.screen.x = Math.round(W / 2 + p.screen.scale * p.camera.x * W / 2);
+  p.screen.y = Math.round(H / 2 - p.screen.scale * p.camera.y * H / 2);
+  p.screen.w = Math.round(p.screen.scale * ROAD_W * W / 2);
+}
+function poly(x1, y1, x2, y2, x3, y3, x4, y4, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.lineTo(x4, y4);
+  ctx.closePath(); ctx.fill();
+}
+function renderSegment(x1, y1, w1, x2, y2, w2, band, laneShow) {
+  // tanah / rerumputan selebar layar
+  ctx.fillStyle = band ? THEME.grassA : THEME.grassB;
+  ctx.fillRect(0, y2, W, y1 - y2);
+  // bahu tanah
+  poly(x1 - w1 * 1.14, y1, x1 + w1 * 1.14, y1, x2 + w2 * 1.14, y2, x2 - w2 * 1.14, y2, band ? '#a97c50' : '#9d7146');
+  // rumble strip
+  poly(x1 - w1, y1, x1, y1, x2, y2, x2 - w2, y2, band ? '#e8e4da' : '#d23b2e');
+  poly(x1, y1, x1 + w1, y1, x2 + w2, y2, x2, y2, band ? '#e8e4da' : '#d23b2e');
+  // aspal
+  poly(x1 - w1 * 0.92, y1, x1 + w1 * 0.92, y1, x2 + w2 * 0.92, y2, x2 - w2 * 0.92, y2, band ? '#55565e' : '#4e4f57');
+  // garis jalur (3 jalur → 2 garis putus)
+  if (laneShow) {
+    const lw1 = Math.max(w1 * 0.016, 1), lw2 = Math.max(w2 * 0.016, 1);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    [-1 / 3, 1 / 3].forEach(f => {
+      poly(x1 + w1 * 0.92 * f - lw1 / 2, y1, x1 + w1 * 0.92 * f + lw1 / 2, y1,
+           x2 + w2 * 0.92 * f + lw2 / 2, y2, x2 + w2 * 0.92 * f - lw2 / 2, y2, 'rgba(255,255,255,0.85)');
+    });
+  }
+}
+function render() {
+  const quake = disaster && DISASTERS[disaster.idx].id === 'gempa' && summon;
+  ctx.save();
+  let shX = 0, shY = 0;
+  if (quake) { shX = rand(-7, 7); shY = rand(-5, 5); }
+  if (shakeT > 0) { const sm = 9 * Math.min(1, shakeT / 0.3); shX += rand(-sm, sm); shY += rand(-sm, sm); }
+  if (shX || shY) ctx.translate(shX, shY);
+  const baseSeg = findSegment(position);
+  const basePct = (position % SEG_LEN) / SEG_LEN;
+  const playerSeg = findSegment(position + PLAYER_Z);
+  const playerPct = ((position + PLAYER_Z) % SEG_LEN) / SEG_LEN;
+  const playerY = lerp(playerSeg.p1.world.y, playerSeg.p2.world.y, playerPct);
+
+  const horizonY = drawBackground(playerSeg);
+
+  let maxy = H, x = 0, dx = -(baseSeg.curve * basePct);
+  const baseIdx = baseSeg.index - segOffset;
+  const drawn = [];
+  let playerCx = null, playerScale = 0;
+  for (let n = 0; n < DRAW_DIST; n++) {
+    const seg = segments[baseIdx + n];
+    if (!seg) break;
+    seg.clip = maxy;
+    project(seg.p1, playerX * ROAD_W - x, playerY + CAM_H, position);
+    project(seg.p2, playerX * ROAD_W - x - dx, playerY + CAM_H, position);
+    if (seg === playerSeg) {
+      // tangkap proyeksi segmen tempat pemain berada, untuk menempatkan rider
+      playerCx = lerp(seg.p1.screen.x, seg.p2.screen.x, playerPct);
+      playerScale = lerp(seg.p1.screen.scale, seg.p2.screen.scale, playerPct);
+    }
+    x += dx; dx += seg.curve;
+    if (seg.p1.camera.z <= CAM_DEPTH || seg.p2.screen.y >= seg.p1.screen.y || seg.p2.screen.y >= maxy) continue;
+    const band = Math.floor(seg.index / RUMBLE) % 2 === 0;
+    renderSegment(seg.p1.screen.x, seg.p1.screen.y, seg.p1.screen.w,
+                  seg.p2.screen.x, seg.p2.screen.y, seg.p2.screen.w,
+                  band, Math.floor(seg.index / RUMBLE) % 2 === 0);
+    maxy = seg.p2.screen.y;
+    drawn.push(seg);
+  }
+  // kabut tipis di kejauhan
+  const haze = ctx.createLinearGradient(0, horizonY - H * 0.02, 0, horizonY + H * 0.22);
+  haze.addColorStop(0, 'rgba(215,238,246,0.42)');
+  haze.addColorStop(1, 'rgba(215,238,246,0)');
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, Math.max(0, horizonY - H * 0.02), W, H * 0.24);
+  // sprite dari jauh ke dekat
+  for (let i = drawn.length - 1; i >= 0; i--) {
+    const seg = drawn[i];
+    for (const spr of seg.sprites) {
+      if (spr.type === 'coin' && spr.collected) continue;
+      if (spr.destroyed) continue;
+      const scale = seg.p1.screen.scale;
+      const sx = seg.p1.screen.x + scale * spr.offset * ROAD_W * W / 2;
+      const sy = seg.p1.screen.y;
+      const sw = spriteWorldW(spr) * scale * W / 2;
+      if (sw < 2 || sx < -sw || sx > W + sw) continue;
+      if (sy - sw * 2.6 > seg.clip) continue; // tertutup bukit
+      ctx.save();
+      if (sy > seg.clip) { ctx.beginPath(); ctx.rect(0, 0, W, seg.clip); ctx.clip(); }
+      drawSprite(spr, sx, sy, sw);
+      ctx.restore();
+    }
+    // FX skill di segmen ini: proyektil, puing, summon
+    const fxHere = [];
+    for (const p of projectiles) if (Math.floor(p.z / SEG_LEN) === seg.index) fxHere.push({ o: p, kind: 'proj' });
+    for (const p of atkProjectiles) if (Math.floor(p.z / SEG_LEN) === seg.index) fxHere.push({ o: p, kind: 'atk' });
+    for (const d of debris) if (Math.floor(d.z / SEG_LEN) === seg.index) fxHere.push({ o: d, kind: 'debris' });
+    if (summon && Math.floor((position + PLAYER_Z + SUMMON_AHEAD) / SEG_LEN) === seg.index) fxHere.push({ o: summon, kind: 'summon' });
+    for (const fx of fxHere) {
+      const o = fx.o;
+      const zRef = fx.kind === 'proj' ? o.z : (fx.kind === 'debris' ? o.z : position + PLAYER_Z + SUMMON_AHEAD);
+      const pct = clamp((zRef - seg.p1.world.z) / SEG_LEN, 0, 1);
+      const sc = lerp(seg.p1.screen.scale, seg.p2.screen.scale, pct);
+      const fxX = lerp(seg.p1.screen.x, seg.p2.screen.x, pct) + sc * o.offset * ROAD_W * W / 2;
+      const fxY = lerp(seg.p1.screen.y, seg.p2.screen.y, pct);
+      if (fxY > seg.clip + 4) continue;
+      ctx.save();
+      if (fxY > seg.clip) { ctx.beginPath(); ctx.rect(0, 0, W, seg.clip); ctx.clip(); }
+      if (fx.kind === 'proj' || fx.kind === 'atk') {
+        const pw = (o.kind === 'batu' ? 620 : 520) * sc * W / 2;
+        if (pw > 2) {
+          if (o.img && o.img.complete && o.img.naturalWidth > 0) {
+            ctx.save();
+            ctx.translate(fxX, fxY - pw * 0.4);
+            ctx.rotate(o.spin);
+            const ih2 = pw * o.img.naturalHeight / o.img.naturalWidth;
+            ctx.drawImage(o.img, -pw / 2, -ih2 / 2, pw, ih2);
+            ctx.restore();
+          } else {
+            drawProjectile(o.kind, fxX, fxY - pw * 0.15, pw, o.spin);
+          }
+        }
+      } else if (fx.kind === 'debris') {
+        const dw = 130 * o.size * sc * W / 2;
+        if (dw > 1) {
+          ctx.fillStyle = o.color;
+          ctx.fillRect(fxX - dw / 2, fxY - o.dy * sc * H * 0.5 - dw / 2, dw, dw);
+        }
+      } else {
+        const swd = (o.kind === 'komputer' ? 1500 : o.kind === 'elang' ? 900 : 1150) * sc * W / 2;
+        if (swd > 3) {
+          const lift = o.kind === 'elang' ? swd * 0.85 : 0;
+          // bayangan summon di tanah
+          ctx.fillStyle = 'rgba(0,0,0,0.25)';
+          ctx.beginPath(); ctx.ellipse(fxX, fxY, swd * 0.34, swd * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+          if (o.img && o.img.complete && o.img.naturalWidth > 0) {
+            const ih3 = swd * o.img.naturalHeight / o.img.naturalWidth;
+            ctx.drawImage(o.img, fxX - swd / 2, fxY - lift - ih3, swd, ih3);
+          } else {
+            drawSummon(o.kind, fxX, fxY - lift, swd, time);
+          }
+        }
+      }
+      ctx.restore();
+    }
+    // lawan COM yang berada di segmen ini
+    for (const r of rivals) {
+      if (Math.floor(r.z / SEG_LEN) !== seg.index) continue;
+      const pct = clamp((r.z - seg.p1.world.z) / SEG_LEN, 0, 1);
+      const rsc = lerp(seg.p1.screen.scale, seg.p2.screen.scale, pct);
+      const rx = lerp(seg.p1.screen.x, seg.p2.screen.x, pct) + rsc * r.offset * ROAD_W * W / 2;
+      const ry = lerp(seg.p1.screen.y, seg.p2.screen.y, pct);
+      const rs = 882 * rsc * H / 2;
+      if (rs < 9 || ry > seg.clip + 4) continue;
+      ctx.save();
+      if (ry > seg.clip) { ctx.beginPath(); ctx.rect(0, 0, W, seg.clip); ctx.clip(); }
+      const prevChar = char;
+      char = r.ch;
+      drawCyclist(rx, ry, rs, { lean: clamp((r.targetOffset - r.offset) * 0.5, -0.2, 0.2), jumpPx: 0, pedal: time * 9 + r.wob * 3, crashT: 0, squashT: 0 });
+      char = prevChar;
+      // label nama COM di atas kepalanya
+      ctx.font = '800 ' + Math.round(clamp(rs * 0.17, 9, 22)) + 'px Nunito, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,25,12,0.7)';
+      const lbl = r.ch.name + ' (COM)';
+      ctx.strokeText(lbl, rx, ry - rs * 1.05);
+      ctx.fillStyle = '#ffe9a8';
+      ctx.fillText(lbl, rx, ry - rs * 1.05);
+      ctx.restore();
+    }
+  }
+  // garis kecepatan saat ngebut
+  const sr = speed / MAX_SPEED;
+  if ((state === 'play' || state === 'crash') && sr > 0.55) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 2;
+    for (const st of streaks) {
+      ctx.beginPath();
+      ctx.moveTo(st.x * W, st.y * H);
+      ctx.lineTo(st.x * W, st.y * H + st.len * H);
+      ctx.stroke();
+    }
+  }
+  // pesepeda — ditempatkan PERSIS seperti sprite lain di segmen pemain:
+  // pusat jalan hasil proyeksi segmen pemain + offset playerX.
+  // Kamera sudah mengikuti playerX saat memproyeksikan jalan, jadi posisi
+  // rider harus dihitung dari pusat jalan itu — bukan ditambah lagi dari
+  // tengah layar (cara lama menggeser rider ~2x lipat sampai keluar jalan).
+  const pScale = playerScale > 0 ? playerScale : CAM_DEPTH / PLAYER_Z;
+  const roadHalfAtPlayer = pScale * ROAD_W * W / 2;
+  const pcx = (playerCx !== null ? playerCx : W / 2 - playerX * roadHalfAtPlayer) + playerX * roadHalfAtPlayer;
+  const pBaseY = H * 0.94;
+  const pSize = clamp(H * 0.42, 150, 430);
+  const jumpPx = jumpY * (H * 0.00042);
+  if (invulnT > 0 && Math.floor(time * 12) % 2 === 0) ctx.globalAlpha = 0.45;
+  drawCyclist(pcx, pBaseY, pSize, {
+    lean: state === 'crash' ? 0 : lean,
+    jumpPx, pedal,
+    crashT: state === 'crash' ? crashT : 0,
+    squashT: squash > 0 ? squash : 0
+  });
+  ctx.globalAlpha = 1;
+  // ayunan senjata Skill 1
+  if (meleeT > 0 && state === 'play') {
+    const prog = 1 - meleeT / 0.3;
+    const wx = pcx + pSize * 0.30, wy = pBaseY - jumpPx - pSize * 0.52;
+    const ang = -2.2 + prog * 2.6;
+    ctx.save();
+    ctx.translate(wx, wy);
+    ctx.rotate(ang);
+    const wu = pSize / 100;
+    if (char.s1Img && char.s1Img.complete && char.s1Img.naturalWidth > 0) {
+      const iw = 36 * wu, ih = iw * char.s1Img.naturalHeight / char.s1Img.naturalWidth;
+      ctx.drawImage(char.s1Img, -4 * wu, -ih / 2, iw, ih);
+    } else if (char.weaponKind === 'wrench') {
+      ctx.strokeStyle = '#c8ccd2'; ctx.lineWidth = 5 * wu; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(20 * wu, 0); ctx.stroke();
+      ctx.strokeStyle = '#8d9299'; ctx.lineWidth = 6.5 * wu;
+      ctx.beginPath(); ctx.arc(24 * wu, 0, 5.5 * wu, 0.7, Math.PI * 1.75); ctx.stroke();
+    } else if (char.weaponKind === 'escekek') {
+      ctx.fillStyle = 'rgba(190,225,245,0.85)';
+      ctx.beginPath(); ctx.ellipse(18 * wu, 2 * wu, 8 * wu, 10 * wu, 0.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#37b6ff';
+      ctx.beginPath(); ctx.ellipse(18 * wu, 5 * wu, 6.4 * wu, 6.5 * wu, 0.4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.6 * wu;
+      ctx.beginPath(); ctx.moveTo(12 * wu, -7 * wu); ctx.lineTo(15 * wu, -11 * wu); ctx.stroke();
+    } else if (char.weaponKind === 'kick') {
+      ctx.strokeStyle = '#ffd23e'; ctx.lineWidth = 4.5 * wu; ctx.lineCap = 'round';
+      for (let li = -1; li <= 1; li++) {
+        ctx.beginPath(); ctx.moveTo(2 * wu, li * 5 * wu); ctx.lineTo(24 * wu, li * 8 * wu); ctx.stroke();
+      }
+      ctx.fillStyle = '#f4f1e8';
+      ctx.beginPath(); ctx.ellipse(27 * wu, 0, 6 * wu, 3.4 * wu, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (char.weaponKind === 'shield') {
+      ctx.fillStyle = '#9aa3ab';
+      ctx.beginPath(); ctx.arc(18 * wu, 0, 10 * wu, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#37b6ff';
+      ctx.beginPath(); ctx.arc(18 * wu, 0, 10 * wu * 0.62, 0, Math.PI * 2); ctx.fill();
+    } else if (char.weaponKind === 'hammer') {
+      ctx.strokeStyle = '#7a4a21'; ctx.lineWidth = 4.5 * wu; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(17 * wu, 0); ctx.stroke();
+      ctx.fillStyle = '#5b6066';
+      ctx.fillRect(14 * wu, -8 * wu, 13 * wu, 16 * wu);
+      ctx.fillStyle = '#8d9299';
+      ctx.fillRect(14 * wu, -8 * wu, 13 * wu, 5 * wu);
+    } else if (char.weaponKind === 'sonic') {
+      ctx.fillStyle = '#d9a06a';
+      ctx.beginPath(); ctx.arc(14 * wu, 0, 6 * wu, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 3 * wu;
+      ctx.beginPath(); ctx.arc(14 * wu, 0, (8 + prog * 22) * wu, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#ff2fd6';
+      ctx.beginPath(); ctx.arc(14 * wu, 0, (4 + prog * 15) * wu, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+    // busur ayunan
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.5 * (1 - prog)) + ')';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(pcx + pSize * 0.1, pBaseY - jumpPx - pSize * 0.5, pSize * 0.42, -0.5 + prog * 0.9, 0.15 + prog * 0.9); ctx.stroke();
+  }
+  // percikan gesekan tepi jalan
+  for (const sp of sparks) {
+    ctx.globalAlpha = clamp(sp.life / 0.2, 0, 1);
+    ctx.fillStyle = '#ffd76a';
+    ctx.fillRect(sp.x - 1.6, sp.y - 1.6, 3.2, 3.2);
+    ctx.globalAlpha = 1;
+  }
+  // efek bencana TECHNO-WANDRI (selama MODE BENCANA TOTAL)
+  if (summon && disaster) drawDisaster(DISASTERS[disaster.idx].id);
+  // efek suasana pilihan pemain (badai / romantis / perang / salju / kembang api)
+  drawMood();
+  ctx.restore();
+  // teks melayang (+10, NYARIS! +25, dst)
+  for (const f of floaters) {
+    ctx.globalAlpha = clamp(f.life / 0.35, 0, 1);
+    ctx.font = '400 ' + Math.round(clamp(H * 0.038, 18, 34)) + 'px Bungee, Nunito, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(20,40,10,0.65)';
+    const fy = f.y - (1 - f.life / f.max) * H * 0.09;
+    ctx.strokeText(f.text, f.x, fy);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, fy);
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* ---------------- logika permainan ---------------- */
+function addFloater(text, color, x, y) {
+  floaters.push({ text, color: color || '#ffd23f', x: x != null ? x : W / 2, y: y != null ? y : H * 0.55, life: 1.1, max: 1.1 });
+}
+
+/* ---------------- SKILL ---------------- */
+function gainEnergy(n) { energy = clamp(energy + n * DIFF.energyMul, 0, 100); }
+function destroyObstacle(seg, spr) {
+  if (spr.destroyed) return;
+  spr.destroyed = true;
+  destroyedCount++;
+  AudioSys.smash();
+  addFloater('HANCUR! +30', '#ffb703', W / 2, H * 0.5);
+  const colors = { rock: '#8d9299', log: '#96622c', barrier: '#d23b2e' };
+  for (let i = 0; i < 9; i++) {
+    debris.push({
+      z: seg.p1.world.z + SEG_LEN * 0.5, offset: spr.offset + rand(-0.08, 0.08),
+      dx: rand(-0.25, 0.25), dy: rand(0, 60), vy: rand(120, 420),
+      life: rand(0.45, 0.8), color: colors[spr.type] || '#999', size: rand(0.5, 1)
+    });
+  }
+}
+function useSkill1() {
+  if (state !== 'play' || cd1 > 0) return;
+  cd1 = SKILL1_CD * DIFF.cdMul; meleeT = 0.3;
+  AudioSys.skill();
+  showSkillName(char.s1);
+  showShout(char.shout1 || char.s1 + '!!');
+  // satu rintangan tepat di depan di jalur pemain
+  const startIdx = Math.floor((position + PLAYER_Z) / SEG_LEN);
+  for (let s = startIdx; s <= startIdx + 6; s++) {
+    const seg = segments[s - segOffset];
+    if (!seg) continue;
+    const spr = seg.sprites.find(sp => sp.obstacle && !sp.destroyed && Math.abs(sp.offset - playerX) < 0.5);
+    if (spr) { destroyObstacle(seg, spr); return; }
+  }
+}
+function useSkill2() {
+  if (state !== 'play' || cd2 > 0) return;
+  cd2 = SKILL2_CD * DIFF.cdMul;
+  AudioSys.skill();
+  showSkillName(char.s2);
+  showShout(char.shout2 || char.s2 + '!!');
+  const z0 = position + PLAYER_Z + SEG_LEN * 0.6;
+  if (char.s2multi) {
+    for (const lx of LANES_X) projectiles.push({ z: z0, offset: lx, kind: char.s2kind, spin: 0, img: char.s2Img });
+  } else {
+    projectiles.push({ z: z0, offset: LANES_X[laneTarget], kind: char.s2kind, spin: 0, img: char.s2Img });
+  }
+}
+function useSkill3() {
+  if (state !== 'play' || energy < 100 || summon) return;
+  energy = 0;
+  summon = { kind: char.s3kind, t: SUMMON_DUR, offset: playerX, lastZ: position + PLAYER_Z + SUMMON_AHEAD, img: char.s3Img };
+  AudioSys.summonSound();
+  if (char.id === 'technowandri') {
+    disaster = { idx: 0, t: 0 };
+    showSkillName('MODE BENCANA TOTAL!');
+  } else {
+    showSkillName(char.s3 + ' — ' + char.s3label + '!');
+  }
+  showShout(char.shout3 || char.s3 + '!!');
+}
+const SUMMON_AHEAD = 950; // jarak summon di depan pemain (unit dunia)
+function updateSkills(dt) {
+  if (cd1 > 0) cd1 -= dt;
+  if (cd2 > 0) cd2 -= dt;
+  if (meleeT > 0) meleeT -= dt;
+  if (skillNameT > 0) {
+    skillNameT -= dt;
+    if (skillNameT <= 0) document.getElementById('skillName').classList.remove('on');
+  }
+  if (shoutT > 0) {
+    shoutT -= dt;
+    if (shoutT <= 0) document.getElementById('shout').classList.remove('on');
+  }
+  // proyektil melesat ke depan
+  const pz = position + PLAYER_Z;
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    p.z += (speed + 15000) * dt;
+    p.spin += dt * 9;
+    if (p.z - pz > SEG_LEN * 48) { projectiles.splice(i, 1); continue; }
+    const seg = segments[Math.floor(p.z / SEG_LEN) - segOffset];
+    if (seg) {
+      const spr = seg.sprites.find(sp => sp.obstacle && !sp.destroyed && Math.abs(sp.offset - p.offset) < 0.34);
+      if (spr) { destroyObstacle(seg, spr); projectiles.splice(i, 1); }
+    }
+  }
+  // summon menabrak di depan pemain
+  if (summon) {
+    summon.t -= dt;
+    summon.offset += (playerX - summon.offset) * Math.min(1, dt * 5);
+    const zNow = pz + SUMMON_AHEAD;
+    const from = Math.floor(summon.lastZ / SEG_LEN), to = Math.floor(zNow / SEG_LEN);
+    const wide = (summon.kind === 'komputer' || summon.kind === 'suv' || summon.kind === 'gajah') ? 0.8 : 0.58;
+    for (let s = from; s <= to; s++) {
+      const seg = segments[s - segOffset];
+      if (!seg) continue;
+      for (const spr of seg.sprites) {
+        if (spr.obstacle && !spr.destroyed && Math.abs(spr.offset - summon.offset) < wide) destroyObstacle(seg, spr);
+      }
+    }
+    summon.lastZ = zNow;
+    if (char.id === 'technowandri' && disaster) {
+      disaster.t += dt;
+      if (disaster.t > 1.15) {
+        disaster.t = 0;
+        disaster.idx = (disaster.idx + 1) % DISASTERS.length;
+        showSkillName(DISASTERS[disaster.idx].label);
+      }
+    }
+    if (summon.t <= 0) { summon = null; disaster = null; }
+  }
+  // puing-puing beterbangan
+  for (let i = debris.length - 1; i >= 0; i--) {
+    const d = debris[i];
+    d.life -= dt;
+    d.offset += d.dx * dt;
+    d.dy += d.vy * dt; d.vy -= 900 * dt;
+    if (d.life <= 0 || d.z < position) debris.splice(i, 1);
+  }
+  // percikan gesekan tepi jalan
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const sp = sparks[i];
+    sp.life -= dt; sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 900 * dt;
+    if (sp.life <= 0) sparks.splice(i, 1);
+  }
+}
+/* ---------------- lawan COM: balapan & serangan acak ---------------- */
+function updateRivals(dt) {
+  const pz = position + PLAYER_Z;
+  const ca = DIFF.comAtk;
+  for (const r of rivals) {
+    r.wob += dt;
+    r.z += speed * r.speedF * (1 + Math.sin(r.wob * 0.7) * 0.03) * dt;
+    // jangan sampai tertinggal jauh atau kabur terlalu jauh
+    if (r.z < pz - 600) { r.z = pz + rand(8000, 13000); r.offset = r.targetOffset = choice(LANES_X); }
+    if (r.z > pz + 15000) r.z = pz + rand(9000, 14000);
+    if (Math.random() < dt * 0.25) r.targetOffset = choice(LANES_X);
+    r.offset += (r.targetOffset - r.offset) * Math.min(1, dt * 2.2);
+    // serangan acak ke pemain (mati di mode Training)
+    if (ca && state === 'play') {
+      r.atkT -= dt;
+      if (r.atkT <= 0) {
+        r.atkT = rand(ca.min, ca.max);
+        if (r.z > pz + 500 && r.z < pz + 12000) {
+          atkProjectiles.push({ z: r.z, offset: playerX, kind: r.ch.s2kind, spin: 0, img: r.ch.s2Img, from: r.ch.name });
+          addFloater(r.ch.s2 + '!', '#ff9d5c', W / 2, H * 0.3);
+          AudioSys.skill();
+        }
+      }
+    }
+  }
+  // proyektil serangan COM terbang mundur ke arah pemain
+  for (let i = atkProjectiles.length - 1; i >= 0; i--) {
+    const p = atkProjectiles[i];
+    p.z -= (speed * 0.55 + 6500) * dt;
+    p.spin += dt * 8;
+    if (p.z < pz - SEG_LEN) { atkProjectiles.splice(i, 1); continue; }
+    if (Math.abs(p.z - pz) < SEG_LEN * 0.6) {
+      if (Math.abs(playerX - p.offset) < 0.38 && invulnT <= 0 && ca) {
+        speed = Math.max(2200, speed * ca.slow);
+        shakeT = 0.35; invulnT = 1.0;
+        AudioSys.smash();
+        addFloater('KENA SERANGAN ' + p.from + '!', '#ff7847', W / 2, H * 0.42);
+      } else if (Math.abs(playerX - p.offset) >= 0.38) {
+        addFloater('MENGHINDAR!', '#7CFC98', W / 2, H * 0.42);
+      }
+      atkProjectiles.splice(i, 1);
+    }
+  }
+}
+function startGame() {
+  AudioSys.init();
+  resetWorld();
+  document.getElementById('menu').hidden = true;
+  document.getElementById('howto').hidden = true;
+  document.getElementById('charSelect').hidden = true;
+  document.getElementById('charEdit').hidden = true;
+  document.getElementById('arenaEdit').hidden = true;
+  document.getElementById('over').hidden = true;
+  document.getElementById('pauseOv').hidden = true;
+  document.getElementById('hud').classList.add('on');
+  document.getElementById('touch').classList.add('on');
+  // profil karakter terpilih di HUD
+  document.getElementById('hudCharName').textContent = char.name;
+  document.getElementById('hudDiff').textContent = DIFF.label;
+  drawFace(document.getElementById('hudFace').getContext('2d'), char, 64);
+  // efek suasana acak mulai dari efek acak pertama
+  if (arena.fxMode === 'random') { fxCurrent = choice(MOOD_LIST); fxRotateT = 7; }
+  moodParts = []; moodExplosions = [];
+  hudCache.energy = -1; hudCache.cdState = '';
+  state = 'count'; countT = 0; lastCount = 4;
+  document.getElementById('count').classList.add('on');
+}
+function endCrash() {
+  state = 'over';
+  AudioSys.setWind(0);
+  const isNew = score > best.score || distM > best.dist;
+  if (score > best.score) best.score = Math.floor(score);
+  if (distM > best.dist) best.dist = Math.floor(distM);
+  saveBest();
+  document.getElementById('ovScore').textContent = fmt(score);
+  document.getElementById('ovDist').textContent = fmt(distM) + ' m';
+  document.getElementById('ovCoins').textContent = coinsGot;
+  document.getElementById('ovNear').textContent = nearCount + '×';
+  document.getElementById('ovBestDist').textContent = fmt(best.dist);
+  document.getElementById('ovBestScore').textContent = fmt(best.score);
+  document.getElementById('newRecord').classList.toggle('on', isNew && score > 0);
+  document.getElementById('over').hidden = false;
+  document.getElementById('touch').classList.remove('on');
+  refreshMenuBest();
+}
+function goMenu() {
+  state = 'menu'; menuT = 0;
+  resetWorld();
+  document.getElementById('over').hidden = true;
+  document.getElementById('howto').hidden = true;
+  document.getElementById('charSelect').hidden = true;
+  document.getElementById('charEdit').hidden = true;
+  document.getElementById('arenaEdit').hidden = true;
+  document.getElementById('pauseOv').hidden = true;
+  document.getElementById('hud').classList.remove('on');
+  document.getElementById('touch').classList.remove('on');
+  document.getElementById('menu').hidden = false;
+  AudioSys.setWind(0);
+  refreshMenuBest();
+}
+function refreshMenuBest() {
+  document.getElementById('bestDist').textContent = fmt(best.dist);
+  document.getElementById('bestScore').textContent = fmt(best.score);
+}
+function doJump() {
+  if (state !== 'play' || jumpY > 0) return;
+  jumpVel = 1560;
+  jumpY = 0.01;
+  AudioSys.jump();
+}
+function moveLane(dir) {
+  if (state !== 'play' && state !== 'count') return;
+  laneTarget = clamp(laneTarget + dir, 0, 2);
+}
+function crash() {
+  if (state !== 'play') return;
+  if (DIFF.noGameOver) {
+    // mode Training: menabrak hanya memperlambat, tidak ada game over
+    speed = Math.max(2000, speed * 0.35);
+    invulnT = 1.6; shakeT = 0.3;
+    AudioSys.smash();
+    addFloater('TABRAKAN! Latihan terus…', '#ffd23f', W / 2, H * 0.45);
+    return;
+  }
+  state = 'crash'; crashT = 0;
+  AudioSys.crash();
+  AudioSys.setWind(0);
+}
+function checkSegment(seg) {
+  for (const spr of seg.sprites) {
+    if (spr.type === 'coin') {
+      if (!spr.collected && Math.abs(playerX - spr.offset) < 0.42) {
+        spr.collected = true; coinsGot++;
+        gainEnergy(8);
+        AudioSys.coin();
+        addFloater('+10', '#ffd23f', W / 2, H * 0.6);
+      }
+    } else if (spr.obstacle && !spr.passed && !spr.destroyed) {
+      spr.passed = true;
+      const o = OBS[spr.type];
+      const gap = Math.abs(playerX - spr.offset) - (PLAYER_HALF + o.halfW);
+      if (gap <= -0.02) {
+        // benar-benar sejajar → tabrakan hanya bila segmen ini segmen pemain (ditangani di update)
+      } else if (gap < 0.30) {
+        nearCount++;
+        gainEnergy(20);
+        AudioSys.near();
+        addFloater('NYARIS! +25', '#7CFC98', W / 2, H * 0.52);
+      }
+    }
+  }
+}
+function update(dt) {
+  time += dt;
+  if (shakeT > 0) shakeT -= dt;
+  if (state === 'play' || state === 'count' || state === 'crash') updateMood(dt);
+  if (state === 'menu') {
+    menuT += dt;
+    speed = 3000;
+    position += speed * dt;
+    playerX = Math.sin(menuT * 0.35) * 0.3;
+    pedal += dt * 7;
+    skyOff += dt * 0.6;
+    ensureRoad();
+    recycle();
+    return;
+  }
+  if (state === 'count') {
+    countT += dt;
+    const step = Math.ceil(3 - countT / 0.55);
+    const ct = document.getElementById('countText');
+    if (countT >= 3 * 0.55) {
+      if (lastCount !== 0) { ct.textContent = 'GAS!'; AudioSys.count(true); lastCount = 0; }
+      if (countT >= 3 * 0.55 + 0.45) {
+        document.getElementById('count').classList.remove('on');
+        state = 'play';
+        speed = DIFF.startSpeed;
+      }
+    } else if (step !== lastCount && step >= 1) {
+      lastCount = step;
+      ct.textContent = step;
+      AudioSys.count(false);
+    }
+    pedal += dt * 4;
+    return;
+  }
+  if (state === 'pause' || state === 'over') return;
+
+  if (state === 'crash') {
+    crashT += dt;
+    speed = Math.max(0, speed - 16000 * dt);
+    position += speed * dt;
+    if (crashT > 1.25) endCrash();
+    ensureRoad(); recycle();
+    return;
+  }
+  // --- bermain ---
+  const topSpeed = Math.min(MAX_SPEED, DIFF.topBase + distM * DIFF.topGrowth);
+  if (braking) speed = Math.max(2500, speed - 9500 * dt);
+  else speed += (topSpeed - speed) * Math.min(1, dt * 0.22) + 130 * dt;
+  speed = Math.min(speed, MAX_SPEED);
+  const oldPos = position;
+  position += speed * dt;
+  distM += speed * dt * (0.006 / 3.6);
+  const sr = speed / MAX_SPEED;
+
+  // lompat
+  if (jumpY > 0 || jumpVel > 0) {
+    jumpY += jumpVel * dt;
+    jumpVel -= 4300 * dt;
+    if (jumpY <= 0) { jumpY = 0; jumpVel = 0; squash = 0.28; }
+  }
+  if (squash > 0) squash -= dt;
+  if (invulnT > 0) invulnT -= dt;
+  // jalur halus + gaya sentrifugal tikungan
+  const playerSeg = findSegment(position + PLAYER_Z);
+  playerX -= dt * 2 * sr * playerSeg.curve * 0.16;
+  const targetX = LANES_X[laneTarget];
+  playerX += (targetX - playerX) * Math.min(1, dt * 7.5);
+  // BATAS TEGAS BADAN JALAN: pesepeda tidak bisa keluar jalan sama sekali
+  const atEdge = (playerX <= -ROAD_LIMIT && (targetX < playerX || playerSeg.curve > 0.5)) ||
+                 (playerX >= ROAD_LIMIT && (targetX > playerX || playerSeg.curve < -0.5));
+  playerX = clamp(playerX, -ROAD_LIMIT, ROAD_LIMIT);
+  if (atEdge && speed > 3000) {
+    // efek gesekan / percikan saat menempel tepi jalan
+    // (rider tergambar mengikuti kamera di sekitar tengah layar,
+    //  jadi percikan muncul di sisi tepi yang sedang ditempel)
+    const ex = W / 2 + (playerX < 0 ? -1 : 1) * H * 0.055;
+    for (let i = 0; i < 2; i++) {
+      sparks.push({ x: ex + rand(-4, 4), y: H * 0.93 + rand(-6, 2), vx: rand(-90, 90) - playerX * 160, vy: rand(-260, -90), life: rand(0.2, 0.45) });
+    }
+    if (Math.random() < 0.3) AudioSys.scrape();
+  }
+  lean = lerp(lean, clamp((targetX - playerX) * 0.55, -0.22, 0.22) + (braking ? 0.03 : 0), Math.min(1, dt * 10));
+  pedal += dt * (4 + sr * 13);
+  skyOff += playerSeg.curve * sr * dt * 0.35;
+  hillOff = lerp(hillOff, clamp(-playerSeg.curve * 2, -8, 8), dt);
+
+  // sapu segmen yang dilewati pemain: koin, nyaris, tabrakan
+  const curSeg = Math.floor((position + PLAYER_Z) / SEG_LEN);
+  if (prevPlayerSeg < 0) prevPlayerSeg = curSeg - 1;
+  for (let s = prevPlayerSeg + 1; s <= curSeg; s++) {
+    const seg = segments[s - segOffset];
+    if (!seg) continue;
+    // tabrakan hanya dinilai pada segmen tempat pemain berada sekarang / baru masuk
+    for (const spr of seg.sprites) {
+      if (spr.obstacle && !spr.passed && !spr.destroyed) {
+        const o = OBS[spr.type];
+        const overlap = Math.abs(playerX - spr.offset) < (PLAYER_HALF + o.halfW);
+        if (overlap && jumpY < o.h && invulnT <= 0) { crash(); break; }
+      }
+    }
+    if (state !== 'play') break;
+    checkSegment(seg);
+  }
+  prevPlayerSeg = curSeg;
+
+  score = Math.floor(distM) + coinsGot * 10 + nearCount * 25 + destroyedCount * 30;
+  updateSkills(dt);
+  updateRivals(dt);
+  // partikel garis kecepatan
+  if (sr > 0.55 && Math.random() < 0.5) {
+    streaks.push({ x: Math.random() < 0.5 ? rand(0.01, 0.1) : rand(0.9, 0.99), y: rand(0.3, 0.6), len: rand(0.05, 0.14), life: 0.3 });
+  }
+  for (let i = streaks.length - 1; i >= 0; i--) {
+    streaks[i].y += dt * 2.4; streaks[i].life -= dt;
+    if (streaks[i].life <= 0 || streaks[i].y > 1) streaks.splice(i, 1);
+  }
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    floaters[i].life -= dt;
+    if (floaters[i].life <= 0) floaters.splice(i, 1);
+  }
+  AudioSys.setWind(state === 'play' ? sr : 0);
+  ensureRoad(); recycle();
+  updateHUD();
+}
+function recycle() {
+  const playerIdx = Math.floor(position / SEG_LEN) - segOffset;
+  if (playerIdx > 300 && segments.length > 420) {
+    segments.splice(0, 150);
+    segOffset += 150;
+  }
+}
+/* ---------------- HUD ---------------- */
+const hudEls = {
+  speed: document.getElementById('hudSpeed'),
+  dist: document.getElementById('hudDist'),
+  score: document.getElementById('hudScore'),
+  coins: document.getElementById('hudCoins')
+};
+const hudCache = { speed: '', dist: '', score: '', coins: '', energy: -1, cdState: '' };
+const energyFillEl = document.getElementById('energyFill');
+const chipEnergyEl = document.getElementById('chipEnergy');
+const skillBtns = [document.getElementById('tSkill1'), document.getElementById('tSkill2'), document.getElementById('tSkill3')];
+function updateHUD() {
+  const s = String(Math.round(speed * 0.006));
+  const d = fmt(distM), sc = fmt(score), c = String(coinsGot);
+  if (s !== hudCache.speed) { hudEls.speed.textContent = s; hudCache.speed = s; }
+  if (d !== hudCache.dist) { hudEls.dist.textContent = d; hudCache.dist = d; }
+  if (sc !== hudCache.score) { hudEls.score.textContent = sc; hudCache.score = sc; }
+  if (c !== hudCache.coins) { hudEls.coins.textContent = c; hudCache.coins = c; }
+  const ep = Math.round(energy);
+  if (ep !== hudCache.energy) {
+    hudCache.energy = ep;
+    energyFillEl.style.width = ep + '%';
+    chipEnergyEl.classList.toggle('full', ep >= 100);
+  }
+  const cdState = (cd1 > 0 ? '1' : '0') + (cd2 > 0 ? '1' : '0') + (energy >= 100 && !summon ? 'R' : '0');
+  if (cdState !== hudCache.cdState) {
+    hudCache.cdState = cdState;
+    skillBtns[0].classList.toggle('cd', cd1 > 0);
+    skillBtns[1].classList.toggle('cd', cd2 > 0);
+    skillBtns[2].classList.toggle('cd', energy < 100 || !!summon);
+    skillBtns[2].classList.toggle('ready', energy >= 100 && !summon);
+  }
+}
+
+/* ---------------- input ---------------- */
+const keys = {};
+window.addEventListener('keydown', e => {
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
+  if (e.repeat) { if (e.code === 'ArrowDown' || e.code === 'KeyS') braking = true; return; }
+  keys[e.code] = true;
+  AudioSys.init();
+  switch (e.code) {
+    case 'ArrowLeft': case 'KeyA': moveLane(-1); break;
+    case 'ArrowRight': case 'KeyD': moveLane(1); break;
+    case 'ArrowUp': case 'KeyW': case 'Space':
+      if (state === 'menu') showCharSelect();
+      else if (state === 'over') startGame();
+      else doJump();
+      break;
+    case 'ArrowDown': case 'KeyS': braking = true; break;
+    case 'KeyJ': useSkill1(); break;
+    case 'KeyK': useSkill2(); break;
+    case 'KeyL': useSkill3(); break;
+    case 'Enter':
+      if (state === 'menu') showCharSelect();
+      else if (state === 'over') startGame();
+      break;
+    case 'KeyM': toggleMute(); break;
+    case 'KeyP': case 'Escape': togglePause(); break;
+  }
+});
+window.addEventListener('keyup', e => {
+  keys[e.code] = false;
+  if (e.code === 'ArrowDown' || e.code === 'KeyS') braking = false;
+});
+// sapu (swipe) di kanvas
+let touchStart = null;
+cv.addEventListener('touchstart', e => {
+  AudioSys.init();
+  const t = e.changedTouches[0];
+  touchStart = { x: t.clientX, y: t.clientY, time: performance.now() };
+}, { passive: true });
+cv.addEventListener('touchend', e => {
+  if (!touchStart) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+  touchStart = null;
+  if (state !== 'play') return;
+  if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy)) moveLane(dx > 0 ? 1 : -1);
+  else if (dy < -34) doJump();
+  else if (dy > 40) { braking = true; setTimeout(() => braking = false, 260); }
+}, { passive: true });
+// tombol sentuh
+function bindHold(id, down, up) {
+  const el = document.getElementById(id);
+  const start = e => { e.preventDefault(); AudioSys.init(); el.classList.add('held'); down(); };
+  const end = e => { e.preventDefault(); el.classList.remove('held'); if (up) up(); };
+  el.addEventListener('touchstart', start, { passive: false });
+  el.addEventListener('touchend', end, { passive: false });
+  el.addEventListener('touchcancel', end, { passive: false });
+  el.addEventListener('mousedown', start);
+  el.addEventListener('mouseup', end);
+  el.addEventListener('mouseleave', end);
+}
+bindHold('tLeft', () => moveLane(-1));
+bindHold('tRight', () => moveLane(1));
+bindHold('tJump', () => doJump());
+bindHold('tBrake', () => { braking = true; }, () => { braking = false; });
+bindHold('tSkill1', () => useSkill1());
+bindHold('tSkill2', () => useSkill2());
+bindHold('tSkill3', () => useSkill3());
+
+/* ---------------- UI ---------------- */
+/* Layar pilih karakter: kartu dibangun dari data CHARS, wajah digambar kode */
+function buildCharGrid() {
+  const grid = document.getElementById('charGrid');
+  grid.innerHTML = '';
+  for (const ch of CHARS) {
+    const card = document.createElement('div');
+    card.className = 'char-card';
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
+    const cv2 = document.createElement('canvas');
+    cv2.width = 128; cv2.height = 128;
+    cv2.setAttribute('aria-hidden', 'true');
+    drawFace(cv2.getContext('2d'), ch, 128);
+    card.appendChild(cv2);
+    if (ch.boss) {
+      const tag = document.createElement('span');
+      tag.className = 'boss-tag'; tag.textContent = '★ SUPERBOSS ★';
+      card.appendChild(tag);
+    }
+    const nm = document.createElement('div');
+    nm.className = 'cname'; nm.textContent = ch.name;
+    card.appendChild(nm);
+    const tt = document.createElement('div');
+    tt.className = 'ctitle'; tt.textContent = ch.title;
+    card.appendChild(tt);
+    const wp = document.createElement('div');
+    wp.className = 'cweapon'; wp.textContent = 'Senjata: ' + ch.weapon;
+    card.appendChild(wp);
+    const ul = document.createElement('ul');
+    ul.innerHTML = '<li><b>J</b> ' + ch.s1 + '</li><li><b>K</b> ' + ch.s2 + '</li><li><b>L</b> ' + ch.s3 + '</li>';
+    card.appendChild(ul);
+    if (ch.bikeName) {
+      const bk = document.createElement('div');
+      bk.className = 'cbike'; bk.textContent = 'Sepeda: ' + ch.bikeName;
+      card.appendChild(bk);
+    }
+    const ed = document.createElement('button');
+    ed.type = 'button'; ed.className = 'cedit'; ed.textContent = '✎ UBAH';
+    ed.setAttribute('aria-label', 'Ubah karakter ' + ch.name);
+    ed.addEventListener('click', ev => { ev.stopPropagation(); AudioSys.init(); AudioSys.click(); openEditor(ch.id); });
+    card.appendChild(ed);
+    const start = () => {
+      char = ch;
+      AudioSys.init(); AudioSys.click();
+      startGame();
+    };
+    card.addEventListener('click', start);
+    card.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); start(); }
+    });
+    grid.appendChild(card);
+  }
+}
+function showCharSelect() {
+  document.getElementById('menu').hidden = true;
+  document.getElementById('howto').hidden = true;
+  document.getElementById('over').hidden = true;
+  document.getElementById('charEdit').hidden = true;
+  document.getElementById('arenaEdit').hidden = true;
+  document.getElementById('charSelect').hidden = false;
+}
+buildCharGrid();
+
+/* ============================================================
+   EDITOR KARAKTER — nama, wajah, skill + teriakan + gambar,
+   nama & gambar sepeda. Semua tersimpan per karakter.
+   ============================================================ */
+let editCharId = CHARS[0].id;
+function edMsg(t) { document.getElementById('edMsg').textContent = t || ''; }
+function editCharObj() { return CHARS.find(c => c.id === editCharId) || CHARS[0]; }
+function setTextOverride(key, val) {
+  const v = (val || '').trim();
+  const o = overrides[editCharId] = overrides[editCharId] || {};
+  if (v) o[key] = v; else delete o[key];
+  applyOverrides(); saveOverrides(); buildCharGrid();
+}
+function setImageOverride(key, dataUrl) {
+  const o = overrides[editCharId] = overrides[editCharId] || {};
+  if (dataUrl) o[key] = dataUrl; else delete o[key];
+  applyOverrides();
+  if (!saveOverrides()) edMsg('Penyimpanan perangkat penuh — gambar terakhir gagal disimpan. Coba gambar yang lebih kecil.');
+  else edMsg('');
+  buildCharGrid(); refreshEditorPreviews();
+}
+function handleImageInput(input, key) {
+  const f = input.files && input.files[0];
+  input.value = '';
+  if (!f) return;
+  processImageFile(f, dataUrl => setImageOverride(key, dataUrl));
+}
+/* Unggahan gambar: diperkecil maks 256px & disimpan sebagai PNG
+   agar latar transparan tidak berubah hitam. */
+function processImageFile(file, cb) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const sc = Math.min(1, 256 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c2 = document.createElement('canvas');
+      c2.width = Math.max(1, Math.round(im.naturalWidth * sc));
+      c2.height = Math.max(1, Math.round(im.naturalHeight * sc));
+      c2.getContext('2d').drawImage(im, 0, 0, c2.width, c2.height);
+      cb(c2.toDataURL('image/png'));
+    };
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+function refreshEditorPreviews() {
+  const ch = editCharObj();
+  const o = overrides[ch.id] || {};
+  const fImg = document.getElementById('edFacePrev'), fCv = document.getElementById('edFacePrevCv');
+  if (o.faceImg) { fImg.src = o.faceImg; fImg.hidden = false; fCv.style.display = 'none'; }
+  else { fImg.hidden = true; fCv.style.display = ''; drawFace(fCv.getContext('2d'), ch, 96); }
+  for (let i = 1; i <= 3; i++) {
+    const im = document.getElementById('edS' + i + 'Prev'), nn = document.getElementById('edS' + i + 'None');
+    if (o['s' + i + 'Img']) { im.src = o['s' + i + 'Img']; im.hidden = false; nn.style.display = 'none'; }
+    else { im.hidden = true; nn.style.display = ''; }
+  }
+  const bImg = document.getElementById('edBikePrev'), bNone = document.getElementById('edBikeNone');
+  if (o.bikeImg) { bImg.src = o.bikeImg; bImg.hidden = false; bNone.style.display = 'none'; }
+  else { bImg.hidden = true; bNone.style.display = ''; }
+}
+function fillEditor() {
+  const ch = editCharObj();
+  const o = overrides[ch.id] || {};
+  document.getElementById('edCharSel').value = ch.id;
+  const nm = document.getElementById('edName');
+  nm.value = o.name || ''; nm.placeholder = ch.base.name;
+  const bn = document.getElementById('edBikeName');
+  bn.value = o.bikeName || ''; bn.placeholder = 'cth: Si Kilat Biru';
+  for (let i = 1; i <= 3; i++) {
+    const nEl = document.getElementById('edS' + i + 'Name');
+    nEl.value = o['s' + i] || ''; nEl.placeholder = ch.base['s' + i];
+    document.getElementById('edS' + i + 'Shout').value = o['shout' + i] || '';
+  }
+  edMsg('');
+  refreshEditorPreviews();
+}
+function openEditor(id) {
+  if (id) editCharId = id;
+  document.getElementById('menu').hidden = true;
+  document.getElementById('charSelect').hidden = true;
+  document.getElementById('howto').hidden = true;
+  document.getElementById('over').hidden = true;
+  document.getElementById('arenaEdit').hidden = true;
+  document.getElementById('charEdit').hidden = false;
+  fillEditor();
+}
+function buildEditor() {
+  const sel = document.getElementById('edCharSel');
+  sel.innerHTML = '';
+  for (const ch of CHARS) {
+    const op = document.createElement('option');
+    op.value = ch.id; op.textContent = ch.base.name;
+    sel.appendChild(op);
+  }
+  const wrap = document.getElementById('edSkills');
+  wrap.innerHTML = '';
+  for (let i = 1; i <= 3; i++) {
+    const blk = document.createElement('div');
+    blk.className = 'skill-blk';
+    blk.innerHTML =
+      '<h4>SKILL ' + i + ' <span style="color:#a9cdb0;font-family:Nunito,sans-serif;font-weight:800;font-size:0.72rem">(tombol ' + ['J', 'K', 'L'][i - 1] + ')</span></h4>' +
+      '<label class="fld"><span>Nama skill</span><input type="text" id="edS' + i + 'Name" maxlength="40" /></label>' +
+      '<label class="fld"><span>Teks teriakan saat skill dipakai</span><input type="text" id="edS' + i + 'Shout" maxlength="60" placeholder="cth: RASAKAN INI!!" /></label>' +
+      '<div class="fld"><span>Gambar skill (PNG transparan)</span><div class="up-row">' +
+      '<img id="edS' + i + 'Prev" class="prev-img" alt="Pratinjau gambar skill ' + i + '" hidden />' +
+      '<span id="edS' + i + 'None" class="none-note">Gambar kode bawaan</span>' +
+      '<div class="up-btns"><label class="mini-btn">Unggah Gambar<input type="file" id="edS' + i + 'File" accept="image/*" hidden /></label>' +
+      '<button type="button" class="mini-btn alt" id="edS' + i + 'Reset">Gambar Bawaan</button></div>' +
+      '</div></div>';
+    wrap.appendChild(blk);
+  }
+  sel.addEventListener('change', () => { editCharId = sel.value; fillEditor(); });
+  document.getElementById('edName').addEventListener('input', e => setTextOverride('name', e.target.value));
+  document.getElementById('edBikeName').addEventListener('input', e => setTextOverride('bikeName', e.target.value));
+  for (let i = 1; i <= 3; i++) {
+    (function (i) {
+      document.getElementById('edS' + i + 'Name').addEventListener('input', e => setTextOverride('s' + i, e.target.value));
+      document.getElementById('edS' + i + 'Shout').addEventListener('input', e => setTextOverride('shout' + i, e.target.value));
+      document.getElementById('edS' + i + 'File').addEventListener('change', e => handleImageInput(e.target, 's' + i + 'Img'));
+      document.getElementById('edS' + i + 'Reset').addEventListener('click', () => setImageOverride('s' + i + 'Img', null));
+    })(i);
+  }
+  document.getElementById('edFaceFile').addEventListener('change', e => handleImageInput(e.target, 'faceImg'));
+  document.getElementById('edFaceReset').addEventListener('click', () => setImageOverride('faceImg', null));
+  document.getElementById('edBikeFile').addEventListener('change', e => handleImageInput(e.target, 'bikeImg'));
+  document.getElementById('edBikeReset').addEventListener('click', () => setImageOverride('bikeImg', null));
+  document.getElementById('edResetAll').addEventListener('click', () => {
+    delete overrides[editCharId];
+    applyOverrides(); saveOverrides(); buildCharGrid(); fillEditor();
+    edMsg('Ubahan karakter ini sudah dikembalikan ke bawaan.');
+  });
+  document.getElementById('edDone').addEventListener('click', () => { AudioSys.click(); showCharSelect(); });
+}
+buildEditor();
+
+/* ============================================================
+   PENGATURAN ARENA & EFEK + MODE KESULITAN
+   ============================================================ */
+function refreshArenaUI() {
+  document.querySelectorAll('#obsRow .set-btn').forEach(b => b.classList.toggle('on', !!arena.obstacles[b.dataset.obs]));
+  document.querySelectorAll('#densRow .set-btn').forEach(b => b.classList.toggle('on', Math.abs(arena.density - parseFloat(b.dataset.dens)) < 0.01));
+  document.querySelectorAll('#themeRow .set-btn').forEach(b => b.classList.toggle('on', arena.theme === b.dataset.theme));
+  document.querySelectorAll('#fxModeRow .set-btn').forEach(b => b.classList.toggle('on', arena.fxMode === b.dataset.fxmode));
+  document.querySelectorAll('#fxPickRow .set-btn').forEach(b => {
+    b.classList.toggle('on', arena.fxPick === b.dataset.fxpick);
+    b.disabled = arena.fxMode !== 'fixed';
+  });
+}
+function showArena() {
+  document.getElementById('menu').hidden = true;
+  document.getElementById('charSelect').hidden = true;
+  document.getElementById('charEdit').hidden = true;
+  document.getElementById('howto').hidden = true;
+  document.getElementById('arenaEdit').hidden = false;
+  refreshArenaUI();
+}
+document.querySelectorAll('#obsRow .set-btn').forEach(b => b.addEventListener('click', () => {
+  AudioSys.init(); AudioSys.click();
+  arena.obstacles[b.dataset.obs] = !arena.obstacles[b.dataset.obs];
+  saveSettings(); refreshArenaUI();
+  if (state === 'menu') resetWorld();
+}));
+document.querySelectorAll('#densRow .set-btn').forEach(b => b.addEventListener('click', () => {
+  AudioSys.init(); AudioSys.click();
+  arena.density = parseFloat(b.dataset.dens);
+  saveSettings(); refreshArenaUI();
+  if (state === 'menu') resetWorld();
+}));
+document.querySelectorAll('#themeRow .set-btn').forEach(b => b.addEventListener('click', () => {
+  AudioSys.init(); AudioSys.click();
+  arena.theme = b.dataset.theme;
+  THEME = BG_THEMES[arena.theme];
+  saveSettings(); refreshArenaUI();
+}));
+document.querySelectorAll('#fxModeRow .set-btn').forEach(b => b.addEventListener('click', () => {
+  AudioSys.init(); AudioSys.click();
+  arena.fxMode = b.dataset.fxmode;
+  saveSettings(); refreshArenaUI();
+}));
+document.querySelectorAll('#fxPickRow .set-btn').forEach(b => b.addEventListener('click', () => {
+  AudioSys.init(); AudioSys.click();
+  arena.fxPick = b.dataset.fxpick;
+  saveSettings(); refreshArenaUI();
+}));
+document.getElementById('btnArena').addEventListener('click', () => { AudioSys.init(); AudioSys.click(); showArena(); });
+document.getElementById('btnArenaBack').addEventListener('click', () => {
+  AudioSys.click();
+  document.getElementById('arenaEdit').hidden = true;
+  document.getElementById('menu').hidden = false;
+});
+document.getElementById('btnChars').addEventListener('click', () => { AudioSys.init(); AudioSys.click(); showCharSelect(); });
+function refreshDiffUI() {
+  document.querySelectorAll('#diffGrid .diff-btn').forEach(b => b.classList.toggle('on', b.dataset.diff === diffKey));
+  document.getElementById('hudDiff').textContent = DIFF.label;
+}
+document.querySelectorAll('#diffGrid .diff-btn').forEach(b => b.addEventListener('click', () => {
+  AudioSys.init(); AudioSys.click();
+  diffKey = b.dataset.diff; DIFF = DIFFS[diffKey];
+  try { localStorage.setItem('gabutersKabur.difficulty', diffKey); } catch (e) {}
+  refreshDiffUI();
+}));
+refreshDiffUI();
+
+function toggleMute() {
+  AudioSys.init();
+  AudioSys.setMuted(!AudioSys.muted);
+  document.getElementById('icoSoundOn').style.display = AudioSys.muted ? 'none' : '';
+  document.getElementById('icoSoundOff').style.display = AudioSys.muted ? '' : 'none';
+}
+function togglePause() {
+  if (state === 'play') {
+    state = 'pause';
+    document.getElementById('pauseOv').hidden = false;
+    AudioSys.setWind(0);
+  } else if (state === 'pause') {
+    state = 'play';
+    document.getElementById('pauseOv').hidden = true;
+  }
+}
+document.getElementById('btnPlay').addEventListener('click', () => { AudioSys.init(); AudioSys.click(); showCharSelect(); });
+document.getElementById('btnHowPlay').addEventListener('click', () => { AudioSys.init(); AudioSys.click(); showCharSelect(); });
+document.getElementById('btnAgain').addEventListener('click', () => { AudioSys.click(); startGame(); });
+document.getElementById('btnCharBack').addEventListener('click', () => {
+  AudioSys.click();
+  document.getElementById('charSelect').hidden = true;
+  document.getElementById('menu').hidden = false;
+});
+document.getElementById('btnHow').addEventListener('click', () => {
+  AudioSys.init(); AudioSys.click();
+  document.getElementById('menu').hidden = true;
+  document.getElementById('howto').hidden = false;
+});
+document.getElementById('btnHowBack').addEventListener('click', () => {
+  AudioSys.click();
+  document.getElementById('howto').hidden = true;
+  document.getElementById('menu').hidden = false;
+});
+document.getElementById('btnMenu').addEventListener('click', () => { AudioSys.click(); goMenu(); });
+document.getElementById('btnPauseMenu').addEventListener('click', () => { AudioSys.click(); goMenu(); });
+document.getElementById('btnResume').addEventListener('click', () => { AudioSys.click(); togglePause(); });
+document.getElementById('btnMute').addEventListener('click', toggleMute);
+document.getElementById('btnPause').addEventListener('click', () => { if (state === 'play' || state === 'pause') togglePause(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state === 'play') togglePause();
+});
+
+/* ---------------- loop utama ---------------- */
+resetWorld();
+refreshMenuBest();
+let lastTs = 0;
+function frame(ts) {
+  requestAnimationFrame(frame);
+  if (!lastTs) lastTs = ts;
+  let dt = (ts - lastTs) / 1000;
+  lastTs = ts;
+  dt = Math.min(dt, 1 / 30);
+  if (state !== 'pause') update(dt);
+  render();
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
