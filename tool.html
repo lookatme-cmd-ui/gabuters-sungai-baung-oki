@@ -35,8 +35,10 @@ button,select,input{min-height:38px}
 .tool-group{font-weight:700;color:var(--navy);margin:14px 0 6px;font-size:13.5px}
 .tool-group:first-of-type{margin-top:4px}
 .custom-bolt{margin-top:10px;background:#ffffe1;border:1px solid #888;padding:10px 12px}
-.menu button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;background:var(--gray2);border:2px outset #fff;cursor:pointer;text-align:center;font-weight:700;font-size:14px}
+.menu button,.menu a.menu-link{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;background:var(--gray2);border:2px outset #fff;cursor:pointer;text-align:center;font-weight:700;font-size:14px}
 .menu button:active,.menu button[aria-pressed="true"]{border-style:inset;background:#b9c9d6}
+.menu a.menu-link{color:#111;text-decoration:none}
+.menu a.menu-link:active{border-style:inset;background:#b9c9d6}
 .menu .ico{font-size:28px;line-height:1;color:var(--navy)}
 .menu small{font-weight:400;color:#333;font-size:12px}
 .module{display:none}
@@ -98,27 +100,6 @@ textarea{width:100%;padding:7px 8px;background:var(--field);border:2px inset #ee
 textarea:focus{outline:2px dotted #111;outline-offset:2px}
 input[type="file"]{padding:6px;background:var(--gray2);border:2px inset #eee}
 input[type="range"]{padding:0;border:none;background:transparent;accent-color:var(--navy)}
-.cv-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;align-items:start}
-.cv-layout>*{min-width:0}
-.cv-preview-wrap{max-width:100%}
-.tpl-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 6px}
-.tpl-picker button{padding:10px 6px;background:var(--gray2);border:2px outset #fff;cursor:pointer;font-weight:700;font-size:13px;line-height:1.25;color:#111}
-.tpl-picker button small{display:block;font-weight:400;color:#333;font-size:11.5px;margin-top:3px}
-.tpl-picker button[aria-pressed="true"]{border-style:inset;background:#b9c9d6;outline:1px solid var(--navy);outline-offset:-4px}
-.tpl-tag{display:inline-block;padding:1px 7px;font-size:10.5px;font-weight:700;letter-spacing:.4px;color:#fff;background:#1d7a1d;margin-bottom:5px}
-.tpl-tag.kreatif{background:#8a5a00}
-.entry{border:2px groove #eee;padding:10px;margin:0 0 10px;background:#d4d0c8}
-.entry-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13px}
-.entry-head .btn{min-height:32px;padding:3px 10px;font-size:12.5px}
-.photo-row{display:flex;gap:12px;align-items:flex-start}
-.photo-thumb{width:96px;height:96px;flex:0 0 96px;background:#fff;border:2px inset #eee;display:grid;place-items:center;overflow:hidden;color:#555;font-size:12px;text-align:center}
-.photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.photo-ctrl{flex:1;min-width:0}
-.cv-preview-col{position:sticky;top:10px}
-.cv-preview-wrap{overflow:hidden;background:#5a7d7d;border:2px inset #eee;padding:0}
-.cv-paper{width:794px;min-height:1123px;background:#fff;margin:0;transform-origin:top left;box-shadow:0 2px 10px rgba(0,0,0,.35);color:#111}
-.dl-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-.dl-row .btn{flex:1;min-width:110px}
 .status{font-size:13px;font-weight:700;color:var(--navy);min-height:1.3em;margin-top:8px}
 .cmp-list{display:grid;gap:10px;margin-top:12px}
 .cmp-item{display:flex;gap:12px;align-items:center;background:#fff;border:2px inset #eee;padding:10px}
@@ -132,22 +113,7 @@ input[type="range"]{padding:0;border:none;background:transparent;accent-color:va
 .zip-table th{background:var(--navy);color:#fff}
 .zip-table td:last-child,.zip-table th:last-child{text-align:right;white-space:nowrap}
 @media(max-width:900px){
- .cv-layout{grid-template-columns:minmax(0,1fr)}
- .cv-preview-col{position:static}
- .tpl-picker{grid-template-columns:repeat(2,1fr)}
  .cmp-item{align-items:flex-start}
-}
-@media print{
- @page{size:A4;margin:0}
- body.print-cv{background:#fff;padding:0}
- body.print-cv .wrap{max-width:none;padding:0}
- body.print-cv .wrap>*{display:none!important}
- body.print-cv #mod-cv{display:block!important;border:none;box-shadow:none;background:#fff;margin:0}
- body.print-cv #mod-cv .titlebar,body.print-cv .cv-no-print{display:none!important}
- body.print-cv #mod-cv .body{padding:0}
- body.print-cv .cv-layout{display:block}
- body.print-cv .cv-preview-wrap{height:auto!important;overflow:visible;border:none;background:#fff}
- body.print-cv .cv-paper{transform:none!important;width:210mm;min-height:297mm;box-shadow:none;margin:0}
 }
 footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align:center;padding:4px 8px}
 [hidden]{display:none!important}
@@ -171,7 +137,7 @@ footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align
 <body>
 <div class="wrap">
 <header class="top">
- <div class="brand"><h1>GABUT'ers Tool</h1><p>11 modul dalam satu jendela — konversi, baja & galeri bentuk, hitungan pipa, UT, geometri, baut/kunci/torsi, buat CV, compress file, dan lainnya.</p></div>
+ <div class="brand"><h1>GABUT'ers Tool</h1><p>10 modul dalam satu jendela — konversi, baja & galeri bentuk, hitungan pipa, UT, geometri, baut/kunci/torsi, compress file, dan lainnya. Buat CV kini di halaman sendiri.</p></div>
  <a class="gold" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/">🏠 KEMBALI KE MENU FIGHTING</a>
 </header>
 
@@ -188,9 +154,18 @@ footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align
    <button type="button" data-mod="luaspipa" aria-pressed="false"><span class="ico" aria-hidden="true">◎</span>Luas Produk Pipa<small>penampang · permukaan</small></button>
    <button type="button" data-mod="kalkulator" aria-pressed="false"><span class="ico" aria-hidden="true">▦</span>Kalkulator<small>hitung umum</small></button>
    <button type="button" data-mod="bolt" aria-pressed="false"><span class="ico" aria-hidden="true">🔩</span>GABUT'ers NGE CEK BAUT, KUNCI &amp; TORSI<small>M5–M64 + custom s.d. M100 · jenis kunci &amp; alat tukang</small></button>
-   <button type="button" data-mod="cv" aria-pressed="false"><span class="ico" aria-hidden="true">📄</span>GABUT'ers BUAT CV, INGFOKAN LOKER<small>template ATS &amp; non-ATS · foto · DOC/PDF/PNG</small></button>
+   <a class="menu-link" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/cv.html"><span class="ico" aria-hidden="true">📄</span>GABUT'ERS BUAT CV, INGFOKAN LOKER (halaman sendiri)<small>template ATS &amp; non-ATS · foto · DOC/PDF/PNG ↗</small></a>
    <button type="button" data-mod="compress" aria-pressed="false"><span class="ico" aria-hidden="true">🗜</span>Compress File<small>kompres gambar · ZIP berkas · lokal</small></button>
   </div>
+ </div>
+</section>
+
+
+<section class="window" id="cv-moved" hidden aria-label="Pemberitahuan pindah modul CV">
+ <div class="titlebar"><span aria-hidden="true">📄</span><span class="t">GABUT'ers BUAT CV Sudah Pindah</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+ <div class="body">
+  <p class="note" style="margin:0"><strong>Modul BUAT CV sudah dipisahkan dari GABUT'ers Tool</strong> dan kini punya halaman sendiri dengan template lebih banyak dan tampilan lebih santai. Tautan lama <code>#buat-cv</code> diarahkan ke pemberitahuan ini.</p>
+  <div class="actions"><a class="gold" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/cv.html">📄 BUKA GABUT'ERS BUAT CV, INGFOKAN LOKER ↗</a></div>
  </div>
 </section>
 
@@ -533,125 +508,7 @@ footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align
  </div>
 </section>
 
-<!-- 10 BUAT CV -->
-<section class="window module" id="mod-cv">
- <div class="titlebar"><span aria-hidden="true">📄</span><span class="t">GABUT'ers BUAT CV, INGFOKAN LOKER</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
- <div class="body">
-  <div class="cv-no-print">
-   <label id="cv-tpl-label">Pilih template CV</label>
-   <div class="tpl-picker" id="cv-tpl-picker" role="group" aria-labelledby="cv-tpl-label">
-    <button type="button" data-tpl="ats1" aria-pressed="true"><span class="tpl-tag">ATS</span><br>ATS Klasik<small>satu kolom · heading standar · tanpa foto</small></button>
-    <button type="button" data-tpl="ats2" aria-pressed="false"><span class="tpl-tag">ATS</span><br>ATS Modern<small>satu kolom · aksen biru · tanpa foto</small></button>
-    <button type="button" data-tpl="kreatif1" aria-pressed="false"><span class="tpl-tag kreatif">NON-ATS</span><br>Sidebar Biru<small>sidebar berwarna + foto</small></button>
-    <button type="button" data-tpl="kreatif2" aria-pressed="false"><span class="tpl-tag kreatif">NON-ATS</span><br>Elegan Emas<small>header gelap + foto · aksen emas</small></button>
-   </div>
-   <p class="hint">Data awal di bawah adalah <strong>contoh fiktif</strong> — ganti dengan datamu sendiri. Semua proses berjalan lokal di browser; foto dan isi CV tidak dikirim ke server mana pun.</p>
-  </div>
-
-  <div class="cv-layout">
-   <div class="cv-no-print">
-    <fieldset><legend>Data Pribadi &amp; Kontak</legend>
-     <label for="cvf-nama">Nama lengkap</label><input id="cvf-nama" value="Budi Contoh" autocomplete="name">
-     <label for="cvf-jabatan">Jabatan / posisi target</label><input id="cvf-jabatan" value="Teknisi Maintenance">
-     <div class="row">
-      <div><label for="cvf-hp">No. HP / WhatsApp</label><input id="cvf-hp" value="0812-3456-7890" autocomplete="tel"></div>
-      <div><label for="cvf-email">Email</label><input id="cvf-email" value="budi.contoh@email.com" autocomplete="email"></div>
-     </div>
-     <div class="row">
-      <div><label for="cvf-kota">Kota domisili</label><input id="cvf-kota" value="Pangkalan Kerinci, Riau"></div>
-      <div><label for="cvf-linkedin">LinkedIn (opsional)</label><input id="cvf-linkedin" value="linkedin.com/in/budicontoh"></div>
-     </div>
-     <label for="cvf-ringkasan">Ringkasan profil (2–4 kalimat)</label>
-     <textarea id="cvf-ringkasan" rows="4">Teknisi maintenance berpengalaman 5 tahun di perawatan mesin produksi dan utilitas pabrik. Terbiasa preventive maintenance, troubleshooting mekanik-elektrik, dan bekerja dengan target downtime rendah serta standar K3.</textarea>
-    </fieldset>
-
-    <fieldset style="margin-top:14px"><legend>Foto (untuk template non-ATS)</legend>
-     <div class="photo-row">
-      <div class="photo-thumb" id="cv-photo-thumb">Belum ada foto</div>
-      <div class="photo-ctrl">
-       <label for="cvf-foto" style="margin-top:0">Unggah foto (JPG/PNG)</label>
-       <input id="cvf-foto" type="file" accept="image/*">
-       <label for="cvf-zoom">Zoom</label>
-       <input id="cvf-zoom" type="range" min="1" max="2.5" step="0.05" value="1">
-       <div class="row">
-        <div><label for="cvf-posx">Geser kiri–kanan</label><input id="cvf-posx" type="range" min="-100" max="100" step="1" value="0"></div>
-        <div><label for="cvf-posy">Geser atas–bawah</label><input id="cvf-posy" type="range" min="-100" max="100" step="1" value="0"></div>
-       </div>
-       <div class="actions" style="margin-top:8px"><button class="btn" id="cv-photo-remove" type="button">HAPUS FOTO</button></div>
-      </div>
-     </div>
-     <p class="hint">Foto dipotong persegi otomatis. Template ATS sengaja tidak menampilkan foto agar mudah dibaca mesin ATS.</p>
-    </fieldset>
-
-    <fieldset style="margin-top:14px"><legend>Pengalaman Kerja</legend>
-     <div id="cv-exp-list"></div>
-     <div class="actions"><button class="btn" id="cv-exp-add" type="button">+ TAMBAH PENGALAMAN</button></div>
-    </fieldset>
-
-    <fieldset style="margin-top:14px"><legend>Pendidikan</legend>
-     <div id="cv-edu-list"></div>
-     <div class="actions"><button class="btn" id="cv-edu-add" type="button">+ TAMBAH PENDIDIKAN</button></div>
-    </fieldset>
-
-    <fieldset style="margin-top:14px"><legend>Skill, Sertifikasi &amp; Bahasa</legend>
-     <label for="cvf-skill">Skill (pisahkan dengan koma)</label>
-     <textarea id="cvf-skill" rows="3">Preventive Maintenance, Troubleshooting Mekanik, PLC Dasar, Pengelasan SMAW, K3 Umum, Microsoft Excel</textarea>
-     <label for="cvf-sertifikasi">Sertifikasi (satu per baris)</label>
-     <textarea id="cvf-sertifikasi" rows="2">Sertifikat K3 Umum — 2023
-Sertifikat Juru Las SMAW 3G — 2022</textarea>
-     <label for="cvf-bahasa">Bahasa (satu per baris)</label>
-     <textarea id="cvf-bahasa" rows="2">Bahasa Indonesia — fasih
-English — dasar (membaca manual teknis)</textarea>
-    </fieldset>
-
-    <fieldset style="margin-top:14px"><legend>Draft</legend>
-     <p class="hint" style="margin-top:0">Draft disimpan sebagai file JSON di perangkatmu, lalu bisa dimuat lagi kapan pun di sini.</p>
-     <div class="actions" style="margin-top:0">
-      <button class="btn" id="cv-draft-save" type="button">⬇ SIMPAN DRAFT (.json)</button>
-      <label class="btn" for="cv-draft-file" style="display:inline-flex;align-items:center;margin:0;cursor:pointer">⬆ MUAT DRAFT</label>
-      <input id="cv-draft-file" type="file" accept=".json,application/json" hidden>
-     </div>
-     <div class="status" id="cv-draft-status" aria-live="polite"></div>
-    </fieldset>
-   </div>
-
-   <div class="cv-preview-col">
-    <div class="cv-no-print">
-     <div class="dl-row">
-      <button class="btn primary" id="cv-dl-pdf" type="button">⬇ PDF</button>
-      <button class="btn" id="cv-dl-doc" type="button">⬇ DOC (Word)</button>
-      <button class="btn" id="cv-dl-png" type="button">⬇ PNG</button>
-     </div>
-     <p class="hint" style="margin-top:0">Tombol PDF mengunduh file PDF A4 langsung, lengkap dengan lapisan teks yang bisa diseleksi dan dibaca mesin ATS. Alternatif: cetak dari browser (<strong>Ctrl+P</strong> → Save as PDF, A4, margin None, Background graphics ON) — tampilan cetaknya hanya berisi CV.</p>
-     <div class="status" id="cv-status" aria-live="polite"></div>
-    </div>
-    <div class="cv-preview-wrap" id="cv-preview-wrap"><div class="cv-paper" id="cv-paper" aria-label="Preview CV ukuran A4"></div></div>
-    <p class="hint cv-no-print">Preview A4 — berubah langsung saat kamu mengetik atau mengganti template.</p>
-   </div>
-  </div>
-
-  <div class="grid cv-no-print" style="margin-top:14px">
-   <fieldset><legend>Catatan ATS (Applicant Tracking System)</legend>
-    <div class="result"><table>
-     <tr><td><strong>Pakai template ATS</strong></td><td style="text-align:left;font-weight:400">Bila melamar lewat portal/job fair online (Jobstreet, LinkedIn, Kalibrr, dll) — satu kolom, heading standar, tanpa tabel/foto/ikon.</td></tr>
-     <tr><td><strong>Kata kunci loker</strong></td><td style="text-align:left;font-weight:400">Salin istilah skill dari iklan lowongan ke bagian Skill &amp; pengalaman (mis. “preventive maintenance”, bukan hanya “perawatan”).</td></tr>
-     <tr><td><strong>Kontak di body</strong></td><td style="text-align:left;font-weight:400">HP &amp; email ditulis di badan CV, bukan header/footer dokumen.</td></tr>
-     <tr><td><strong>Nama file</strong></td><td style="text-align:left;font-weight:400">CV_NamaKamu_Posisi.pdf — jelas dan profesional.</td></tr>
-    </table></div>
-   </fieldset>
-   <fieldset><legend>INGFOKAN LOKER — Tips Melamar</legend>
-    <div class="result"><table>
-     <tr><td><strong>Sesuaikan tiap lamaran</strong></td><td style="text-align:left;font-weight:400">Ubah jabatan target, ringkasan, dan urutan skill mengikuti lowongan yang dilamar.</td></tr>
-     <tr><td><strong>Angka pencapaian</strong></td><td style="text-align:left;font-weight:400">Tulis hasil terukur: “menurunkan downtime 20%”, “merawat 12 unit mesin”.</td></tr>
-     <tr><td><strong>Non-ATS untuk siapa?</strong></td><td style="text-align:left;font-weight:400">Template kreatif cocok dikirim langsung ke HRD/WhatsApp/email atau dicetak — bukan untuk portal ATS.</td></tr>
-     <tr><td><strong>File kegedean?</strong></td><td style="text-align:left;font-weight:400">Kompres foto/scan ijazah &amp; berkas lamaran di modul <strong>Compress File</strong> di bawah.</td></tr>
-    </table></div>
-   </fieldset>
-  </div>
- </div>
-</section>
-
-<!-- 11 COMPRESS FILE -->
+<!-- 10 COMPRESS FILE -->
 <section class="window module" id="mod-compress">
  <div class="titlebar"><span aria-hidden="true">🗜</span><span class="t">Compress File — Gambar &amp; ZIP</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
  <div class="body">
@@ -718,7 +575,7 @@ English — dasar (membaca manual teknis)</textarea>
    <tr><td>Geometry.exe</td><td>Luas, volume, luas permukaan, jarak + model bentuk</td><td>Geometri (galeri bentuk 2D/3D incl. prisma, limas, torus)</td></tr>
    <tr><td>hitungan_pipa.exe</td><td>Pressure drop / ukuran jalur cairan</td><td>Hitungan Pipa</td></tr>
    <tr><td>Riset tambahan</td><td>Jenis bolt, nut, washer, jenis kunci &amp; alat tukang, ukuran kunci &amp; torsi baut M5–M64 + custom s.d. M100</td><td>GABUT'ers NGE CEK BAUT, KUNCI &amp; TORSI</td></tr>
-   <tr><td>Riset tambahan</td><td>CV ATS &amp; non-ATS: template, foto, preview A4, unduh DOC/PDF/PNG</td><td>GABUT'ers BUAT CV, INGFOKAN LOKER</td></tr>
+   <tr><td>Riset tambahan</td><td>CV ATS &amp; non-ATS: template, foto, preview A4, unduh DOC/PDF/PNG</td><td>GABUT'ers BUAT CV, INGFOKAN LOKER — <a href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/cv.html">halaman sendiri (cv.html)</a></td></tr>
    <tr><td>Riset tambahan</td><td>Kompres gambar (kualitas/target KB) &amp; ZIP file lokal di browser</td><td>Compress File</td></tr>
   </table>
   <p class="note" style="margin:14px 0 0"><strong>Catatan:</strong> semua modul di halaman ini dibangun ulang secara orisinal dengan rumus teknik standar — bukan salinan program aslinya. Hasil hitungan bersifat bantuan perencanaan; untuk pekerjaan kritis (pengangkatan, tekanan, inspeksi, konstruksi) selalu verifikasi dengan standar, tabel resmi, dan penanggung jawab teknis.</p>
@@ -1996,454 +1853,15 @@ $("bt-go").addEventListener("click",boltCalc);
  $(id).addEventListener("input",boltCalc);});
 boltCalc();
 
-/* ---------- 10. GABUT'ers BUAT CV, INGFOKAN LOKER ---------- */
+/* Helper bersama (dipakai Compress File) */
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function downloadBlob(blob,name){
  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
 }
-function cvFileBase(){
- var n=$("cvf-nama").value.trim().replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_")||"Nama";
- var j=$("cvf-jabatan").value.trim().replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_");
- return "CV_"+n+(j?"_"+j:"");
-}
-var cvTpl="ats1",cvPhoto="",cvPhotoImg=null;
 
-function makeEntry(type,v){
- v=v||{};
- var wrap=document.createElement("div");wrap.className="entry";wrap.setAttribute("data-type",type);
- var fields=(type==="exp")
-  ?[["jabatan","Jabatan"],["perusahaan","Perusahaan"],["periode","Periode (mis. 2021 — Sekarang)"]]
-  :[["institusi","Sekolah / Universitas"],["jurusan","Jurusan / Gelar"],["periode","Periode (mis. 2016 — 2019)"]];
- var h="<div class='entry-head'><span>"+(type==="exp"?"Pengalaman":"Pendidikan")+"</span>"+
-       "<button type='button' class='btn entry-del'>HAPUS</button></div>";
- fields.forEach(function(f){
-  h+="<label>"+f[1]+"</label><input data-k='"+f[0]+"' value='"+esc(v[f[0]]||"")+"'>";
- });
- if(type==="exp"){
-  h+="<label>Poin pencapaian / tugas (satu per baris)</label><textarea data-k='poin' rows='3'>"+esc(v.poin||"")+"</textarea>";
- }else{
-  h+="<label>Keterangan (opsional, mis. IPK / prestasi)</label><input data-k='keterangan' value='"+esc(v.keterangan||"")+"'>";
- }
- wrap.innerHTML=h;
- wrap.querySelector(".entry-del").addEventListener("click",function(){wrap.remove();cvRender();});
- return wrap;
-}
-function readEntries(listId){
- var out=[];
- document.querySelectorAll("#"+listId+" .entry").forEach(function(en){
-  var o={};
-  en.querySelectorAll("[data-k]").forEach(function(el){o[el.getAttribute("data-k")]=el.value.trim();});
-  out.push(o);
- });
- return out;
-}
-function cvData(){
- var contacts=[$("cvf-hp").value.trim(),$("cvf-email").value.trim(),$("cvf-kota").value.trim(),$("cvf-linkedin").value.trim()].filter(Boolean);
- function lines(id){return $(id).value.split("\n").map(function(s){return s.trim()}).filter(Boolean)}
- return{
-  nama:$("cvf-nama").value.trim()||"Nama Lengkap",
-  jabatan:$("cvf-jabatan").value.trim(),
-  contacts:contacts,
-  ringkasan:$("cvf-ringkasan").value.trim(),
-  exp:readEntries("cv-exp-list").filter(function(e){return e.jabatan||e.perusahaan}),
-  edu:readEntries("cv-edu-list").filter(function(e){return e.institusi||e.jurusan}),
-  skills:$("cvf-skill").value.split(",").map(function(s){return s.trim()}).filter(Boolean),
-  sert:lines("cvf-sertifikasi"),bahasa:lines("cvf-bahasa"),photo:cvPhoto
- };
-}
-function initials(nama){
- return nama.split(/\s+/).slice(0,2).map(function(w){return w.charAt(0).toUpperCase()}).join("")||"CV";
-}
-function photoHtml(d,size,radius,border){
- if(d.photo)return "<img src='"+esc(d.photo)+"' alt='Foto "+esc(d.nama)+"' style='width:"+size+"px;height:"+size+"px;object-fit:cover;border-radius:"+radius+";border:"+border+";display:block;margin:0 auto'>";
- return "<div style='width:"+size+"px;height:"+size+"px;border-radius:"+radius+";border:"+border+";background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;font-size:"+Math.round(size*0.34)+"px;font-weight:700;margin:0 auto'>"+esc(initials(d.nama))+"</div>";
-}
-function bullets(text,style){
- var items=String(text||"").split("\n").map(function(s){return s.trim()}).filter(Boolean);
- if(!items.length)return "";
- return "<ul style='margin:4px 0 0;padding-left:18px;"+(style||"")+"'>"+
-  items.map(function(i){return "<li style='margin:0 0 2px'>"+esc(i)+"</li>"}).join("")+"</ul>";
-}
-function listHtml(items,style){
- if(!items.length)return "";
- return "<ul style='margin:0;padding-left:18px;"+(style||"")+"'>"+
-  items.map(function(i){return "<li style='margin:0 0 3px'>"+esc(i)+"</li>"}).join("")+"</ul>";
-}
-
-/* --- Template ATS: satu kolom, heading standar, tanpa foto/tabel/ikon --- */
-function cvAts(d,modern){
- var navy=modern?"#14406b":"#111",accent=modern?"#c99700":"#333";
- var hHead="font-size:13px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:"+navy+
-  ";border-bottom:"+(modern?"2px solid "+accent:"1.5px solid #333")+";padding-bottom:4px;margin:22px 0 10px";
- var s="<div style='box-sizing:border-box;min-height:1123px;padding:54px 64px;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.55'>";
- s+="<div style='text-align:"+(modern?"left":"center")+"'>";
- s+="<h1 style='margin:0;font-size:"+(modern?29:26)+"px;line-height:1.15;color:"+navy+";letter-spacing:.4px'>"+esc(d.nama)+"</h1>";
- if(d.jabatan)s+="<div style='font-size:14px;font-weight:700;color:"+(modern?accent:"#333")+";margin-top:4px'>"+esc(d.jabatan)+"</div>";
- if(d.contacts.length)s+="<div style='font-size:12px;color:#333;margin-top:6px'>"+d.contacts.map(esc).join(" &nbsp;|&nbsp; ")+"</div>";
- s+="</div>";
- if(d.ringkasan)s+="<h2 style='"+hHead+"'>Professional Summary</h2><p style='margin:0;text-align:justify'>"+esc(d.ringkasan)+"</p>";
- if(d.exp.length){
-  s+="<h2 style='"+hHead+"'>Work Experience</h2>";
-  d.exp.forEach(function(e){
-   s+="<div style='margin:0 0 14px'><div style='font-size:13.5px'><strong>"+esc(e.jabatan)+"</strong>"+
-      (e.perusahaan?" — "+esc(e.perusahaan):"")+
-      (e.periode?" <span style='color:#444'>("+esc(e.periode)+")</span>":"")+"</div>"+bullets(e.poin)+"</div>";
-  });
- }
- if(d.edu.length){
-  s+="<h2 style='"+hHead+"'>Education</h2>";
-  d.edu.forEach(function(e){
-   s+="<div style='margin:0 0 10px'><strong>"+esc(e.jurusan||e.institusi)+"</strong>"+
-      (e.jurusan&&e.institusi?" — "+esc(e.institusi):"")+
-      (e.periode?" <span style='color:#444'>("+esc(e.periode)+")</span>":"")+
-      (e.keterangan?"<div>"+esc(e.keterangan)+"</div>":"")+"</div>";
-  });
- }
- if(d.skills.length)s+="<h2 style='"+hHead+"'>Skills</h2><p style='margin:0'>"+d.skills.map(esc).join(", ")+"</p>";
- if(d.sert.length)s+="<h2 style='"+hHead+"'>Certifications</h2>"+listHtml(d.sert);
- if(d.bahasa.length)s+="<h2 style='"+hHead+"'>Languages</h2>"+listHtml(d.bahasa);
- return s+"</div>";
-}
-
-/* --- Template kreatif 1: sidebar biru + foto --- */
-function cvKreatif1(d){
- var sideHead="font-size:12.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#ffd75e;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:5px;margin:26px 0 10px";
- var mainHead="font-size:14px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#14406b;border-bottom:2px solid #c99700;padding-bottom:5px;margin:26px 0 12px";
- var s="<div style='display:flex;box-sizing:border-box;min-height:1123px;background:#fff;color:#1c2733;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.55'>";
- s+="<div style='width:258px;flex:0 0 258px;box-sizing:border-box;background:#14406b;color:#eaf2fa;padding:38px 28px'>";
- s+=photoHtml(d,148,"50%","4px solid rgba(255,255,255,.85)");
- if(d.contacts.length)s+="<h2 style='"+sideHead+"'>Kontak</h2>"+d.contacts.map(function(c){return "<div style='margin:0 0 7px;overflow-wrap:anywhere'>"+esc(c)+"</div>"}).join("");
- if(d.skills.length)s+="<h2 style='"+sideHead+"'>Keahlian</h2>"+listHtml(d.skills);
- if(d.bahasa.length)s+="<h2 style='"+sideHead+"'>Bahasa</h2>"+listHtml(d.bahasa);
- if(d.sert.length)s+="<h2 style='"+sideHead+"'>Sertifikasi</h2>"+listHtml(d.sert);
- s+="</div><div style='flex:1;box-sizing:border-box;padding:42px 42px 40px'>";
- s+="<h1 style='margin:0;font-size:31px;line-height:1.12;color:#14406b'>"+esc(d.nama)+"</h1>";
- if(d.jabatan)s+="<div style='font-size:15px;font-weight:700;color:#b8860b;letter-spacing:.6px;text-transform:uppercase;margin-top:6px'>"+esc(d.jabatan)+"</div>";
- if(d.ringkasan)s+="<h2 style='"+mainHead+"'>Tentang Saya</h2><p style='margin:0;text-align:justify'>"+esc(d.ringkasan)+"</p>";
- if(d.exp.length){
-  s+="<h2 style='"+mainHead+"'>Pengalaman Kerja</h2>";
-  d.exp.forEach(function(e){
-   s+="<div style='margin:0 0 16px'><div style='font-size:14px;font-weight:700;color:#14406b'>"+esc(e.jabatan)+"</div>"+
-      "<div style='color:#5a6b7a;font-size:12px'>"+[e.perusahaan,e.periode].filter(Boolean).map(esc).join(" · ")+"</div>"+bullets(e.poin)+"</div>";
-  });
- }
- if(d.edu.length){
-  s+="<h2 style='"+mainHead+"'>Pendidikan</h2>";
-  d.edu.forEach(function(e){
-   s+="<div style='margin:0 0 12px'><div style='font-weight:700;color:#14406b'>"+esc(e.jurusan||e.institusi)+"</div>"+
-      "<div style='color:#5a6b7a;font-size:12px'>"+[e.jurusan?e.institusi:"",e.periode].filter(Boolean).map(esc).join(" · ")+"</div>"+
-      (e.keterangan?"<div>"+esc(e.keterangan)+"</div>":"")+"</div>";
-  });
- }
- return s+"</div></div>";
-}
-
-/* --- Template kreatif 2: header gelap elegan + aksen emas --- */
-function cvKreatif2(d){
- var colHead="font-size:12.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#8a5a00;border-bottom:1px solid #e3cf9e;padding-bottom:5px;margin:24px 0 10px";
- var mainHead="font-size:14px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#22252b;border-bottom:2px solid #c99700;padding-bottom:5px;margin:24px 0 12px";
- var s="<div style='box-sizing:border-box;min-height:1123px;background:#fff;color:#2a2d33;font-family:Georgia,'Times New Roman',serif;font-size:12.5px;line-height:1.6'>";
- s+="<div style='display:flex;align-items:center;gap:30px;background:#22252b;color:#f5efe0;padding:36px 48px'>";
- s+="<div style='flex:0 0 auto'>"+photoHtml(d,126,"10px","3px solid #c99700")+"</div>";
- s+="<div style='flex:1;min-width:0'><h1 style='margin:0;font-size:32px;line-height:1.12;font-weight:700'>"+esc(d.nama)+"</h1>";
- if(d.jabatan)s+="<div style='font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#e8c15a;letter-spacing:2px;text-transform:uppercase;margin-top:8px'>"+esc(d.jabatan)+"</div>";
- if(d.contacts.length)s+="<div style='font-family:Arial,sans-serif;font-size:12px;color:#d8d2c2;margin-top:10px;overflow-wrap:anywhere'>"+d.contacts.map(esc).join(" &nbsp;·&nbsp; ")+"</div>";
- s+="</div></div>";
- s+="<div style='display:flex'>";
- s+="<div style='width:238px;flex:0 0 238px;box-sizing:border-box;padding:8px 24px 40px 48px;border-right:1px solid #eee3c8'>";
- if(d.skills.length)s+="<h2 style='"+colHead+"'>Keahlian</h2>"+listHtml(d.skills);
- if(d.bahasa.length)s+="<h2 style='"+colHead+"'>Bahasa</h2>"+listHtml(d.bahasa);
- if(d.sert.length)s+="<h2 style='"+colHead+"'>Sertifikasi</h2>"+listHtml(d.sert);
- s+="</div><div style='flex:1;box-sizing:border-box;padding:8px 48px 40px 34px'>";
- if(d.ringkasan)s+="<h2 style='"+mainHead+"'>Profil</h2><p style='margin:0;text-align:justify'>"+esc(d.ringkasan)+"</p>";
- if(d.exp.length){
-  s+="<h2 style='"+mainHead+"'>Pengalaman Kerja</h2>";
-  d.exp.forEach(function(e){
-   s+="<div style='margin:0 0 16px'><div style='font-size:14.5px;font-weight:700'>"+esc(e.jabatan)+"</div>"+
-      "<div style='font-family:Arial,sans-serif;color:#8a5a00;font-size:12px'>"+[e.perusahaan,e.periode].filter(Boolean).map(esc).join(" · ")+"</div>"+bullets(e.poin)+"</div>";
-  });
- }
- if(d.edu.length){
-  s+="<h2 style='"+mainHead+"'>Pendidikan</h2>";
-  d.edu.forEach(function(e){
-   s+="<div style='margin:0 0 12px'><div style='font-weight:700'>"+esc(e.jurusan||e.institusi)+"</div>"+
-      "<div style='font-family:Arial,sans-serif;color:#8a5a00;font-size:12px'>"+[e.jurusan?e.institusi:"",e.periode].filter(Boolean).map(esc).join(" · ")+"</div>"+
-      (e.keterangan?"<div>"+esc(e.keterangan)+"</div>":"")+"</div>";
-  });
- }
- return s+"</div></div></div>";
-}
-
-function cvHtml(){
- var d=cvData();
- if(cvTpl==="ats1")return cvAts(d,false);
- if(cvTpl==="ats2")return cvAts(d,true);
- if(cvTpl==="kreatif1")return cvKreatif1(d);
- return cvKreatif2(d);
-}
-function cvFit(){
- var wrap=$("cv-preview-wrap"),paper=$("cv-paper");
- if(!wrap.clientWidth)return;
- var scale=Math.min(1,wrap.clientWidth/794);
- paper.style.transform="scale("+scale+")";
- wrap.style.height=(paper.offsetHeight*scale)+"px";
-}
-function cvRender(){
- $("cv-paper").innerHTML=cvHtml();
- requestAnimationFrame(cvFit);
-}
-
-/* Foto: potong persegi + zoom/geser, semua lokal */
-function cvProcessPhoto(){
- if(!cvPhotoImg)return;
- var img=cvPhotoImg,size=600;
- var canvas=document.createElement("canvas");canvas.width=size;canvas.height=size;
- var ctx=canvas.getContext("2d");
- var zoom=Number($("cvf-zoom").value)||1;
- var scale=Math.max(size/img.naturalWidth,size/img.naturalHeight)*zoom;
- var dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
- var dx=(size-dw)/2+(Number($("cvf-posx").value)/100)*Math.max(0,(dw-size)/2);
- var dy=(size-dh)/2+(Number($("cvf-posy").value)/100)*Math.max(0,(dh-size)/2);
- dx=Math.min(0,Math.max(size-dw,dx));dy=Math.min(0,Math.max(size-dh,dy));
- ctx.fillStyle="#fff";ctx.fillRect(0,0,size,size);
- ctx.drawImage(img,dx,dy,dw,dh);
- cvPhoto=canvas.toDataURL("image/jpeg",0.9);
- $("cv-photo-thumb").innerHTML="<img src='"+esc(cvPhoto)+"' alt='Preview foto CV'>";
- cvRender();
-}
-$("cvf-foto").addEventListener("change",function(){
- var f=this.files&&this.files[0];if(!f)return;
- var url=URL.createObjectURL(f),img=new Image();
- img.onload=function(){cvPhotoImg=img;cvProcessPhoto();URL.revokeObjectURL(url);};
- img.onerror=function(){$("cv-status").textContent="Foto gagal dibaca — coba file JPG/PNG lain.";};
- img.src=url;
-});
-["cvf-zoom","cvf-posx","cvf-posy"].forEach(function(id){
- $(id).addEventListener("input",cvProcessPhoto);
-});
-$("cv-photo-remove").addEventListener("click",function(){
- cvPhoto="";cvPhotoImg=null;$("cvf-foto").value="";
- $("cv-photo-thumb").textContent="Belum ada foto";cvRender();
-});
-
-/* Template picker + form live */
-document.querySelectorAll("#cv-tpl-picker button").forEach(function(b){
- b.addEventListener("click",function(){
-  document.querySelectorAll("#cv-tpl-picker button").forEach(function(x){x.setAttribute("aria-pressed","false")});
-  b.setAttribute("aria-pressed","true");cvTpl=b.getAttribute("data-tpl");cvRender();
- });
-});
-$("mod-cv").addEventListener("input",function(e){
- if(e.target.type==="file")return;
- cvRender();
-});
-$("cv-exp-add").addEventListener("click",function(){
- $("cv-exp-list").appendChild(makeEntry("exp",{}));cvRender();
-});
-$("cv-edu-add").addEventListener("click",function(){
- $("cv-edu-list").appendChild(makeEntry("edu",{}));cvRender();
-});
-$("cv-exp-list").appendChild(makeEntry("exp",{jabatan:"Teknisi Maintenance",perusahaan:"PT Contoh Industri, Riau",periode:"2021 — Sekarang",
- poin:"Melakukan preventive maintenance 12 unit mesin produksi sesuai jadwal\nMenurunkan downtime mesin 20% lewat analisa akar masalah\nMendokumentasikan riwayat perbaikan dan kebutuhan sparepart"}));
-$("cv-exp-list").appendChild(makeEntry("exp",{jabatan:"Helper Mekanik",perusahaan:"Bengkel Contoh Teknik",periode:"2019 — 2021",
- poin:"Membantu overhaul pompa dan motor listrik\nMelakukan pengelasan SMAW untuk fabrikasi rangka"}));
-$("cv-edu-list").appendChild(makeEntry("edu",{institusi:"SMK Contoh 1 Pangkalan Kerinci",jurusan:"Teknik Pemesinan",periode:"2016 — 2019",keterangan:"Lulus dengan nilai rata-rata 85"}));
-
-/* Download DOC / PDF (print) / PNG */
-$("cv-dl-doc").addEventListener("click",function(){
- var html="<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>"+
-  "<head><meta charset='utf-8'><title>"+esc(cvFileBase())+"</title>"+
-  "<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]-->"+
-  "<style>@page{size:A4;margin:0}body{margin:0}</style></head><body>"+
-  "<div style='width:210mm'>"+cvHtml()+"</div></body></html>";
- downloadBlob(new Blob(["\ufeff",html],{type:"application/msword"}),cvFileBase()+".doc");
- $("cv-status").textContent="DOC terunduh — bisa dibuka & diedit di Microsoft Word / LibreOffice.";
-});
-function renderCvCanvas(scale){
- return new Promise(function(resolve,reject){
-  var paper=$("cv-paper"),w=794,h=Math.max(1123,paper.offsetHeight);
-  var clone=paper.cloneNode(true);
-  clone.setAttribute("xmlns","http://www.w3.org/1999/xhtml");
-  clone.style.transform="none";clone.style.width=w+"px";
-  var xhtml=new XMLSerializer().serializeToString(clone);
-  var svg="<svg xmlns='http://www.w3.org/2000/svg' width='"+w+"' height='"+h+"'>"+
-   "<foreignObject width='100%' height='100%'>"+xhtml+"</foreignObject></svg>";
-  var img=new Image();
-  img.onload=function(){
-   var canvas=document.createElement("canvas");
-   canvas.width=w*scale;canvas.height=h*scale;
-   var ctx=canvas.getContext("2d");
-   ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
-   ctx.drawImage(img,0,0,canvas.width,canvas.height);
-   resolve(canvas);
-  };
-  img.onerror=function(){reject(new Error("render gagal"));};
-  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
- });
-}
-function canvasJpegBytes(canvas){
- return new Promise(function(resolve){
-  canvas.toBlob(function(blob){
-   if(!blob){resolve(null);return;}
-   blob.arrayBuffer().then(function(buf){resolve(new Uint8Array(buf));});
-  },"image/jpeg",0.92);
- });
-}
-/* Lapisan teks tak-terlihat agar PDF bisa diseleksi & dibaca ATS */
-function pdfTextLines(){
- var d=cvData(),lines=[];
- function wrap(text){
-  var words=String(text||"").split(/\s+/).filter(Boolean),cur="";
-  words.forEach(function(w){
-   if((cur+" "+w).trim().length>95){if(cur)lines.push(cur);cur=w;}
-   else cur=(cur+" "+w).trim();
-  });
-  if(cur)lines.push(cur);
- }
- lines.push(d.nama);if(d.jabatan)lines.push(d.jabatan);
- if(d.contacts.length)lines.push(d.contacts.join(" | "));
- if(d.ringkasan){lines.push("Professional Summary");wrap(d.ringkasan);}
- if(d.exp.length){lines.push("Work Experience");
-  d.exp.forEach(function(e){
-   lines.push([e.jabatan,e.perusahaan,e.periode].filter(Boolean).join(" - "));
-   String(e.poin||"").split("\n").forEach(function(pt){if(pt.trim())wrap("- "+pt.trim());});
-  });}
- if(d.edu.length){lines.push("Education");
-  d.edu.forEach(function(e){
-   lines.push([e.jurusan,e.institusi,e.periode,e.keterangan].filter(Boolean).join(" - "));
-  });}
- if(d.skills.length){lines.push("Skills");wrap(d.skills.join(", "));}
- if(d.sert.length){lines.push("Certifications");d.sert.forEach(wrap);}
- if(d.bahasa.length){lines.push("Languages");d.bahasa.forEach(wrap);}
- return lines;
-}
-function pdfEscape(str){
- return String(str).replace(/[\u2013\u2014]/g,"-").replace(/[\u00b7\u2022]/g,"-")
-  .replace(/[^\x20-\x7E\xA0-\xFF]/g,"")
-  .replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
-}
-/* PDF A4 sungguhan: tiap halaman = gambar JPEG render CV (595x842 pt) + lapisan teks */
-async function cvToPdfBlob(){
- var scale=2,full=await renderCvCanvas(scale);
- var pageH=1123*scale,textLines=pdfTextLines(),linesPerPage=52;
- var pages=Math.max(1,Math.ceil(full.height/pageH),Math.ceil(textLines.length/linesPerPage));
- var enc=new TextEncoder(),chunks=[],offsets=[],pos=0;
- function push(bytes){chunks.push(bytes);pos+=bytes.length;}
- function pushStr(str){push(enc.encode(str));}
- function obj(num,bodyBytes){
-  offsets[num]=pos;pushStr(num+" 0 obj\n");push(bodyBytes);pushStr("\nendobj\n");
- }
- pushStr("%PDF-1.4\n");
- var pageNums=[],imgNums=[];
- for(var i=0;i<pages;i++){pageNums.push(3+i*2);imgNums.push(4+i*2);}
- obj(1,enc.encode("<< /Type /Catalog /Pages 2 0 R >>"));
- obj(2,enc.encode("<< /Type /Pages /Kids ["+pageNums.map(function(n){return n+" 0 R"}).join(" ")+"] /Count "+pages+" >>"));
- for(var pg=0;pg<pages;pg++){
-  var slice=document.createElement("canvas");
-  slice.width=full.width;slice.height=Math.max(1,Math.min(pageH,full.height-pg*pageH));
-  var sctx=slice.getContext("2d");
-  sctx.fillStyle="#fff";sctx.fillRect(0,0,slice.width,slice.height);
-  sctx.drawImage(full,0,pg*pageH,full.width,slice.height,0,0,slice.width,slice.height);
-  var jpeg=await canvasJpegBytes(slice);
-  if(!jpeg)throw new Error("gagal membuat halaman PDF");
-  var drawH=842*slice.height/pageH;
-  var content="q 595 0 0 "+drawH.toFixed(2)+" 0 "+(842-drawH).toFixed(2)+" cm /Im"+pg+" Do Q";
-  var pageLines=textLines.slice(pg*linesPerPage,(pg+1)*linesPerPage);
-  if(pageLines.length){
-   content+="\nBT /F1 11 Tf 3 Tr 48 800 Td "+
-    pageLines.map(function(l){return "("+pdfEscape(l)+") Tj 0 -14 Td"}).join(" ")+" ET";
-  }
-  var contentNum=3+pages*2+pg;
-  obj(pageNums[pg],enc.encode("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "+
-   "/Resources << /XObject << /Im"+pg+" "+imgNums[pg]+" 0 R >> "+
-   "/Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> >> >> "+
-   "/Contents "+contentNum+" 0 R >>"));
-  offsets[imgNums[pg]]=pos;
-  pushStr(imgNums[pg]+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+slice.width+
-   " /Height "+slice.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpeg.length+" >>\nstream\n");
-  push(jpeg);pushStr("\nendstream\nendobj\n");
-  var contentBytes=enc.encode(content);
-  obj(contentNum,enc.encode("<< /Length "+contentBytes.length+" >>\nstream\n"+content+"\nendstream"));
- }
- var total=3+pages*3,xrefPos=pos;
- var xref="xref\n0 "+total+"\n0000000000 65535 f \n";
- for(var n=1;n<total;n++)xref+=String(offsets[n]).padStart(10,"0")+" 00000 n \n";
- pushStr(xref+"trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xrefPos+"\n%%EOF");
- return new Blob(chunks,{type:"application/pdf"});
-}
-$("cv-dl-pdf").addEventListener("click",async function(){
- $("cv-status").textContent="Membuat PDF…";
- try{
-  var blob=await cvToPdfBlob();
-  downloadBlob(blob,cvFileBase()+".pdf");
-  $("cv-status").textContent="PDF A4 terunduh — teksnya bisa diseleksi & dibaca ATS.";
- }catch(e){
-  $("cv-status").textContent="PDF gagal dibuat di browser ini — gunakan DOC/PNG atau Ctrl+P.";
- }
-});
-$("cv-dl-png").addEventListener("click",async function(){
- try{
-  var canvas=await renderCvCanvas(2);
-  canvas.toBlob(function(blob){
-   if(!blob){$("cv-status").textContent="PNG gagal dibuat di browser ini — gunakan PDF/DOC.";return;}
-   downloadBlob(blob,cvFileBase()+".png");
-   $("cv-status").textContent="PNG terunduh ("+canvas.width+"×"+canvas.height+" px).";
-  },"image/png");
- }catch(e){
-  $("cv-status").textContent="PNG gagal dibuat di browser ini — gunakan PDF/DOC.";
- }
-});
-/* Print stylesheet aktif hanya saat modul CV dibuka (Ctrl+P dari browser) */
-document.querySelectorAll("#menu button").forEach(function(b){
- b.addEventListener("click",function(){
-  document.body.classList.toggle("print-cv",b.getAttribute("data-mod")==="cv");
-  if(b.getAttribute("data-mod")==="cv")setTimeout(cvFit,50);
- });
-});
-
-/* Draft JSON (file milik pengguna, tanpa penyimpanan server) */
-$("cv-draft-save").addEventListener("click",function(){
- var draft={app:"gabut-ers-cv",tpl:cvTpl,photo:cvPhoto,
-  nama:$("cvf-nama").value,jabatan:$("cvf-jabatan").value,hp:$("cvf-hp").value,
-  email:$("cvf-email").value,kota:$("cvf-kota").value,linkedin:$("cvf-linkedin").value,
-  ringkasan:$("cvf-ringkasan").value,skill:$("cvf-skill").value,
-  sertifikasi:$("cvf-sertifikasi").value,bahasa:$("cvf-bahasa").value,
-  exp:readEntries("cv-exp-list"),edu:readEntries("cv-edu-list")};
- downloadBlob(new Blob([JSON.stringify(draft,null,2)],{type:"application/json"}),cvFileBase()+"_draft.json");
- $("cv-draft-status").textContent="Draft tersimpan sebagai file JSON di perangkatmu.";
-});
-$("cv-draft-file").addEventListener("change",function(){
- var f=this.files&&this.files[0];if(!f)return;
- f.text().then(function(txt){
-  var d=JSON.parse(txt);
-  if(d.app!=="gabut-ers-cv")throw new Error("bukan draft");
-  $("cvf-nama").value=d.nama||"";$("cvf-jabatan").value=d.jabatan||"";
-  $("cvf-hp").value=d.hp||"";$("cvf-email").value=d.email||"";
-  $("cvf-kota").value=d.kota||"";$("cvf-linkedin").value=d.linkedin||"";
-  $("cvf-ringkasan").value=d.ringkasan||"";$("cvf-skill").value=d.skill||"";
-  $("cvf-sertifikasi").value=d.sertifikasi||"";$("cvf-bahasa").value=d.bahasa||"";
-  $("cv-exp-list").innerHTML="";(d.exp||[]).forEach(function(e){$("cv-exp-list").appendChild(makeEntry("exp",e));});
-  $("cv-edu-list").innerHTML="";(d.edu||[]).forEach(function(e){$("cv-edu-list").appendChild(makeEntry("edu",e));});
-  cvPhoto=(typeof d.photo==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(d.photo))?d.photo:"";
-  if(cvPhoto){
-   $("cv-photo-thumb").innerHTML="<img src='"+esc(cvPhoto)+"' alt='Preview foto CV'>";
-   var img=new Image();img.onload=function(){cvPhotoImg=img;};img.src=cvPhoto;
-  }else{$("cv-photo-thumb").textContent="Belum ada foto";}
-  var btn=document.querySelector("#cv-tpl-picker button[data-tpl='"+(d.tpl||"ats1")+"']");
-  if(btn)btn.click();else cvRender();
-  $("cv-draft-status").textContent="Draft dimuat. Selamat melanjutkan!";
- }).catch(function(){
-  $("cv-draft-status").textContent="File itu bukan draft CV GABUT'ers yang valid.";
- });
- this.value="";
-});
-window.addEventListener("resize",cvFit);
-cvRender();
-
-
-/* ---------- 11. Compress File: gambar + ZIP lokal ---------- */
+/* ---------- 10. Compress File: gambar + ZIP lokal ---------- */
 function fmtBytes(n){
  if(n<1024)return n+" B";
  if(n<1024*1024)return fmt(n/1024,1)+" KB";
@@ -2653,9 +2071,14 @@ $("cmp-zip-go").addEventListener("click",async function(){
 var MODULE_HASH={"konversi":"konversi","baja":"baja","pipa":"pipa","ut":"ut",
  "geometri":"geometri","periodik":"periodik","luaspipa":"luaspipa",
  "kalkulator":"kalkulator","nge-cek-baut":"bolt","bolt":"bolt",
- "buat-cv":"cv","cv":"cv","compress-file":"compress","compress":"compress"};
+ "compress-file":"compress","compress":"compress"};
 function openModuleFromHash(){
  var key=String(location.hash||"").replace(/^#/,"").toLowerCase();
+ if(key==="buat-cv"||key==="cv"){
+  var moved=$("cv-moved");moved.hidden=false;
+  moved.scrollIntoView({block:"start",behavior:"smooth"});
+  return true;
+ }
  var mod=MODULE_HASH[key];
  if(!mod)return false;
  var btn=document.querySelector("#menu button[data-mod='"+mod+"']");
