@@ -111,45 +111,161 @@
         padding:1px 8px; font-family:"Barlow Condensed",sans-serif; font-weight:700; color:var(--ink); font-size:14px;
       }
 
-      /* ---------- MENU UTAMA: ETALASE, TOMBOL BERCAHAYA, PITA TEKS ---------- */
-      .showcase{display:flex; justify-content:center; align-items:flex-end; flex-wrap:wrap; gap:0 4px; margin:16px auto 0; max-width:800px}
-      .show-fig{margin:0; text-align:center; animation:figIn .5s cubic-bezier(.2,1.2,.4,1) both}
-      .show-fig canvas{display:block; margin:0 auto; width:clamp(80px,16.5vw,116px); height:auto}
-      .show-fig figcaption{
-        font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:1.2px; font-size:13.5px;
-        text-transform:uppercase; color:var(--ink); margin-top:-4px; text-shadow:0 2px 8px #000;
+      /* ---------- MENU UTAMA: SLIDE KARAKTER + TAB GAME/TOOLS ---------- */
+      .char-carousel{max-width:620px; margin:18px auto 2px; position:relative}
+      .char-viewport{
+        overflow:hidden; border:1px solid var(--line); border-radius:20px; touch-action:pan-y;
+        background:
+          radial-gradient(420px 200px at 50% 108%, rgba(255,138,0,.20), transparent 65%),
+          radial-gradient(300px 340px at 50% -90px, rgba(255,216,130,.14), transparent 70%),
+          linear-gradient(180deg, rgba(29,35,46,.72), rgba(11,14,20,.82));
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 16px 36px rgba(0,0,0,.45);
+        cursor:grab;
       }
-      @keyframes figIn{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
-      #screen-title .menu .btn{
-        position:relative; overflow:hidden;
-        box-shadow:0 5px 0 #8a4d00, 0 0 0 1px rgba(255,205,90,.45), 0 12px 26px rgba(0,0,0,.5), 0 0 20px rgba(255,150,20,.20);
-        animation:btnIn .5s cubic-bezier(.2,1.25,.4,1) both;
+      .char-viewport:active{cursor:grabbing}
+      .char-viewport:focus-visible{outline:2px solid var(--amber); outline-offset:3px}
+      .char-track{display:flex; transition:transform .48s cubic-bezier(.25,.9,.3,1); will-change:transform}
+      .char-slide{flex:0 0 50%; margin:0; padding:14px 6px 12px; text-align:center; min-width:0}
+      @media (max-width:640px){ .char-slide{flex-basis:100%} }
+      .char-slide canvas{display:block; margin:0 auto; width:clamp(150px,40vw,190px); height:auto; pointer-events:none}
+      .char-slide figcaption{margin-top:2px; padding:0 8px}
+      .char-name{
+        display:block; font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:1.4px;
+        font-size:clamp(19px,4.6vw,23px); text-transform:uppercase; color:var(--ink); text-shadow:0 2px 10px #000;
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
       }
-      #screen-title .menu .btn:nth-child(1){animation-delay:.15s}
-      #screen-title .menu .btn:nth-child(2){animation-delay:.25s}
-      #screen-title .menu .btn:nth-child(3){animation-delay:.35s}
-      #screen-title .menu .btn:nth-child(4){animation-delay:.45s}
-      #screen-title .menu .btn:nth-child(5){animation-delay:.55s}
-      #screen-title .menu .btn:nth-child(6){animation-delay:.65s}
-      #screen-title .menu .btn:nth-child(7){animation-delay:.75s}
-      #screen-title .menu .btn:nth-child(8){animation-delay:.85s}
-      #screen-title .menu .btn:nth-child(9){animation-delay:.95s}
-      #screen-title .menu .btn:nth-child(10){animation-delay:1.05s}
-      #screen-title .menu .btn.secondary{box-shadow:0 5px 0 #0c1017, 0 0 0 1px rgba(140,180,255,.30), 0 12px 26px rgba(0,0,0,.45), 0 0 16px rgba(80,140,255,.14)}
-      #screen-title .menu .btn:hover{
-        transform:translateY(-2px);
-        box-shadow:0 7px 0 #8a4d00, 0 0 0 1px rgba(255,220,130,.85), 0 16px 30px rgba(0,0,0,.5), 0 0 32px rgba(255,160,30,.5);
+      .char-slide.boss-slide .char-name{color:#a5f7ff; text-shadow:0 0 10px rgba(0,229,255,.9), 0 0 24px rgba(255,47,214,.55)}
+      .char-meta{
+        display:block; margin-top:1px; font-family:"Barlow Condensed",sans-serif; font-weight:600; letter-spacing:1.6px;
+        font-size:13.5px; text-transform:uppercase; color:var(--amber);
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
       }
-      #screen-title .menu .btn.secondary:hover{box-shadow:0 7px 0 #0c1017, 0 0 0 1px rgba(170,205,255,.75), 0 16px 30px rgba(0,0,0,.5), 0 0 28px rgba(90,150,255,.4)}
-      #screen-title .menu .btn:active{transform:translateY(4px); box-shadow:0 1px 0 #8a4d00, 0 0 0 1px rgba(255,205,90,.45), 0 4px 12px rgba(0,0,0,.5)}
-      #screen-title .menu .btn.secondary:active{box-shadow:0 1px 0 #0c1017, 0 0 0 1px rgba(140,180,255,.30), 0 4px 12px rgba(0,0,0,.5)}
-      #screen-title .menu .btn::after{
-        content:""; position:absolute; top:0; bottom:0; width:55px; left:-90px; pointer-events:none;
-        background:linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent);
+      .char-arrow{
+        position:absolute; top:42%; transform:translateY(-50%); z-index:3;
+        width:46px; height:46px; min-height:46px; border-radius:50%; padding:0;
+        border:2px solid rgba(255,205,90,.55); background:rgba(13,17,24,.88); color:var(--amber);
+        font-size:26px; font-weight:700; line-height:1;
+        box-shadow:0 8px 20px rgba(0,0,0,.55), 0 0 14px rgba(255,150,20,.22);
+        transition:transform .12s, background .15s, color .15s;
+      }
+      .char-arrow:hover{background:var(--amber); color:#241300; transform:translateY(-50%) scale(1.08)}
+      .char-arrow:active{transform:translateY(-50%) scale(.96)}
+      .char-arrow.prev{left:-8px}
+      .char-arrow.next{right:-8px}
+      @media (max-width:640px){ .char-arrow.prev{left:6px} .char-arrow.next{right:6px} }
+      .char-dots{display:flex; justify-content:center; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap}
+      .char-dot{
+        width:11px; height:11px; min-height:11px; border-radius:99px; padding:0;
+        border:1.5px solid rgba(255,205,90,.6); background:transparent;
+        transition:width .25s, background .25s;
+      }
+      .char-dot.on{width:30px; background:var(--amber); box-shadow:0 0 10px rgba(255,160,30,.65)}
+      .char-count{
+        font-family:"Barlow Condensed",sans-serif; font-weight:600; letter-spacing:2px; font-size:13.5px;
+        color:var(--muted); margin-left:4px;
+      }
+      .char-hint{text-align:center; color:var(--muted); font-size:13.5px; margin:7px 0 0; letter-spacing:.4px}
+
+      /* tab kategori */
+      .menu-tabs{
+        display:grid; grid-template-columns:1fr 1fr; gap:6px; max-width:760px; margin:22px auto 0;
+        background:rgba(9,12,17,.72); border:1px solid var(--line); border-radius:18px; padding:6px;
+        box-shadow:inset 0 2px 10px rgba(0,0,0,.5);
+      }
+      .menu-tab{
+        border:2px solid transparent; border-radius:13px; padding:12px 10px; background:transparent; color:var(--muted);
+        font-family:"Barlow Condensed",sans-serif; font-size:clamp(19px,4.8vw,24px); font-weight:700;
+        letter-spacing:1.6px; text-transform:uppercase; transition:background .2s, color .2s, box-shadow .2s, transform .12s;
+      }
+      .menu-tab:hover{color:var(--ink)}
+      .menu-tab[aria-selected="true"]{
+        background:linear-gradient(180deg, var(--amber), var(--amber2)); color:#241300;
+        box-shadow:0 4px 0 #8a4d00, 0 10px 24px rgba(255,140,0,.28);
+      }
+      .menu-tab:active{transform:translateY(2px)}
+      .menu-panel{max-width:760px; margin:16px auto 0; text-align:left}
+      .menu-panel[hidden]{display:none}
+      .menu-panel:not([hidden]){animation:panelIn .38s cubic-bezier(.2,1.15,.4,1) both}
+      @keyframes panelIn{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+      .menu-sec{
+        font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:2.4px; font-size:16px;
+        text-transform:uppercase; color:var(--muted); margin:22px 2px 10px;
+        display:flex; align-items:center; gap:12px;
+      }
+      .menu-sec::after{content:""; flex:1; height:1px; background:linear-gradient(90deg, var(--line), transparent)}
+
+      /* CTA utama fighting */
+      .main-cta{
+        display:grid; grid-template-columns:1fr 1.15fr; gap:16px; align-items:center;
+        border:2px solid rgba(255,205,90,.55); border-radius:20px; padding:18px;
+        background:
+          radial-gradient(360px 190px at 12% 0%, rgba(255,176,32,.20), transparent 65%),
+          linear-gradient(160deg, #2a2113, #171c24 62%);
+        box-shadow:0 18px 40px rgba(0,0,0,.5), 0 0 26px rgba(255,150,20,.16);
+      }
+      .main-cta h2{
+        font-family:"Bungee",cursive; font-weight:400; font-size:clamp(24px,5.4vw,34px); line-height:1.08; margin:0;
+        color:var(--amber); text-shadow:0 3px 0 rgba(122,45,0,.9), 0 10px 24px rgba(255,122,0,.35);
+      }
+      .main-cta p{margin:8px 0 0; color:var(--muted); line-height:1.5; font-size:15.5px}
+      .main-cta-btns{display:flex; flex-direction:column; gap:11px}
+      .btn-play{
+        position:relative; overflow:hidden; width:100%;
+        font-size:clamp(23px,5.6vw,29px); padding:17px 18px; border-radius:16px;
+        box-shadow:0 6px 0 #8a4d00, 0 0 0 1px rgba(255,220,130,.6), 0 16px 32px rgba(0,0,0,.5), 0 0 30px rgba(255,150,20,.42);
+        animation:playPulse 2.2s ease-in-out infinite;
+      }
+      @keyframes playPulse{0%,100%{filter:brightness(1)} 50%{filter:brightness(1.09)}}
+      .btn-play::after{
+        content:""; position:absolute; top:0; bottom:0; width:60px; left:-100px; pointer-events:none;
+        background:linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent);
         transform:skewX(-18deg); transition:left .45s ease;
       }
-      #screen-title .menu .btn:hover::after{left:calc(100% + 40px)}
-      @keyframes btnIn{from{opacity:0; transform:translateY(18px) scale(.95)} to{opacity:1; transform:none}}
+      .btn-play:hover::after{left:calc(100% + 50px)}
+      .btn-play:active{transform:translateY(5px); box-shadow:0 1px 0 #8a4d00, 0 6px 16px rgba(0,0,0,.5)}
+      @media (max-width:640px){ .main-cta{grid-template-columns:1fr; text-align:center} .main-cta p{margin-top:6px} }
+
+      /* kartu menu berikon */
+      .menu-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:12px}
+      .menu-card{
+        position:relative; overflow:hidden; display:flex; align-items:center; gap:13px;
+        border:2px solid var(--line); border-radius:16px; padding:14px 15px; min-height:74px;
+        background:linear-gradient(180deg, var(--panel2), var(--panel)); color:var(--ink);
+        text-decoration:none; text-align:left; width:100%;
+        box-shadow:0 10px 24px rgba(0,0,0,.4);
+        transition:transform .14s, border-color .14s, box-shadow .14s;
+        animation:btnIn .5s cubic-bezier(.2,1.25,.4,1) both;
+      }
+      .menu-grid .menu-card:nth-child(2){animation-delay:.06s}
+      .menu-grid .menu-card:nth-child(3){animation-delay:.12s}
+      .menu-grid .menu-card:nth-child(4){animation-delay:.18s}
+      .menu-grid .menu-card:nth-child(5){animation-delay:.24s}
+      .menu-grid .menu-card:nth-child(6){animation-delay:.30s}
+      .menu-card:hover{
+        transform:translateY(-3px); border-color:var(--amber);
+        box-shadow:0 16px 32px rgba(0,0,0,.5), 0 0 22px rgba(255,150,20,.28);
+      }
+      .menu-card:active{transform:translateY(1px)}
+      .menu-card .mc-icon{
+        flex:0 0 auto; width:50px; height:50px; border-radius:14px; font-size:27px; line-height:1;
+        display:flex; align-items:center; justify-content:center;
+        background:rgba(255,176,32,.13); border:1px solid rgba(255,205,90,.35);
+      }
+      .menu-card .mc-text{min-width:0}
+      .menu-card .mc-title{
+        display:block; font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:.8px;
+        font-size:19.5px; line-height:1.14; text-transform:uppercase;
+      }
+      .menu-card .mc-sub{display:block; margin-top:3px; color:var(--muted); font-size:13.5px; line-height:1.35}
+      .menu-card.featured{border-color:rgba(255,205,90,.75); background:linear-gradient(160deg,#2c2210,#1d232e 65%)}
+      .mc-badge{
+        position:absolute; top:9px; right:10px; background:var(--red); color:#fff;
+        font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:11.5px; letter-spacing:1.6px;
+        border-radius:6px; padding:2px 8px; box-shadow:0 4px 12px rgba(230,57,70,.5);
+      }
+      .fight-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(158px,1fr)); gap:11px}
+      .fight-row .btn{width:100%; font-size:18.5px; padding:12px 10px}
+      @keyframes btnIn{from{opacity:0; transform:translateY(18px) scale(.96)} to{opacity:1; transform:none}}
       .ticker{margin:24px -10px -8px; border-top:1px solid rgba(255,176,32,.28); background:rgba(0,0,0,.30); overflow:hidden; padding:8px 0 9px}
       .ticker-track{display:flex; width:max-content; animation:tickMove 28s linear infinite}
       .ticker-track span{
@@ -159,7 +275,8 @@
       @keyframes tickMove{to{transform:translateX(-50%)}}
       @media (prefers-reduced-motion: reduce){
         .game-title, .game-title-in, .title-box::before, .title-box::after, .ticker-track,
-        #screen-title .menu .btn, .show-fig{animation:none !important}
+        .menu-card, .btn-play, .menu-panel:not([hidden]){animation:none !important}
+        .char-track{transition:none}
       }
 
       /* ---------- SELECT ---------- */
@@ -388,14 +505,6 @@
       }
       .rules-link:hover{color:#7fd0ff}
 
-      /* ---------- PANEL GAME LAINNYA ---------- */
-      .game-links{display:flex; flex-direction:column; gap:12px; margin-top:16px}
-      .game-links a.btn{display:block; margin:0; text-decoration:none; text-align:center}
-      .game-links a.btn .gl-sub{
-        display:block; margin-top:2px; font-family:"Barlow Condensed",sans-serif; font-weight:600;
-        letter-spacing:1.5px; font-size:13.5px; text-transform:uppercase; opacity:.85;
-      }
-
       /* ---------- KODE AKSES / MODE ADMIN ---------- */
       .admin-row{display:flex; justify-content:center; align-items:center; gap:10px; margin-top:16px; flex-wrap:wrap}
       .admin-badge{
@@ -451,31 +560,70 @@
             <span class="chip" id="chip-count">👥 5 Petarung</span>
             <span class="chip">⏱️ 60 detik / ronde</span>
           </div>
-          <div class="showcase" id="showcase" aria-hidden="true"></div>
-          <div class="menu">
-            <button class="btn" id="btn-mode-1p">▶ &nbsp;1 Pemain vs Komputer</button>
-            <button class="btn" id="btn-mode-2p">👥 &nbsp;2 Pemain — 1 Keyboard</button>
-            <button class="btn secondary" id="btn-create-title">🛠 &nbsp;Buat Karakter</button>
-            <button class="btn secondary" id="btn-howto">❓ &nbsp;Cara Bermain</button>
-            <button class="btn secondary" id="btn-rules">📜 &nbsp;Aturan</button>
-            <button class="btn secondary" id="btn-video-scene">🎬 &nbsp;Video Scene</button>
-            <button class="btn secondary" id="btn-games">🎮 &nbsp;Game Lainnya</button>
-            <a class="btn secondary" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/tool.html" target="_blank" rel="noopener" style="display:block; text-decoration:none; text-align:center">🧰 &nbsp;GABUT'ERS TOOL</a>
-            <a class="btn secondary" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/tool.html#nge-cek-baut" target="_blank" rel="noopener" style="display:block; text-decoration:none; text-align:center; font-size:19px; line-height:1.15">🔩 &nbsp;GABUT'ERS NGE CEK BAUT, KUNCI &amp; TORSI</a>
-            <a class="btn secondary" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/cv.html" target="_blank" rel="noopener" style="display:block; text-decoration:none; text-align:center; font-size:19px; line-height:1.15">📄 &nbsp;GABUT'ERS BUAT CV, INGFOKAN LOKER</a>
-            <a class="btn secondary" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/martarombo.html" target="_blank" rel="noopener" style="display:block; text-decoration:none; text-align:center; font-size:19px; line-height:1.15">🌿 &nbsp;MARTAROMBO</a>
+          <div class="char-carousel" id="char-carousel">
+            <div class="char-viewport" id="showcase" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Slide petarung — geser atau pakai tombol panah untuk melihat petarung lain">
+              <div class="char-track" id="char-track"></div>
+            </div>
+            <button class="char-arrow prev" id="char-prev" type="button" aria-label="Petarung sebelumnya">‹</button>
+            <button class="char-arrow next" id="char-next" type="button" aria-label="Petarung berikutnya">›</button>
+            <div class="char-dots" id="char-dots"></div>
+            <p class="char-hint">👆 Geser untuk melihat petarung lainnya</p>
+          </div>
+
+          <div class="menu-tabs" role="tablist" aria-label="Kategori menu utama">
+            <button class="menu-tab" id="tab-game" type="button" role="tab" aria-selected="true" aria-controls="panel-game">🎮 &nbsp;Game</button>
+            <button class="menu-tab" id="tab-tools" type="button" role="tab" aria-selected="false" aria-controls="panel-tools" tabindex="-1">🧰 &nbsp;Tools &amp; Lainnya</button>
+          </div>
+
+          <div class="menu-panel" id="panel-game" role="tabpanel" aria-labelledby="tab-game">
+            <div class="main-cta">
+              <div>
+                <h2>⚔️ MAIN<br />FIGHTING</h2>
+                <p>Arena Bengkel, best of 3 ronde. Pilih petarungmu, kuasai Skill 1, 2 &amp; 3, dan jadilah juara Sungai Baung!</p>
+              </div>
+              <div class="main-cta-btns">
+                <button class="btn btn-play" id="btn-mode-1p">▶ &nbsp;Main — 1 Pemain vs Komputer</button>
+                <button class="btn secondary" id="btn-mode-2p">👥 &nbsp;2 Pemain — 1 Keyboard</button>
+              </div>
+            </div>
+
+            <h3 class="menu-sec">🎮 Game Lainnya</h3>
+            <div class="menu-grid">
+              <a class="menu-card featured" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/arcade.html" target="_blank" rel="noopener"><span class="mc-badge">BARU</span><span class="mc-icon" aria-hidden="true">🕹️</span><span class="mc-text"><span class="mc-title">GABUT'ers Arcade</span><span class="mc-sub">Koleksi game arcade seru dalam satu tempat</span></span></a>
+              <a class="menu-card" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/downhill.html" target="_blank" rel="noopener"><span class="mc-icon" aria-hidden="true">🚵</span><span class="mc-text"><span class="mc-title">GABUT Downhill</span><span class="mc-sub">Game downhill tampak samping</span></span></a>
+              <a class="menu-card" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/kabur.html" target="_blank" rel="noopener"><span class="mc-icon" aria-hidden="true">🏃</span><span class="mc-text"><span class="mc-title">GABUT'ers Sungai Baung Kabur</span><span class="mc-sub">Runner kamera belakang</span></span></a>
+              <a class="menu-card" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/chipping.html" target="_blank" rel="noopener"><span class="mc-icon" aria-hidden="true">🏗️</span><span class="mc-text"><span class="mc-title">GABUT'ERS Naik Gaji</span><span class="mc-sub">Game konstruksi chipping line — Shutdown × Punchlist</span></span></a>
+              <a class="menu-card" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/hub.html" target="_blank" rel="noopener"><span class="mc-icon" aria-hidden="true">🎮</span><span class="mc-text"><span class="mc-title">Pusat Game GABUT'ers</span><span class="mc-sub">Halaman hub semua game</span></span></a>
+            </div>
+
+            <h3 class="menu-sec">🥊 Seputar Fighting</h3>
+            <div class="fight-row">
+              <button class="btn secondary" id="btn-create-title">🛠 &nbsp;Buat Karakter</button>
+              <button class="btn secondary" id="btn-howto">❓ &nbsp;Cara Bermain</button>
+              <button class="btn secondary" id="btn-rules">📜 &nbsp;Aturan</button>
+              <button class="btn secondary" id="btn-video-scene">🎬 &nbsp;Video Scene</button>
+            </div>
+            <div class="howto" id="howto-box">
+              <h3>CARA BERMAIN</h3>
+              <p><b>Pemain 1:</b> <kbd>A</kbd>/<kbd>D</kbd> bergerak &bull; <kbd>W</kbd> lompat &bull; <kbd>S</kbd> tangkis &bull; <kbd>J</kbd> Skill 1 &bull; <kbd>K</kbd> Skill 2 &bull; <kbd>L</kbd> Skill 3.</p>
+              <p><b>Pemain 2:</b> <kbd>←</kbd>/<kbd>→</kbd> bergerak &bull; <kbd>↑</kbd> lompat &bull; <kbd>↓</kbd> tangkis &bull; <kbd>,</kbd> Skill 1 &bull; <kbd>.</kbd> Skill 2 &bull; <kbd>/</kbd> Skill 3.</p>
+              <p>Bar <b style="color:var(--energy)">energi biru</b> terisi saat menyerang dan terkena pukulan. Skill 3 (jurus spesial) hanya bisa dipakai saat energi <b>PENUH</b>. Tangkis mengurangi sebagian besar kerusakan. Menangkan 2 dari 3 ronde untuk jadi juara. Di HP, tombol sentuh muncul otomatis saat bertarung.</p>
+            </div>
+          </div>
+
+          <div class="menu-panel" id="panel-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
+            <div class="menu-grid">
+              <a class="menu-card" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/tool.html" target="_blank" rel="noopener"><span class="mc-icon" aria-hidden="true">🧰</span><span class="mc-text"><span class="mc-title">GABUT'ERS Tool</span><span class="mc-sub">Kumpulan alat bantu praktis GABUT'ers</span></span></a>
+              <a class="menu-card" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/tool.html#nge-cek-baut" target="_blank" rel="noopener"><span class="mc-icon" aria-hidden="true">🔩</span><span class="mc-text"><span class="mc-title">GABUT'ERS Nge Cek Baut, Kunci &amp; Torsi</span><span class="mc-sub">Cek ukuran baut, kunci, dan torsi pengencangan</span></span></a>
+              <a class="menu-card" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/cv.html" target="_blank" rel="noopener"><span class="mc-icon" aria-hidden="true">📄</span><span class="mc-text"><span class="mc-title">GABUT'ERS Buat CV, Ingfokan Loker</span><span class="mc-sub">Bikin CV rapi dan lihat info lowongan kerja</span></span></a>
+              <a class="menu-card" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/martarombo.html" target="_blank" rel="noopener"><span class="mc-icon" aria-hidden="true">🌿</span><span class="mc-text"><span class="mc-title">Martarombo</span><span class="mc-sub">Cek panggilan keluarga Batak — amangboru, nantulang, apara, dan lainnya</span></span></a>
+            </div>
           </div>
           <div class="admin-row">
             <button class="btn secondary small" id="btn-access" type="button">🔑 &nbsp;Kode Akses</button>
             <span class="admin-badge" id="admin-badge" hidden>🛡 MODE ADMIN AKTIF <button type="button" id="btn-admin-exit">Keluar Mode Admin</button></span>
           </div>
           <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>Siap bertarung? ✦ Pilih petarungmu ✦ Kuasai Skill 1, 2 &amp; 3 ✦ Tangkis dengan perisai energi ✦ Menangkan 2 dari 3 ronde ✦ Buat karaktermu sendiri ✦&nbsp;</span><span>Siap bertarung? ✦ Pilih petarungmu ✦ Kuasai Skill 1, 2 &amp; 3 ✦ Tangkis dengan perisai energi ✦ Menangkan 2 dari 3 ronde ✦ Buat karaktermu sendiri ✦&nbsp;</span></div></div>
-          <div class="howto" id="howto-box">
-            <h3>CARA BERMAIN</h3>
-            <p><b>Pemain 1:</b> <kbd>A</kbd>/<kbd>D</kbd> bergerak &bull; <kbd>W</kbd> lompat &bull; <kbd>S</kbd> tangkis &bull; <kbd>J</kbd> Skill 1 &bull; <kbd>K</kbd> Skill 2 &bull; <kbd>L</kbd> Skill 3.</p>
-            <p><b>Pemain 2:</b> <kbd>←</kbd>/<kbd>→</kbd> bergerak &bull; <kbd>↑</kbd> lompat &bull; <kbd>↓</kbd> tangkis &bull; <kbd>,</kbd> Skill 1 &bull; <kbd>.</kbd> Skill 2 &bull; <kbd>/</kbd> Skill 3.</p>
-            <p>Bar <b style="color:var(--energy)">energi biru</b> terisi saat menyerang dan terkena pukulan. Skill 3 (jurus spesial) hanya bisa dipakai saat energi <b>PENUH</b>. Tangkis mengurangi sebagian besar kerusakan. Menangkan 2 dari 3 ronde untuk jadi juara. Di HP, tombol sentuh muncul otomatis saat bertarung.</p>
-          </div>
         </div>
       </section>
 
@@ -850,21 +998,6 @@
             </ul>
           </div>
           <button class="btn" id="btn-rules-close">✔ Mengerti</button>
-        </div>
-      </div>
-
-      <!-- ================= PANEL GAME LAINNYA ================= -->
-      <div class="rules-overlay" id="games-modal" hidden>
-        <div class="rules-card" role="dialog" aria-modal="true" aria-labelledby="games-title">
-          <h3 id="games-title">🎮 GAME LAINNYA</h3>
-          <p class="rules-sub">Game lain dari keluarga GABUT'ers — klik tombolnya, terbuka di tab baru.</p>
-          <div class="game-links">
-            <a class="btn" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/downhill.html" target="_blank" rel="noopener">🚵 &nbsp;GABUT DOWNHILL<span class="gl-sub">Game downhill tampak samping</span></a>
-            <a class="btn secondary" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/kabur.html" target="_blank" rel="noopener">🏃 &nbsp;GABUT'ers SUNGAI BAUNG KABUR<span class="gl-sub">Runner kamera belakang</span></a>
-            <a class="btn secondary" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/hub.html" target="_blank" rel="noopener">🎮 &nbsp;Pusat Game GABUT'ers<span class="gl-sub">Halaman hub semua game</span></a>
-            <a class="btn secondary" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/chipping.html" target="_blank" rel="noopener">🏗️ &nbsp;GABUT'ERS NAIK GAJI<span class="gl-sub">Game konstruksi chipping line — Shutdown × Punchlist</span></a>
-          </div>
-          <button class="btn secondary" id="btn-games-close">← Kembali</button>
         </div>
       </div>
 
@@ -1904,13 +2037,25 @@
     $("link-rules-form").addEventListener("click", openRules);
     $("link-rules-arena").addEventListener("click", openRules);
 
-    /* ---------- PANEL GAME LAINNYA ---------- */
-    function openGames(){ $("games-modal").hidden = false; }
-    function closeGames(){ $("games-modal").hidden = true; }
-    $("btn-games").addEventListener("click", ()=>{ ac(); openGames(); });
-    $("btn-games-close").addEventListener("click", closeGames);
-    $("games-modal").addEventListener("click", e=>{ if(e.target === $("games-modal")) closeGames(); });
-    document.addEventListener("keydown", e=>{ if(e.key === "Escape" && !$("games-modal").hidden) closeGames(); });
+    /* ---------- TAB MENU UTAMA: GAME / TOOLS & LAINNYA ---------- */
+    const menuTabs = [$("tab-game"), $("tab-tools")];
+    function selectMenuTab(tab, focus){
+      menuTabs.forEach(t=>{
+        const on = t === tab;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        $(t.getAttribute("aria-controls")).hidden = !on;
+      });
+      if(focus) tab.focus();
+    }
+    menuTabs.forEach((tab, i)=>{
+      tab.addEventListener("click", ()=>{ ac(); selectMenuTab(tab, false); });
+      tab.addEventListener("keydown", e=>{
+        if(e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        selectMenuTab(menuTabs[(i + (e.key === "ArrowRight" ? 1 : menuTabs.length - 1)) % menuTabs.length], true);
+      });
+    });
 
     /* ============================================================
        KODE AKSES ADMIN & BATAS PLAYER
@@ -4602,22 +4747,98 @@
        ============================================================ */
     const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     let showcaseItems = []; // {cx, char, phase}
+    /* Slide petarung: 2 tampil besar di layar lebar, 1 di HP.
+       Geser/swipe, tombol panah, titik indikator, dan putar otomatis. */
+    let slideIdx = 0, slideTotal = 0, slideTimer = null;
+    function slidePerView(){ return window.matchMedia("(max-width: 640px)").matches ? 1 : 2; }
+    function slideMax(){ return Math.max(0, slideTotal - slidePerView()); }
+    function applySlide(){
+      slideIdx = Math.min(Math.max(slideIdx, 0), slideMax());
+      const track = $("char-track");
+      if(track) track.style.transform = "translateX(" + (-slideIdx * (100 / slidePerView())) + "%)";
+      const dots = $("char-dots");
+      if(dots){
+        dots.innerHTML = "";
+        for(let i = 0; i <= slideMax(); i++){
+          const d = document.createElement("button");
+          d.type = "button";
+          d.className = "char-dot" + (i === slideIdx ? " on" : "");
+          d.setAttribute("aria-label", "Lihat slide petarung " + (i + 1));
+          d.addEventListener("click", ()=>goSlide(i));
+          dots.appendChild(d);
+        }
+        const cnt = document.createElement("span");
+        cnt.className = "char-count";
+        cnt.textContent = (slideIdx + 1) + " / " + (slideMax() + 1);
+        dots.appendChild(cnt);
+      }
+    }
+    function restartSlideAuto(){
+      if(slideTimer) clearInterval(slideTimer);
+      if(REDUCED_MOTION) return;
+      slideTimer = setInterval(()=>{
+        if(!$("screen-title").classList.contains("active") || document.hidden) return;
+        slideIdx = slideIdx >= slideMax() ? 0 : slideIdx + 1;
+        applySlide();
+      }, 3800);
+    }
+    function goSlide(i){
+      slideIdx = i > slideMax() ? 0 : (i < 0 ? slideMax() : i);
+      applySlide();
+      restartSlideAuto();
+    }
     function buildShowcase(){
-      const box = $("showcase"); if(!box) return;
-      box.innerHTML = ""; showcaseItems = [];
-      CHARS.slice(0, 8).forEach((c, i)=>{
+      const track = $("char-track"); if(!track) return;
+      track.innerHTML = ""; showcaseItems = [];
+      const list = CHARS.slice(0, 8);
+      slideTotal = list.length;
+      list.forEach((c, i)=>{
         const fig = document.createElement("figure");
-        fig.className = "show-fig";
-        fig.style.animationDelay = (0.1 + i * 0.07) + "s";
+        fig.className = "char-slide" + (c.id === "technowandri" ? " boss-slide" : "");
+        fig.setAttribute("role", "group");
+        fig.setAttribute("aria-roledescription", "slide");
+        fig.setAttribute("aria-label", (i + 1) + " dari " + list.length + ": " + c.name);
         const cv = document.createElement("canvas");
-        cv.width = 132; cv.height = 158;
+        cv.width = 240; cv.height = 264;
+        cv.setAttribute("aria-hidden", "true");
         const cap = document.createElement("figcaption");
-        cap.textContent = c.name;
+        const nm = document.createElement("span");
+        nm.className = "char-name"; nm.textContent = c.name;
+        const meta = document.createElement("span");
+        meta.className = "char-meta";
+        meta.textContent = (c.title ? c.title + " • " : "") + (c.style || "");
+        cap.appendChild(nm); cap.appendChild(meta);
         fig.appendChild(cv); fig.appendChild(cap);
-        box.appendChild(fig);
+        track.appendChild(fig);
         showcaseItems.push({cx: cv.getContext("2d"), char: c, phase: i * 1.37});
       });
+      applySlide();
     }
+    (function initCarousel(){
+      const view = $("showcase"); if(!view) return;
+      $("char-prev").addEventListener("click", ()=>{ sfx.uiClick(); goSlide(slideIdx - 1); });
+      $("char-next").addEventListener("click", ()=>{ sfx.uiClick(); goSlide(slideIdx + 1); });
+      view.addEventListener("keydown", e=>{
+        if(e.key === "ArrowRight"){ e.preventDefault(); goSlide(slideIdx + 1); }
+        if(e.key === "ArrowLeft"){ e.preventDefault(); goSlide(slideIdx - 1); }
+      });
+      let dragX = null;
+      view.addEventListener("pointerdown", e=>{ dragX = e.clientX; });
+      view.addEventListener("pointerup", e=>{
+        if(dragX === null) return;
+        const dx = e.clientX - dragX; dragX = null;
+        if(Math.abs(dx) > 42) goSlide(slideIdx + (dx < 0 ? 1 : -1));
+      });
+      view.addEventListener("pointercancel", ()=>{ dragX = null; });
+      view.addEventListener("mouseenter", ()=>{ if(slideTimer) clearInterval(slideTimer); });
+      view.addEventListener("mouseleave", restartSlideAuto);
+      let lastPerView = slidePerView();
+      window.addEventListener("resize", ()=>{
+        const pv = slidePerView();
+        if(pv !== lastPerView){ lastPerView = pv; applySlide(); }
+      });
+      restartSlideAuto();
+    })();
     // partikel bara (jingga menyala) & debu (pucat) melayang naik
     const fxCv = $("title-fx"), fxCtx = fxCv ? fxCv.getContext("2d") : null;
     let fxParts = [], fxLastW = 0, fxLastH = 0;
@@ -4649,13 +4870,13 @@
       if(sig !== showcaseSig){ showcaseSig = sig; buildShowcase(); }
       showcaseItems.forEach(it=>{
         const cx = it.cx;
-        cx.clearRect(0, 0, 132, 158);
+        cx.clearRect(0, 0, 240, 264);
         cx.save();
         cx.fillStyle = "rgba(0,0,0,.38)";
-        cx.beginPath(); cx.ellipse(66, 150, 30, 5.5, 0, 0, Math.PI * 2); cx.fill();
+        cx.beginPath(); cx.ellipse(120, 252, 54, 9, 0, 0, Math.PI * 2); cx.fill();
         cx.restore();
-        const hop = REDUCED_MOTION ? 0 : Math.abs(Math.sin(ts / 340 + it.phase)) * 4.5; // lompatan kecil siap tarung
-        drawFighter(cx, {char: it.char, x: 66, y: 148 - hop, facing: 1, state: "idle", atkP: 0, blocking: false, flash: 0, zoom: 0.72}, ts + it.phase * 613);
+        const hop = REDUCED_MOTION ? 0 : Math.abs(Math.sin(ts / 340 + it.phase)) * 7; // lompatan kecil siap tarung
+        drawFighter(cx, {char: it.char, x: 120, y: 250 - hop, facing: 1, state: "idle", atkP: 0, blocking: false, flash: 0, zoom: 1.3}, ts + it.phase * 613);
       });
       if(fxCtx && !REDUCED_MOTION){
         const box = fxCv.parentElement;
@@ -4681,7 +4902,7 @@
     requestAnimationFrame(titleLoop);
     // bunyi hover & klik ringan khusus tombol-tombol menu utama
     let lastHoverSfx = 0;
-    document.querySelectorAll("#screen-title .menu .btn").forEach(b=>{
+    document.querySelectorAll("#screen-title .menu-card, #screen-title .menu-tab, #screen-title .main-cta .btn, #screen-title .fight-row .btn").forEach(b=>{
       b.addEventListener("mouseenter", ()=>{
         const now = performance.now();
         if(now - lastHoverSfx < 70) return;
