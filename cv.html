@@ -171,6 +171,42 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand);b
 @media(max-width:900px){.two-col{grid-template-columns:minmax(0,1fr)}}
 footer{padding:10px 0 34px;color:var(--muted);font-size:.9rem;line-height:1.7}
 footer a{font-weight:600}
+/* ---------- menu tabs + portofolio ---------- */
+.menu-tabs{position:sticky;top:0;z-index:45;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgba(14,60,48,.08)}
+.menu-tabs-in{display:flex;gap:8px;padding-top:10px;padding-bottom:10px}
+.menu-tabs-in::-webkit-scrollbar{display:none}
+.menu-tab{flex:1;min-width:0;min-height:52px;padding:9px 8px;border-radius:16px;border:1.5px solid var(--line);
+  background:var(--input);color:var(--ink);font-weight:800;font-size:.92rem;line-height:1.25}
+@media(min-width:700px){.menu-tab{border-radius:999px;font-size:.97rem;padding:11px 18px}}
+.menu-tab[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.view[hidden]{display:none}
+.start-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:8px}
+@media(max-width:820px){.start-grid{grid-template-columns:1fr}}
+.start-card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:20px;text-align:left;color:var(--ink);width:100%}
+.start-card:hover{border-color:var(--brand)}
+.start-card .big{font-size:2rem;display:block;margin-bottom:8px}
+.start-card b{font-size:1.05rem;display:block;margin-bottom:5px}
+.start-card span{color:var(--muted);font-size:.9rem;line-height:1.55;display:block}
+.start-card .go{color:var(--brand-d);font-weight:800;margin-top:10px}
+.pf-tpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.pf-tpl-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.pf-tpl-grid{grid-template-columns:1fr}}
+.pf-thumb{height:150px;border-radius:10px;overflow:hidden;position:relative;margin-bottom:10px;border:1px solid #e3e9e5}
+.pf-thumb .hero-b{height:52px;padding:12px;display:flex;gap:9px;align-items:center}
+.pf-thumb .hero-b .dot{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9);flex:none}
+.pf-thumb .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px}
+.pf-thumb .mini{height:52px;border-radius:8px}
+.pf-thumb .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.8);margin:4px 0}
+.pf-paper{width:900px;background:#fff;color:#1c2622;transform-origin:top left;box-shadow:0 14px 40px rgba(10,40,30,.28);
+  font-family:"Plus Jakarta Sans",Arial,sans-serif;overflow:hidden}
+.pf-photo-prev{width:120px;height:120px;border-radius:18px;object-fit:cover;border:2px dashed var(--line);background:var(--brand-soft);display:block}
+.proj-photo-prev{width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-bottom:10px;display:block}
+.dl-bar4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+@media(min-width:640px){.dl-bar4{grid-template-columns:repeat(4,1fr)}}
+.dl-bar4 .btn{padding:12px 6px;font-size:.92rem}
+.upload-status{border:1.5px solid var(--brand-soft);background:var(--brand-soft);border-radius:12px;padding:12px 16px;
+  font-size:.92rem;line-height:1.6;margin:14px 0 4px}
+.upload-status[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -181,7 +217,7 @@ footer a{font-weight:600}
       <a href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/tool.html">🧰 GABUT'ers Tool</a>
     </nav>
     <h1>GABUT'ers BUAT CV,<br><span class="hl">INGFOKAN LOKER</span> 📄</h1>
-    <p class="sub">Bikin CV rapi tanpa ribet, santai aja. Isi datamu, pilih template yang paling cocok, lalu download. Semua diproses langsung di browser kamu — data dan foto tidak dikirim ke mana pun.</p>
+    <p class="sub">Bikin CV dan portofolio rapi tanpa ribet, santai aja. Isi datamu, pilih template yang paling cocok, lalu download. Semua diproses langsung di browser kamu — data dan foto tidak dikirim ke mana pun.</p>
     <div class="steps">
       <div class="step"><span class="n">1</span><div><b>Pilih template</b><span>ATS buat lamar online, kreatif berfoto buat tampil beda.</span></div></div>
       <div class="step"><span class="n">2</span><div><b>Isi data santai</b><span>Preview A4 berubah langsung tiap kamu mengetik.</span></div></div>
@@ -190,7 +226,16 @@ footer a{font-weight:600}
   </div>
 </header>
 
+<nav class="menu-tabs" aria-label="Menu utama">
+  <div class="wrap menu-tabs-in">
+    <button type="button" class="menu-tab" data-view="cv" aria-pressed="true">📄 Buat CV</button>
+    <button type="button" class="menu-tab" data-view="porto" aria-pressed="false">🎨 Buat Portofolio</button>
+    <button type="button" class="menu-tab" data-view="extra" aria-pressed="false">🎯 ATS &amp; Surat Lamaran</button>
+  </div>
+</nav>
+
 <main class="wrap">
+<div class="view" id="view-cv">
   <section class="block" id="template">
     <h2 class="sec">1. Pilih template favoritmu 🎨</h2>
     <p class="sec-sub">Template <b>ATS</b> satu kolom dengan heading standar dan tanpa foto, aman dibaca sistem rekrutmen perusahaan. Template <b>kreatif</b> berfoto cocok buat kirim langsung ke HRD, WhatsApp, atau dicetak.</p>
@@ -334,8 +379,137 @@ footer a{font-weight:600}
     </div>
   </section>
 
+</div><!-- /view-cv -->
+
+<div class="view" id="view-porto" hidden>
+  <section class="block" id="portofolio">
+    <h2 class="sec">Buat Portofolio 🎨</h2>
+    <p class="sec-sub">Tunjukkan karya dan pengalamanmu dalam satu halaman cantik. Mulai dari data CV yang sudah kamu isi, upload CV yang sudah ada, atau buat manual dari nol — lalu edit bebas dan download.</p>
+    <div class="start-grid">
+      <button type="button" class="start-card" id="pf-from-cv">
+        <span class="big">⚡</span><b>Pakai data CV saat ini</b>
+        <span>Nama, profesi, ringkasan, kontak, foto, skill, dan pengalaman dari tab Buat CV otomatis jadi portofolio.</span>
+        <span class="go">Mulai dari CV-ku →</span>
+      </button>
+      <label class="start-card" for="pf-cv-file" style="cursor:pointer">
+        <span class="big">⬆️</span><b>Upload CV</b>
+        <span>Draft JSON dari halaman ini terbaca penuh. PDF, DOC, DOCX, atau TXT dibaca teksnya di browser lalu diurai sebisanya.</span>
+        <span class="go">Pilih file CV →</span>
+      </label>
+      <input type="file" id="pf-cv-file" accept=".json,.pdf,.doc,.docx,.txt,application/json,application/pdf,text/plain" hidden>
+      <button type="button" class="start-card" id="pf-manual">
+        <span class="big">✍️</span><b>Buat manual</b>
+        <span>Form portofolio kosong, isi sendiri dari awal. Cocok buat freelancer, kreator, dan pemilik usaha.</span>
+        <span class="go">Mulai dari kosong →</span>
+      </button>
+    </div>
+    <div class="upload-status" id="pf-upload-status" hidden></div>
+    <p class="note">🔒 File yang kamu upload hanya dibaca di browser perangkatmu, tidak dikirim ke server mana pun.</p>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">1. Pilih template portofolio 🖼️</h2>
+    <p class="sec-sub">Enam gaya berbeda, dari yang bersih profesional sampai gelap premium. Ganti template kapan pun — data dan foto proyekmu tidak hilang.</p>
+    <div class="pf-tpl-grid" id="pf-tpl-grid" role="group" aria-label="Pilihan template portofolio"></div>
+  </section>
+
+  <section class="block">
+    <h2 class="sec">2. Edit portofoliomu ✍️</h2>
+    <p class="sec-sub">Bagian yang kosong otomatis tidak ditampilkan. Preview di samping berubah langsung tiap kamu mengetik.</p>
+    <div class="layout">
+      <div id="pf-form-col">
+        <div class="card">
+          <h3><span class="ic">👤</span>Profil</h3>
+          <p class="hint">Nama, profesi, dan tagline adalah kesan pertama — buat singkat dan nempel di kepala.</p>
+          <div class="grid2">
+            <div class="field"><label for="pf-nama">Nama</label><input type="text" id="pf-nama"></div>
+            <div class="field"><label for="pf-profesi">Profesi / jabatan</label><input type="text" id="pf-profesi"></div>
+          </div>
+          <div class="field"><label for="pf-tagline">Tagline <span class="opt">(satu kalimat andalan)</span></label>
+            <input type="text" id="pf-tagline" placeholder="Contoh: Mesin jalan terus, downtime minggir dulu."></div>
+          <div class="field"><label for="pf-tentang">Tentang saya</label>
+            <textarea id="pf-tentang" placeholder="Ceritakan pengalaman, keahlian andalan, dan cara kerjamu dalam 2–5 kalimat."></textarea></div>
+          <div class="grid2">
+            <div class="field"><label for="pf-hp">No. HP / WhatsApp</label><input type="tel" id="pf-hp"></div>
+            <div class="field"><label for="pf-email">Email</label><input type="email" id="pf-email"></div>
+            <div class="field"><label for="pf-kota">Kota</label><input type="text" id="pf-kota"></div>
+            <div class="field"><label for="pf-link">Link lain <span class="opt">(LinkedIn/IG/web)</span></label><input type="text" id="pf-link"></div>
+          </div>
+          <div class="photo-row">
+            <img class="pf-photo-prev" id="pf-photo-prev" alt="Foto profil portofolio" hidden>
+            <div class="photo-ctrl">
+              <div class="btn-row" style="margin-top:0">
+                <label class="btn primary" for="pf-photo-file" style="cursor:pointer">⬆️ Unggah foto profil</label>
+                <input type="file" id="pf-photo-file" accept="image/*" hidden>
+                <button type="button" class="btn" id="pf-photo-remove" disabled>🗑️ Hapus foto</button>
+              </div>
+              <p class="note">Foto otomatis dikecilkan supaya file hasil ekspor tetap ringan.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span class="ic">⭐</span>Skill</h3>
+          <p class="hint">Pisahkan dengan koma — tiap skill jadi satu label di portofolio.</p>
+          <textarea id="pf-skill" placeholder="Contoh: PLC, Kelistrikan industri, Las SMAW, K3"></textarea>
+        </div>
+
+        <div class="card">
+          <h3><span class="ic">🚀</span>Proyek &amp; karya</h3>
+          <p class="hint">Bagian terpenting portofolio. Tiap proyek bisa pakai foto, peranmu, teknologi, dan link hasil karyanya.</p>
+          <div id="pf-proj-list"></div>
+          <button type="button" class="btn add" id="pf-proj-add">＋ Tambah proyek</button>
+        </div>
+
+        <div class="card">
+          <h3><span class="ic">🧰</span>Layanan</h3>
+          <p class="hint">Satu layanan per baris, format: <b>Judul — deskripsi singkat</b>.</p>
+          <textarea id="pf-layanan" placeholder="Contoh: Maintenance mesin — preventive &amp; corrective untuk mesin produksi&#10;Instalasi panel — panel kontrol dan kelistrikan gedung"></textarea>
+        </div>
+
+        <div class="card">
+          <h3><span class="ic">🗓️</span>Pengalaman / timeline</h3>
+          <p class="hint">Satu per baris, format: <b>Periode | Posisi | Perusahaan</b>.</p>
+          <textarea id="pf-timeline" placeholder="Contoh: 2021 — Sekarang | Teknisi Maintenance | PT Contoh Manufaktur"></textarea>
+        </div>
+
+        <div class="card">
+          <h3><span class="ic">💬</span>Testimoni</h3>
+          <p class="hint">Kata atasan, klien, atau rekan kerja tentang kamu. Minta izin dulu sebelum memajang nama orang ya.</p>
+          <div id="pf-testi-list"></div>
+          <button type="button" class="btn add" id="pf-testi-add">＋ Tambah testimoni</button>
+        </div>
+      </div>
+
+      <div class="preview-col" id="pf-preview">
+        <div class="preview-head">
+          <b>3. Preview &amp; download 🚀</b>
+          <span id="pf-preview-tpl-name"></span>
+        </div>
+        <div class="paper-wrap">
+          <div class="paper-scale" id="pf-paper-scale">
+            <div class="pf-paper" id="pf-paper"></div>
+          </div>
+        </div>
+        <div class="dl-bar4">
+          <button type="button" class="btn primary" id="pf-dl-pdf">⬇️ PDF</button>
+          <button type="button" class="btn" id="pf-dl-png">⬇️ PNG</button>
+          <button type="button" class="btn amber" id="pf-dl-html">⬇️ HTML</button>
+          <button type="button" class="btn" id="pf-draft-save">💾 Draft</button>
+        </div>
+        <div class="draft-row">
+          <label class="btn" for="pf-draft-file" style="cursor:pointer">📂 Muat draft portofolio</label>
+          <input type="file" id="pf-draft-file" accept="application/json,.json" hidden>
+        </div>
+        <p class="note">💡 <b>Ekspor HTML</b> menghasilkan satu file mandiri (foto sudah tertanam di dalamnya) yang siap diunggah ke hosting gratis mana pun atau dikirim sebagai lampiran. <b>PDF/PNG</b> cocok dilampirkan bareng CV saat melamar.</p>
+      </div>
+    </div>
+  </section>
+</div><!-- /view-porto -->
+
+<div class="view" id="view-extra" hidden>
   <section class="block" id="ats-scanner">
-    <h2 class="sec">4. Cek skor ATS terhadap loker 🎯</h2>
+    <h2 class="sec">Cek skor ATS terhadap loker 🎯</h2>
     <p class="sec-sub">Tempel deskripsi loker yang kamu incar, lalu kami cocokkan kata kuncinya dengan isi CV-mu — langsung di browser, tidak dikirim ke mana pun.</p>
     <div class="card">
       <div class="field"><label for="job-desc">Deskripsi loker / kualifikasi yang diminta</label>
@@ -355,7 +529,7 @@ footer a{font-weight:600}
   </section>
 
   <section class="block" id="surat-lamaran" style="padding-bottom:40px">
-    <h2 class="sec">5. Surat lamaran otomatis ✉️</h2>
+    <h2 class="sec">Surat lamaran otomatis ✉️</h2>
     <p class="sec-sub">Dibuat dari data CV-mu di atas. Isi perusahaan dan posisi tujuan, buat suratnya, edit seperlunya, lalu download.</p>
     <div class="two-col">
       <div class="card">
@@ -382,6 +556,7 @@ footer a{font-weight:600}
       </div>
     </div>
   </section>
+</div><!-- /view-extra -->
 </main>
 
 <footer class="wrap">
@@ -399,6 +574,7 @@ footer a{font-weight:600}
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeImg=v=>(typeof v==="string"&&/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+$/.test(v))?v:"";
 const lines=s=>String(s||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
 const skillsOf=s=>String(s||"").split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);
 
@@ -532,7 +708,7 @@ function eduHTML(d,opt){
 }
 function listHTML(items){return '<ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.6">'+items.map(i=>'<li>'+esc(i)+'</li>').join("")+'</ul>';}
 function photoHTML(size,radius,bg){
-  if(photoData)return '<img src="'+photoData+'" alt="" style="width:'+size+'px;height:'+size+'px;object-fit:cover;border-radius:'+radius+';display:block">';
+  if(safeImg(photoData))return '<img src="'+safeImg(photoData)+'" alt="" style="width:'+size+'px;height:'+size+'px;object-fit:cover;border-radius:'+radius+';display:block">';
   return '<div style="width:'+size+'px;height:'+size+'px;border-radius:'+radius+';background:'+bg+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:'+Math.round(size*0.36)+'px;font-weight:800">?</div>';
 }
 
@@ -727,11 +903,11 @@ $("draft-file").addEventListener("change",e=>{
     if(!p||!p.data)throw new Error("format");
     if(TEMPLATES.some(t=>t.id===p.template))currentTpl=p.template;
     fillForm(p.data);
-    if(p.photo){photoData=p.photo;
+    if(safeImg(p.photo)){photoData=safeImg(p.photo);
       const img=new Image();img.onload=()=>{crop.img=img;crop.base=Math.max(200/img.naturalWidth,200/img.naturalHeight);
-        crop.scale=1;crop.x=0;crop.y=0;const el=$("crop-img");el.src=p.photo;el.hidden=false;
+        crop.scale=1;crop.x=0;crop.y=0;const el=$("crop-img");el.src=photoData;el.hidden=false;
         $("crop-empty").style.display="none";$("photo-zoom").disabled=false;$("photo-remove").disabled=false;cropApply();};
-      img.src=p.photo;
+      img.src=photoData;
     }else{photoData="";}
     renderGallery();renderPreview();toast("Draft dimuat 📂 Selamat melanjutkan!");
   }).catch(()=>toast("File draft tidak terbaca 😅 Pastikan file JSON dari tombol Simpan draft."));
@@ -869,7 +1045,7 @@ function downloadPDF(){
   }catch(err){toast("Gagal membuat PDF, coba lagi ya.");}
 }
 $("dl-pdf").addEventListener("click",downloadPDF);
-$("dl-pdf-mobile").addEventListener("click",downloadPDF);
+$("dl-pdf-mobile").addEventListener("click",()=>{if(window.__view==="porto"&&typeof downloadPfPDF==="function")downloadPfPDF();else downloadPDF();});
 
 
 /* ---------- meter kelengkapan ---------- */
@@ -997,6 +1173,562 @@ $("cl-copy").addEventListener("click",()=>{
 fillForm(EXAMPLE);
 renderGallery();
 renderPreview();
+</script>
+<script>
+/* ================= PORTOFOLIO ================= */
+const PF_TEMPLATES=[
+ {id:"modern-biru",name:"Modern Biru",desc:"Bersih dan profesional, kartu proyek rapi. Aman untuk semua bidang.",accent:"#1d5fa8",bg:"#f2f7fc",card:"#ffffff",ink:"#16283f",muted:"#5a6b7d",hero:"band",darkHero:true},
+ {id:"elegan-emas",name:"Elegan Emas",desc:"Serif mewah aksen emas, foto di tengah. Kesan premium dan berkelas.",accent:"#9a6b08",bg:"#fffaf0",card:"#ffffff",ink:"#3a2f14",muted:"#8a7a5c",hero:"center",serif:true},
+ {id:"kreatif-hijau",name:"Kreatif Hijau",desc:"Profil di panel hijau samping, karya mengalir di kanan. Segar dan beda.",accent:"#0e7c66",bg:"#f0f8f4",card:"#ffffff",ink:"#17302a",muted:"#5d7268",hero:"side"},
+ {id:"bold-oranye",name:"Bold Oranye",desc:"Header oranye berani, nama besar. Langsung nempel di ingatan.",accent:"#e85d1f",bg:"#fff6f0",card:"#ffffff",ink:"#33241a",muted:"#7a6a60",hero:"band",darkHero:true,big:true},
+ {id:"minimal-putih",name:"Minimal Putih",desc:"Super lega, tipografi tegas, tanpa distraksi. Fokus murni ke karya.",accent:"#111111",bg:"#ffffff",card:"#fafafa",ink:"#111111",muted:"#666666",hero:"minimal"},
+ {id:"gelap-premium",name:"Gelap Premium",desc:"Latar gelap aksen emas. Dramatis, cocok kreator & teknologi.",accent:"#d9b45b",bg:"#10151f",card:"#1a2233",ink:"#eef2f8",muted:"#a8b4c4",hero:"dark"}
+];
+let pfTpl="modern-biru", pfPhoto="", pfDirty=false;
+const pfFileBase=p=>"Portofolio-"+(p.nama||"Saya").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-");
+function safeUrl(u){
+  u=String(u||"").trim();if(!u)return "";
+  if(/^(https?:|mailto:)/i.test(u))return u;
+  if(/^[\w\-]+(\.[\w\-]+)+(\/\S*)?$/.test(u))return "https://"+u;
+  return "";
+}
+function waUrl(hp){
+  let d=String(hp||"").replace(/\D/g,"");if(d.length<9)return "";
+  if(d.startsWith("0"))d="62"+d.slice(1);
+  return "https://wa.me/"+d;
+}
+
+/* ---------- editor proyek & testimoni ---------- */
+function projBox(pr){
+  pr=pr||{};
+  const d=document.createElement("div");d.className="item-box pf-proj-item";
+  d.dataset.photo=safeImg(pr.foto);
+  d.innerHTML='<button type="button" class="del">Hapus</button>'+
+   '<img class="proj-photo-prev" alt="Foto proyek" '+(safeImg(pr.foto)?'src="'+safeImg(pr.foto)+'"':"hidden")+'>'+
+   '<div class="grid2"><div class="field"><label>Judul proyek</label><input type="text" class="p-judul"></div>'+
+   '<div class="field"><label>Kategori</label><input type="text" class="p-kategori" placeholder="Contoh: Maintenance, Desain, Web"></div>'+
+   '<div class="field"><label>Tahun / periode</label><input type="text" class="p-tahun" placeholder="Contoh: 2024"></div>'+
+   '<div class="field"><label>Peranmu</label><input type="text" class="p-peran" placeholder="Contoh: Teknisi utama"></div></div>'+
+   '<div class="field"><label>Deskripsi &amp; hasil</label><textarea class="p-deskripsi" style="min-height:64px" placeholder="Masalahnya apa, kamu ngapain, hasilnya apa (pakai angka bila bisa)."></textarea></div>'+
+   '<div class="grid2"><div class="field"><label>Teknologi / alat <span class="opt">(pisah koma)</span></label><input type="text" class="p-tekno"></div>'+
+   '<div class="field"><label>Link karya <span class="opt">(opsional)</span></label><input type="text" class="p-link" placeholder="https://…"></div></div>'+
+   '<div class="btn-row" style="margin-top:0"><label class="btn" style="cursor:pointer">🖼️ Foto proyek<input type="file" class="p-foto-file" accept="image/*" hidden></label>'+
+   '<button type="button" class="btn p-foto-del" '+(safeImg(pr.foto)?"":"disabled")+'>Hapus foto</button></div>';
+  d.querySelector(".p-judul").value=pr.judul||"";d.querySelector(".p-kategori").value=pr.kategori||"";
+  d.querySelector(".p-tahun").value=pr.tahun||"";d.querySelector(".p-peran").value=pr.peran||"";
+  d.querySelector(".p-deskripsi").value=pr.deskripsi||"";d.querySelector(".p-tekno").value=pr.teknologi||"";
+  d.querySelector(".p-link").value=pr.link||"";
+  d.querySelector(".del").addEventListener("click",()=>{d.remove();pfDirty=true;renderPf();});
+  const fileIn=d.querySelector(".p-foto-file"),prev=d.querySelector(".proj-photo-prev"),delBtn=d.querySelector(".p-foto-del");
+  fileIn.addEventListener("change",async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{d.dataset.photo=await compressImage(f,900,0.82);prev.src=d.dataset.photo;prev.hidden=false;delBtn.disabled=false;pfDirty=true;renderPf();toast("Foto proyek terpasang 🖼️");}
+    catch(err){toast("File itu bukan gambar yang bisa dibaca 😅");}
+    e.target.value="";
+  });
+  delBtn.addEventListener("click",()=>{d.dataset.photo="";prev.hidden=true;prev.removeAttribute("src");delBtn.disabled=true;pfDirty=true;renderPf();});
+  return d;
+}
+function testiBox(t){
+  t=t||{};
+  const d=document.createElement("div");d.className="item-box pf-testi-item";
+  d.innerHTML='<button type="button" class="del">Hapus</button>'+
+   '<div class="grid2"><div class="field"><label>Nama pemberi testimoni</label><input type="text" class="t-nama"></div>'+
+   '<div class="field"><label>Jabatan / perusahaan</label><input type="text" class="t-jabatan"></div></div>'+
+   '<div class="field" style="margin:0"><label>Isi testimoni</label><textarea class="t-isi" style="min-height:60px"></textarea></div>';
+  d.querySelector(".t-nama").value=t.nama||"";d.querySelector(".t-jabatan").value=t.jabatan||"";
+  d.querySelector(".t-isi").value=t.isi||"";
+  d.querySelector(".del").addEventListener("click",()=>{d.remove();pfDirty=true;renderPf();});
+  return d;
+}
+function compressImage(file,maxDim,q){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      const s=Math.min(1,maxDim/Math.max(img.naturalWidth,img.naturalHeight));
+      const c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg",q));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("img"));};
+    img.src=url;
+  });
+}
+
+/* ---------- data portofolio ---------- */
+function getPfData(){
+  return{
+   nama:$("pf-nama").value.trim(),profesi:$("pf-profesi").value.trim(),tagline:$("pf-tagline").value.trim(),
+   tentang:$("pf-tentang").value.trim(),hp:$("pf-hp").value.trim(),email:$("pf-email").value.trim(),
+   kota:$("pf-kota").value.trim(),link:$("pf-link").value.trim(),skill:$("pf-skill").value,
+   layanan:$("pf-layanan").value,timeline:$("pf-timeline").value,photo:pfPhoto,
+   proyek:[...document.querySelectorAll(".pf-proj-item")].map(d=>({
+     judul:d.querySelector(".p-judul").value.trim(),kategori:d.querySelector(".p-kategori").value.trim(),
+     tahun:d.querySelector(".p-tahun").value.trim(),peran:d.querySelector(".p-peran").value.trim(),
+     deskripsi:d.querySelector(".p-deskripsi").value.trim(),teknologi:d.querySelector(".p-tekno").value.trim(),
+     link:d.querySelector(".p-link").value.trim(),foto:d.dataset.photo||""})),
+   testimoni:[...document.querySelectorAll(".pf-testi-item")].map(d=>({
+     nama:d.querySelector(".t-nama").value.trim(),jabatan:d.querySelector(".t-jabatan").value.trim(),
+     isi:d.querySelector(".t-isi").value.trim()}))
+  };
+}
+function fillPf(p){
+  p=p||{};
+  $("pf-nama").value=p.nama||"";$("pf-profesi").value=p.profesi||"";$("pf-tagline").value=p.tagline||"";
+  $("pf-tentang").value=p.tentang||"";$("pf-hp").value=p.hp||"";$("pf-email").value=p.email||"";
+  $("pf-kota").value=p.kota||"";$("pf-link").value=p.link||"";$("pf-skill").value=p.skill||"";
+  $("pf-layanan").value=p.layanan||"";$("pf-timeline").value=p.timeline||"";
+  pfPhoto=safeImg(p.photo);
+  const prev=$("pf-photo-prev");
+  if(pfPhoto){prev.src=pfPhoto;prev.hidden=false;$("pf-photo-remove").disabled=false;}
+  else{prev.hidden=true;prev.removeAttribute("src");$("pf-photo-remove").disabled=true;}
+  $("pf-proj-list").innerHTML="";
+  (p.proyek&&p.proyek.length?p.proyek:[{}]).forEach(pr=>$("pf-proj-list").appendChild(projBox(pr)));
+  $("pf-testi-list").innerHTML="";
+  (p.testimoni||[]).forEach(t=>$("pf-testi-list").appendChild(testiBox(t)));
+  renderPf();
+}
+function pfFromCv(d,photo){
+  const exps=(d.pengalaman||[]).filter(e=>e.posisi||e.perusahaan);
+  return{
+   nama:d.nama||"",profesi:d.jabatan||"",
+   tagline:d.jabatan?d.jabatan+(d.kota?" · "+d.kota.split(",")[0].trim():""):"",
+   tentang:d.ringkasan||"",hp:d.hp||"",email:d.email||"",kota:d.kota||"",link:d.link||"",
+   skill:d.skill||"",photo:safeImg(photo),
+   proyek:exps.map(e=>({judul:e.posisi||e.perusahaan,kategori:"Pengalaman Kerja",tahun:e.periode||"",
+     peran:e.perusahaan||"",deskripsi:lines(e.deskripsi).join(" "),teknologi:"",link:"",foto:""})),
+   layanan:"",testimoni:[],
+   timeline:exps.map(e=>[e.periode,e.posisi,e.perusahaan].filter(Boolean).join(" | ")).join("\n")
+  };
+}
+const PF_BLANK={nama:"",profesi:"",tagline:"",tentang:"",hp:"",email:"",kota:"",link:"",skill:"",
+  layanan:"",timeline:"",photo:"",proyek:[{}],testimoni:[]};
+
+/* ---------- galeri template ---------- */
+function pfThumb(t){
+  const heroBg=t.hero==="minimal"?"#ffffff":t.hero==="dark"?"#1a2233":t.accent;
+  const barC=t.hero==="minimal"?"#111":t.hero==="dark"?"#d9b45b":"rgba(255,255,255,.85)";
+  const miniBg=t.hero==="dark"?"#1a2233":"#ffffff";
+  return '<div class="pf-thumb" style="background:'+t.bg+'">'+
+   '<div class="hero-b" style="background:'+heroBg+'"><div class="dot" style="'+(t.hero==="minimal"?"background:#111":"")+'"></div>'+
+   '<div style="flex:1"><div class="bar" style="background:'+barC+';width:62%;height:8px"></div>'+
+   '<div class="bar" style="background:'+barC+';width:42%;opacity:.65"></div></div></div>'+
+   '<div class="cards"><div class="mini" style="background:'+miniBg+';border-top:5px solid '+t.accent+'"></div>'+
+   '<div class="mini" style="background:'+miniBg+';border-top:5px solid '+t.accent+'"></div></div></div>';
+}
+function renderPfGallery(){
+  $("pf-tpl-grid").innerHTML=PF_TEMPLATES.map(t=>
+   '<button type="button" class="tpl-card" data-pftpl="'+t.id+'" aria-pressed="'+(t.id===pfTpl)+'">'+
+   pfThumb(t)+'<span class="tpl-name">'+esc(t.name)+'</span>'+
+   '<span class="tpl-desc" style="display:block">'+esc(t.desc)+'</span></button>').join("");
+  document.querySelectorAll("[data-pftpl]").forEach(b=>b.addEventListener("click",()=>{
+    pfTpl=b.dataset.pftpl;renderPfGallery();renderPf();
+    toast("Template portofolio: "+PF_TEMPLATES.find(t=>t.id===pfTpl).name);
+  }));
+}
+
+/* ---------- kertas portofolio (dipakai preview + ekspor HTML) ---------- */
+function pfPaperHTML(p,t){
+  const serif=t.serif?"Georgia,'Times New Roman',serif":"'Plus Jakarta Sans',Arial,sans-serif";
+  const sec=(title,inner)=>inner?'<section style="padding:34px 48px 6px"><h2 style="margin:0 0 18px;font-size:15px;letter-spacing:2.5px;text-transform:uppercase;color:'+t.accent+'">'+esc(title)+'</h2>'+inner+'</section>':"";
+  const chip=s=>'<span style="display:inline-block;background:'+t.bg+';color:'+t.ink+';border:1.5px solid '+t.accent+';border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:600;margin:0 6px 8px 0">'+esc(s)+'</span>';
+  const kontakBtns=[];
+  if(waUrl(p.hp))kontakBtns.push('<a href="'+waUrl(p.hp)+'" style="display:inline-block;background:#25d366;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:11px 22px;font-size:14px;margin:0 8px 10px 0">💬 WhatsApp '+esc(p.hp)+'</a>');
+  if(p.email)kontakBtns.push('<a href="mailto:'+esc(p.email)+'" style="display:inline-block;background:'+t.accent+';color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:11px 22px;font-size:14px;margin:0 8px 10px 0">✉️ '+esc(p.email)+'</a>');
+  if(safeUrl(p.link))kontakBtns.push('<a href="'+esc(safeUrl(p.link))+'" style="display:inline-block;border:2px solid '+t.accent+';color:'+t.accent+';text-decoration:none;font-weight:700;border-radius:999px;padding:9px 20px;font-size:14px;margin:0 8px 10px 0">🔗 '+esc(p.link)+'</a>');
+
+  const proyek=p.proyek.filter(pr=>pr.judul||pr.deskripsi);
+  const proyekHTML=proyek.length?'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px">'+proyek.map(pr=>{
+    const url=safeUrl(pr.link);
+    return '<article style="background:'+t.card+';border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.10)">'+
+     (safeImg(pr.foto)?'<img src="'+safeImg(pr.foto)+'" alt="'+esc(pr.judul)+'" style="width:100%;height:190px;object-fit:cover;display:block">'
+       :'<div style="height:120px;background:linear-gradient(135deg,'+t.accent+','+t.bg+');display:flex;align-items:center;justify-content:center;font-size:44px">🚀</div>')+
+     '<div style="padding:20px 22px 22px">'+
+     (pr.kategori||pr.tahun?'<div style="font-size:11.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:'+t.accent+';margin-bottom:6px">'+esc([pr.kategori,pr.tahun].filter(Boolean).join(" · "))+'</div>':"")+
+     '<h3 style="margin:0 0 8px;font-size:19px;line-height:1.3">'+esc(pr.judul||"Proyek")+'</h3>'+
+     (pr.peran?'<div style="font-size:13px;color:'+t.muted+';margin-bottom:8px">Peran: <b>'+esc(pr.peran)+'</b></div>':"")+
+     (pr.deskripsi?'<p style="margin:0 0 12px;font-size:14px;line-height:1.65;color:'+t.ink+'">'+esc(pr.deskripsi)+'</p>':"")+
+     (skillsOf(pr.teknologi).length?'<div>'+skillsOf(pr.teknologi).map(chip).join("")+'</div>':"")+
+     (url?'<a href="'+esc(url)+'" style="display:inline-block;margin-top:6px;font-weight:800;color:'+t.accent+';text-decoration:none;font-size:14px">Lihat karya →</a>':"")+
+     '</div></article>';
+  }).join("")+'</div>':"";
+
+  const layanan=lines(p.layanan).map(l=>{
+    const i=l.indexOf("—"),j=l.indexOf(" - ");
+    const cut=i>0?i:(j>0?j:-1);
+    return cut>0?{judul:l.slice(0,cut).trim(),desc:l.slice(cut+(i>0?1:3)).trim()}:{judul:l,desc:""};
+  });
+  const layananHTML=layanan.length?'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">'+
+    layanan.map(l=>'<div style="background:'+t.card+';border-top:5px solid '+t.accent+';border-radius:14px;padding:20px 22px;box-shadow:0 8px 24px rgba(0,0,0,.08)">'+
+     '<h3 style="margin:0 0 7px;font-size:17px">'+esc(l.judul)+'</h3>'+
+     (l.desc?'<p style="margin:0;font-size:14px;line-height:1.6;color:'+t.muted+'">'+esc(l.desc)+'</p>':"")+'</div>').join("")+'</div>':"";
+
+  const tl=lines(p.timeline).map(l=>l.split("|").map(x=>x.trim()));
+  const tlHTML=tl.length?tl.map(a=>'<div style="display:flex;gap:18px;padding:13px 0;border-bottom:1px solid '+t.muted+'33">'+
+    '<div style="flex:none;width:150px;font-size:13px;font-weight:800;color:'+t.accent+'">'+esc(a[0]||"")+'</div>'+
+    '<div><b style="font-size:15.5px">'+esc(a[1]||"")+'</b>'+(a[2]?'<div style="font-size:13.5px;color:'+t.muted+'">'+esc(a[2])+'</div>':"")+'</div></div>').join(""):"";
+
+  const testi=p.testimoni.filter(x=>x.isi);
+  const testiHTML=testi.length?'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px">'+
+    testi.map(x=>'<figure style="margin:0;background:'+t.card+';border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.08)">'+
+     '<div style="font-size:30px;color:'+t.accent+';line-height:1">“</div>'+
+     '<blockquote style="margin:6px 0 14px;font-size:14.5px;line-height:1.65">'+esc(x.isi)+'</blockquote>'+
+     '<figcaption><b>'+esc(x.nama||"—")+'</b>'+(x.jabatan?'<div style="font-size:13px;color:'+t.muted+'">'+esc(x.jabatan)+'</div>':"")+'</figcaption></figure>').join("")+'</div>':"";
+
+  const tentangHTML=(p.tentang?'<p style="margin:0 0 16px;font-size:15.5px;line-height:1.75;max-width:760px">'+esc(p.tentang)+'</p>':"")+
+    (skillsOf(p.skill).length?'<div>'+skillsOf(p.skill).map(chip).join("")+'</div>':"");
+  const bodySections=sec("Tentang Saya",tentangHTML)+sec("Proyek & Karya",proyekHTML)+
+    sec("Layanan",layananHTML)+sec("Pengalaman",tlHTML)+sec("Testimoni",testiHTML)+
+    sec("Hubungi Saya",(kontakBtns.length?'<div>'+kontakBtns.join("")+'</div>':"")+
+      (p.kota?'<div style="font-size:14px;color:'+t.muted+'">📍 '+esc(p.kota)+'</div>':""));
+  const footer='<footer style="padding:30px 48px 40px;font-size:12.5px;color:'+t.muted+'">© '+new Date().getFullYear()+" "+esc(p.nama||"")+" — Portofolio</footer>";
+
+  const photo=(size,radius)=>safeImg(p.photo)
+    ?'<img src="'+safeImg(p.photo)+'" alt="'+esc(p.nama)+'" style="width:'+size+'px;height:'+size+'px;object-fit:cover;border-radius:'+radius+';display:block">'
+    :'<div style="width:'+size+'px;height:'+size+'px;border-radius:'+radius+';background:rgba(127,127,127,.25);display:flex;align-items:center;justify-content:center;font-size:'+Math.round(size*.38)+'px;font-weight:800">'+esc(initials(p.nama))+'</div>';
+
+  let hero="";
+  if(t.hero==="side"){
+    const aside='<aside style="flex:none;width:290px;background:'+t.accent+';color:#fff;padding:48px 34px">'+
+      '<div style="display:flex;justify-content:center;margin-bottom:22px">'+photo(160,"50%")+'</div>'+
+      '<h1 style="margin:0;font-size:31px;line-height:1.18;text-align:center">'+esc(p.nama||"Nama Kamu")+'</h1>'+
+      (p.profesi?'<div style="text-align:center;font-weight:700;margin-top:8px;color:#d8efe4">'+esc(p.profesi)+'</div>':"")+
+      (p.tagline?'<p style="text-align:center;font-size:14px;line-height:1.65;color:#e6f5ee;margin:16px 0 0">'+esc(p.tagline)+'</p>':"")+
+      '<div style="margin-top:28px;font-size:13.5px;line-height:2">'+
+      [p.hp,p.email,p.kota,p.link].filter(Boolean).map(esc).join("<br>")+'</div></aside>';
+    return '<div style="background:'+t.bg+';color:'+t.ink+';font-family:'+serif+'"><div style="display:flex;align-items:stretch;flex-wrap:wrap">'+
+      aside+'<div style="flex:1;min-width:300px">'+bodySections+footer+'</div></div></div>';
+  }
+  if(t.hero==="center"){
+    hero='<header style="text-align:center;padding:56px 48px 8px">'+
+      '<div style="display:flex;justify-content:center"><div style="border:3px solid '+t.accent+';border-radius:50%;padding:4px">'+photo(140,"50%")+'</div></div>'+
+      '<h1 style="margin:22px 0 0;font-size:42px;font-family:\'Playfair Display\',Georgia,serif">'+esc(p.nama||"Nama Kamu")+'</h1>'+
+      (p.profesi?'<div style="letter-spacing:3px;text-transform:uppercase;color:'+t.accent+';font-weight:700;margin-top:10px;font-size:14px">'+esc(p.profesi)+'</div>':"")+
+      (p.tagline?'<p style="font-size:16.5px;color:'+t.muted+';max-width:620px;margin:16px auto 0;line-height:1.65;font-style:italic">'+esc(p.tagline)+'</p>':"")+'</header>';
+  }else if(t.hero==="minimal"){
+    hero='<header style="padding:64px 48px 10px;border-bottom:3px solid #111">'+
+      (p.profesi?'<div style="font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:14px">'+esc(p.profesi)+'</div>':"")+
+      '<h1 style="margin:0;font-size:56px;line-height:1.05;letter-spacing:-1.5px">'+esc(p.nama||"Nama Kamu")+'</h1>'+
+      (p.tagline?'<p style="font-size:18px;color:'+t.muted+';max-width:640px;line-height:1.6;margin:18px 0 26px">'+esc(p.tagline)+'</p>':"")+'</header>';
+  }else{ /* band / dark */
+    const heroBg=t.hero==="dark"?"linear-gradient(135deg,#1a2233,#10151f)":t.id==="modern-biru"?"linear-gradient(120deg,#163f6e,#2b7cd3)":"linear-gradient(120deg,#e85d1f,#f2821f)";
+    hero='<header style="background:'+heroBg+';color:#fff;padding:52px 48px;display:flex;gap:32px;align-items:center;flex-wrap:wrap">'+
+      '<div style="border:4px solid rgba(255,255,255,.5);border-radius:26px;overflow:hidden;line-height:0;flex:none">'+photo(150,"22px")+'</div>'+
+      '<div style="flex:1;min-width:260px">'+
+      (p.profesi?'<div style="font-size:13px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:'+(t.hero==="dark"?t.accent:"rgba(255,255,255,.85)")+'">'+esc(p.profesi)+'</div>':"")+
+      '<h1 style="margin:8px 0 0;font-size:'+(t.big?"50":"44")+'px;line-height:1.08;font-weight:800">'+esc(p.nama||"Nama Kamu")+'</h1>'+
+      (p.tagline?'<p style="font-size:16.5px;line-height:1.65;color:rgba(255,255,255,.92);max-width:600px;margin:14px 0 0">'+esc(p.tagline)+'</p>':"")+
+      '</div></header>';
+  }
+  return '<div style="background:'+t.bg+';color:'+t.ink+';font-family:'+serif+'">'+hero+bodySections+footer+'</div>';
+}
+function renderPf(){
+  const t=PF_TEMPLATES.find(x=>x.id===pfTpl);
+  $("pf-paper").innerHTML=pfPaperHTML(getPfData(),t);
+  $("pf-paper").style.background=t.bg;
+  $("pf-preview-tpl-name").textContent=t.name;
+  fitPf();
+}
+function fitPf(){
+  const wrap=$("pf-paper-scale"),paper=$("pf-paper");
+  if(!wrap||$("view-porto").hidden)return;
+  const avail=wrap.parentElement.clientWidth-36;
+  const scale=Math.min(1,avail/900);
+  paper.style.transform="scale("+scale+")";
+  wrap.style.width=(900*scale)+"px";
+  wrap.style.height=(paper.scrollHeight*scale)+"px";
+}
+window.addEventListener("resize",fitPf);
+
+/* ---------- menu tab ---------- */
+window.__view="cv";
+function showView(v,scroll){
+  window.__view=v;
+  ["cv","porto","extra"].forEach(k=>{$("view-"+k).hidden=k!==v;});
+  document.querySelectorAll(".menu-tab").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===v)));
+  const mob=document.querySelector(".mobile-bar a");
+  if(mob)mob.href=v==="porto"?"#pf-preview":"#preview";
+  if(v==="porto"){
+    if(!pfDirty)fillPf(pfFromCv(getData(),photoData));
+    renderPf();
+  }
+  if(v==="cv")fitPaper();
+  if(scroll!==false)window.scrollTo({top:document.querySelector(".menu-tabs").offsetTop,behavior:"smooth"});
+}
+document.querySelectorAll(".menu-tab").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+document.getElementById("view-porto").addEventListener("input",()=>{pfDirty=true;renderPf();});
+$("pf-proj-add").addEventListener("click",()=>{$("pf-proj-list").appendChild(projBox({}));pfDirty=true;renderPf();});
+$("pf-testi-add").addEventListener("click",()=>{$("pf-testi-list").appendChild(testiBox({}));pfDirty=true;renderPf();});
+$("pf-photo-file").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{pfPhoto=await compressImage(f,600,0.88);pfDirty=true;
+    const prev=$("pf-photo-prev");prev.src=pfPhoto;prev.hidden=false;$("pf-photo-remove").disabled=false;
+    renderPf();toast("Foto profil terpasang 📸");}
+  catch(err){toast("File itu bukan gambar yang bisa dibaca 😅");}
+  e.target.value="";
+});
+$("pf-photo-remove").addEventListener("click",()=>{
+  pfPhoto="";pfDirty=true;const prev=$("pf-photo-prev");prev.hidden=true;prev.removeAttribute("src");
+  $("pf-photo-remove").disabled=true;renderPf();toast("Foto dihapus.");
+});
+function pfStatus(html){const el=$("pf-upload-status");el.innerHTML=html;el.hidden=false;}
+$("pf-from-cv").addEventListener("click",()=>{
+  fillPf(pfFromCv(getData(),photoData));pfDirty=true;
+  pfStatus("⚡ <b>Portofolio dibuat dari data CV-mu.</b> Pengalaman kerja jadi proyek &amp; timeline. Tambahkan foto proyek, layanan, dan testimoni biar makin meyakinkan. Klik tombol ini lagi akan menimpa editan portofolio dengan data CV terbaru.");
+  toast("Data CV masuk ke portofolio ⚡");
+  $("pf-tpl-grid").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("pf-manual").addEventListener("click",()=>{
+  fillPf(JSON.parse(JSON.stringify(PF_BLANK)));pfDirty=true;
+  pfStatus("✍️ <b>Mode manual:</b> form kosong siap kamu isi dari awal. Mulai dari nama &amp; profesi, lalu tambahkan proyek terbaikmu.");
+  $("pf-nama").focus();
+  document.querySelector("#view-porto .layout").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+/* ---------- upload CV: baca & urai lokal ---------- */
+async function inflateBytes(bytes,format){
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function unzipEntry(buf,wantName){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);
+  let eocd=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--){
+    if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}
+  }
+  if(eocd<0)throw new Error("zip");
+  const count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);
+  for(let n=0;n<count;n++){
+    if(dv.getUint32(off,true)!==0x02014b50)break;
+    const method=dv.getUint16(off+10,true),compSize=dv.getUint32(off+20,true);
+    const nameLen=dv.getUint16(off+28,true),extraLen=dv.getUint16(off+30,true),commentLen=dv.getUint16(off+32,true);
+    const localOff=dv.getUint32(off+42,true);
+    const name=new TextDecoder().decode(u8.slice(off+46,off+46+nameLen));
+    if(name===wantName){
+      const lNameLen=dv.getUint16(localOff+26,true),lExtraLen=dv.getUint16(localOff+28,true);
+      const start=localOff+30+lNameLen+lExtraLen;
+      const comp=u8.slice(start,start+compSize);
+      const raw=method===8?await inflateBytes(comp,"deflate-raw"):comp;
+      return new TextDecoder().decode(raw);
+    }
+    off+=46+nameLen+extraLen+commentLen;
+  }
+  throw new Error("entry");
+}
+function pdfStringUnescape(s){
+  return s.replace(/\\([nrtbf()\\])/g,(m,c)=>({n:"\n",r:" ",t:" ",b:"",f:" ","(":"(",")":")","\\":"\\"}[c]))
+          .replace(/\\([0-7]{1,3})/g,(m,o)=>String.fromCharCode(parseInt(o,8)));
+}
+function pdfTextFromContent(txt){
+  const out=[];
+  const re=/\((?:\\.|[^\\)])*\)\s*(?:Tj|'|")|\[(?:[^\]])*\]\s*TJ|<([0-9A-Fa-f\s]{4,})>\s*Tj/g;
+  let m;
+  while((m=re.exec(txt))){
+    if(m[1]){ /* hex string */
+      const hex=m[1].replace(/\s/g,"");let s="";
+      if(/^feff/i.test(hex)){for(let i=4;i+3<hex.length;i+=4)s+=String.fromCharCode(parseInt(hex.slice(i,i+4),16));}
+      else for(let i=0;i+1<hex.length;i+=2)s+=String.fromCharCode(parseInt(hex.slice(i,i+2),16));
+      out.push(s);
+    }else{
+      const parts=m[0].match(/\((?:\\.|[^\\)])*\)/g)||[];
+      out.push(parts.map(x=>pdfStringUnescape(x.slice(1,-1))).join(""));
+    }
+  }
+  return out.join("\n");
+}
+async function extractPdfText(buf){
+  const u8=new Uint8Array(buf);
+  let latin="";const CH=32768;
+  for(let i=0;i<u8.length;i+=CH)latin+=String.fromCharCode.apply(null,u8.subarray(i,i+CH));
+  const texts=[];
+  const re=/stream\r?\n([\s\S]*?)\r?\nendstream/g;let m;
+  while((m=re.exec(latin))){
+    const raw=new Uint8Array(m[1].length);
+    for(let i=0;i<m[1].length;i++)raw[i]=m[1].charCodeAt(i)&255;
+    let content=null;
+    for(const fmt of ["deflate","deflate-raw"]){
+      try{content=new TextDecoder("latin1").decode(await inflateBytes(raw,fmt));break;}catch(e){}
+    }
+    if(!content)content=m[1];
+    const t=pdfTextFromContent(content);
+    if(t.trim())texts.push(t);
+  }
+  if(!texts.length){const t=pdfTextFromContent(latin);if(t.trim())texts.push(t);}
+  return texts.join("\n");
+}
+async function extractCvText(file){
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  if(ext==="docx"){
+    const xml=await unzipEntry(await file.arrayBuffer(),"word/document.xml");
+    return xml.replace(/<w:p[ >][\s\S]*?<\/w:p>/g,s=>s+"\n").replace(/<[^>]+>/g," ")
+      .replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"');
+  }
+  if(ext==="pdf")return extractPdfText(await file.arrayBuffer());
+  let txt=await file.text();
+  if(/<html|<body|<p[ >]/i.test(txt)){
+    const doc=new DOMParser().parseFromString(txt,"text/html");
+    txt=doc.body?doc.body.innerText:txt.replace(/<[^>]+>/g," ");
+  }
+  return txt;
+}
+const KNOWN_SKILLS=["microsoft excel","microsoft word","microsoft office","excel","powerpoint","plc","hmi","scada","autocad","solidworks","k3","hse","las smaw","pengelasan","welding","kelistrikan","maintenance","preventive maintenance","troubleshooting","javascript","typescript","python","php","java","html","css","react","vue","node","mysql","sql","wordpress","figma","photoshop","illustrator","coreldraw","canva","video editing","premiere","capcut","copywriting","seo","digital marketing","social media","administrasi","akuntansi","keuangan","perpajakan","bahasa inggris","english","customer service","sales","marketing","inventory","gudang","logistik","forklift","mengemudi","sim a","sim c","keperawatan","farmasi","mengajar","public speaking","leadership","microsoft power bi","tableau","data analysis","analisis data","jaringan komputer","mikrotik","cisco","linux","windows server"];
+function parseCvText(text){
+  const rawLines=String(text||"").split(/\r?\n/).map(l=>l.replace(/\s+/g," ").trim()).filter(l=>l.length>1);
+  const flat=rawLines.join("\n");
+  const found=[];
+  const email=(flat.match(/[\w.+-]+@[\w-]+\.[\w.]+/)||[])[0]||"";
+  if(email)found.push("email");
+  const hp=((flat.match(/(?:\+62|62|0)8\d[\d\s\-]{7,14}\d/)||[])[0]||"").trim();
+  if(hp)found.push("nomor HP");
+  const link=((flat.match(/(?:linkedin\.com|github\.com|instagram\.com)\/[\w\-./]+/i)||[])[0]||"");
+  if(link)found.push("link profil");
+  const skip=/^(curriculum vitae|cv|resume|daftar riwayat hidup|profil|profile|tentang|about|kontak|contact|pengalaman|experience|pendidikan|education|keahlian|skill)/i;
+  let nama="",profesi="";
+  for(let i=0;i<Math.min(rawLines.length,12);i++){
+    const l=rawLines[i];
+    if(skip.test(l)||/@|https?:|www\.|\d{4}/.test(l))continue;
+    if(/^[A-Za-zÀ-ÿ.' ]{3,45}$/.test(l)&&l.split(" ").length<=5){nama=l;
+      const nx=rawLines[i+1]||"";
+      if(nx&&nx.length<=55&&!/@|\d{4}|:/.test(nx)&&!skip.test(nx))profesi=nx;
+      break;}
+  }
+  if(nama)found.push("nama");
+  if(profesi)found.push("profesi");
+  const longLines=rawLines.filter(l=>l.length>=90&&!/[@]/.test(l));
+  const tentang=longLines.sort((a,b)=>b.length-a.length)[0]||"";
+  if(tentang)found.push("ringkasan");
+  const low=flat.toLowerCase();
+  const skill=KNOWN_SKILLS.filter(s=>low.includes(s))
+    .filter((s,i,a)=>!a.some(o=>o!==s&&o.includes(s)))
+    .map(s=>s.replace(/\b\w/g,c=>c.toUpperCase())).slice(0,14);
+  if(skill.length)found.push(skill.length+" skill");
+  const kotaM=flat.match(/(?:domisili|alamat|kota)\s*[:\-]?\s*([A-Za-zÀ-ÿ .]{3,40})/i);
+  const kota=kotaM?kotaM[1].trim():"";
+  const yearRe=/(?:19|20)\d{2}\s*[-–—]\s*(?:(?:19|20)\d{2}|sekarang|present|now)/i;
+  const expLines=rawLines.filter(l=>yearRe.test(l)&&l.length<=140).slice(0,6);
+  const proyek=expLines.map(l=>{
+    const ym=l.match(yearRe),periode=ym?ym[0]:"";
+    const judul=l.replace(yearRe,"").replace(/[|•·\-–—]+\s*$/,"").replace(/^\s*[|•·\-–—]+/,"").trim()||"Pengalaman";
+    return{judul:judul.slice(0,80),kategori:"Pengalaman Kerja",tahun:periode,peran:"",deskripsi:"",teknologi:"",link:"",foto:""};
+  });
+  if(proyek.length)found.push(proyek.length+" pengalaman");
+  return{found,data:{nama:nama,profesi:profesi,tagline:profesi,tentang:tentang,hp:hp,email:email,
+    kota:kota,link:link,skill:skill.join(", "),photo:"",proyek:proyek.length?proyek:[{}],
+    layanan:"",testimoni:[],timeline:expLines.join("\n")}};
+}
+$("pf-cv-file").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  pfStatus("⏳ Membaca <b>"+esc(f.name)+"</b> di browser kamu…");
+  try{
+    if(/\.json$/i.test(f.name)){
+      const p=JSON.parse(await f.text());
+      if(p&&p.app==="gabuters-portofolio"&&p.data){
+        if(PF_TEMPLATES.some(t=>t.id===p.template))pfTpl=p.template;
+        fillPf(p.data);pfDirty=true;renderPfGallery();
+        pfStatus("✅ <b>Draft portofolio terbaca penuh.</b> Tinggal edit dan download lagi.");
+      }else if(p&&p.data){
+        fillPf(pfFromCv(p.data,p.photo||""));pfDirty=true;
+        pfStatus("✅ <b>Draft CV terbaca penuh</b> — semua data, foto, dan pengalaman sudah jadi portofolio. Tambahkan foto proyek &amp; testimoni biar makin meyakinkan.");
+      }else throw new Error("format");
+    }else{
+      const text=await extractCvText(f);
+      if(!text||text.replace(/\s/g,"").length<40)throw new Error("kosong");
+      const r=parseCvText(text);
+      fillPf(r.data);pfDirty=true;
+      pfStatus("✅ <b>CV terbaca:</b> "+(r.found.length?esc(r.found.join(", ")):"sebagian kecil data")+
+        ". Hasil uraian otomatis dari file "+esc(f.name.split(".").pop().toUpperCase())+
+        " — <b>wajib dicek dan dilengkapi manual</b> di form bawah, terutama nama, profesi, dan deskripsi proyek. Foto tidak ikut terbaca dari file ini, unggah terpisah ya.");
+    }
+    toast("CV masuk ke portofolio 🎨 Cek hasilnya ya.");
+    document.querySelector("#view-porto .layout").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(err){
+    pfStatus("😅 <b>File itu belum bisa diurai otomatis.</b> PDF hasil scan/gambar dan format tak dikenal memang sulit dibaca browser. Coba draft JSON dari halaman ini, file DOCX/TXT, atau pakai tombol <b>Buat manual</b> — data yang sudah ada di form tidak berubah.");
+    toast("File belum terbaca 😅");
+  }
+  e.target.value="";
+});
+
+/* ---------- download portofolio ---------- */
+async function pfCanvas(scale){
+  const clone=$("pf-paper").cloneNode(true);
+  clone.style.transform="none";clone.style.position="fixed";clone.style.left="-10000px";clone.style.top="0";
+  clone.style.width="900px";
+  document.body.appendChild(clone);
+  try{return await html2canvas(clone,{scale:scale||2,useCORS:true,backgroundColor:null});}
+  finally{clone.remove();}
+}
+$("pf-dl-png").addEventListener("click",async()=>{
+  if(typeof html2canvas==="undefined"){toast("Pustaka PNG belum termuat, cek koneksi lalu coba lagi.");return;}
+  const btn=$("pf-dl-png");btn.disabled=true;btn.textContent="⏳ PNG…";
+  try{const c=await pfCanvas(2);
+    c.toBlob(b=>{downloadBlob(b,pfFileBase(getPfData())+".png");toast("Portofolio PNG terdownload 🖼️");},"image/png");}
+  catch(err){toast("Gagal membuat PNG, coba lagi ya.");}
+  btn.disabled=false;btn.textContent="⬇️ PNG";
+});
+async function downloadPfPDF(){
+  if(!window.jspdf||typeof html2canvas==="undefined"){toast("Pustaka PDF belum termuat, cek koneksi lalu coba lagi.");return;}
+  const btn=$("pf-dl-pdf");btn.disabled=true;btn.textContent="⏳ PDF…";
+  try{
+    const p=getPfData(),canvas=await pfCanvas(2);
+    const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+    doc.setProperties({title:"Portofolio "+(p.nama||""),author:p.nama||""});
+    const pageW=210,pageH=297,imgH=canvas.height*pageW/canvas.width;
+    let rendered=0,first=true;
+    while(rendered<imgH-1){
+      const sliceH=Math.min(pageH,imgH-rendered);
+      const slice=document.createElement("canvas");
+      slice.width=canvas.width;slice.height=Math.round(sliceH/pageW*canvas.width);
+      slice.getContext("2d").drawImage(canvas,0,Math.round(rendered/pageW*canvas.width),canvas.width,slice.height,0,0,slice.width,slice.height);
+      if(!first)doc.addPage();
+      doc.addImage(slice.toDataURL("image/jpeg",0.92),"JPEG",0,0,pageW,sliceH);
+      rendered+=sliceH;first=false;
+    }
+    doc.save(pfFileBase(p)+".pdf");
+    toast("Portofolio PDF terdownload 🚀");
+  }catch(err){toast("Gagal membuat PDF, coba lagi ya.");}
+  btn.disabled=false;btn.textContent="⬇️ PDF";
+}
+$("pf-dl-pdf").addEventListener("click",downloadPfPDF);
+$("pf-dl-html").addEventListener("click",()=>{
+  const p=getPfData(),t=PF_TEMPLATES.find(x=>x.id===pfTpl);
+  const html="<!doctype html>\n<html lang=\"id\">\n<head>\n<meta charset=\"utf-8\">\n"+
+   "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"+
+   "<title>Portofolio "+esc(p.nama||"")+(p.profesi?" — "+esc(p.profesi):"")+"</title>\n"+
+   "<meta name=\"description\" content=\""+esc(p.tagline||p.tentang||("Portofolio "+(p.nama||"")))+"\">\n"+
+   "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n"+
+   "<link href=\"https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap\" rel=\"stylesheet\">\n"+
+   "<style>body{margin:0;background:"+t.bg+";font-family:'Plus Jakarta Sans',Arial,sans-serif}"+
+   ".pf-wrap{max-width:980px;margin:0 auto}img{max-width:100%}@media(max-width:640px){section,header,footer{padding-left:22px!important;padding-right:22px!important}h1{font-size:34px!important}}</style>\n"+
+   "</head>\n<body>\n<div class=\"pf-wrap\">\n"+pfPaperHTML(p,t)+"\n</div>\n</body>\n</html>";
+  downloadBlob(new Blob([html],{type:"text/html"}),pfFileBase(p)+".html");
+  toast("HTML mandiri terdownload 🌐 Siap diunggah ke hosting mana pun.");
+});
+$("pf-draft-save").addEventListener("click",()=>{
+  const payload={app:"gabuters-portofolio",template:pfTpl,data:getPfData()};
+  downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),pfFileBase(getPfData())+"-draft.json");
+  toast("Draft portofolio tersimpan 💾");
+});
+$("pf-draft-file").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(txt=>{
+    const p=JSON.parse(txt);
+    if(!p||!p.data)throw new Error("format");
+    if(p.app==="gabuters-portofolio"){
+      if(PF_TEMPLATES.some(t=>t.id===p.template))pfTpl=p.template;
+      fillPf(p.data);
+    }else fillPf(pfFromCv(p.data,p.photo||""));
+    pfDirty=true;renderPfGallery();renderPf();
+    toast("Draft dimuat 📂 Selamat melanjutkan!");
+  }).catch(()=>toast("File draft tidak terbaca 😅"));
+  e.target.value="";
+});
+
+/* ---------- init portofolio ---------- */
+renderPfGallery();
+fillPf(pfFromCv(EXAMPLE,""));
+if(/portofolio/i.test(location.hash))showView("porto",false);
 </script>
 </body>
 </html>
