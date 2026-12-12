@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>MARTAROMBO — GABUT'ers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf6ef; --surface:#fffdf8; --surface2:#f3ead9; --ink:#241612; --muted:#7a6558;
+  --line:#e3d3bd; --red:#a31621; --red2:#c1272d; --maroon:#4a0e12; --gold:#c89212; --gold2:#e8b93c;
+  --black:#1c1210; --green:#2e6b34; --blue:#1d4e6b;
+  --shadow:0 10px 30px rgba(74,14,18,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#17100e;--surface:#221714;--surface2:#2c1e19;--ink:#f5e9dc;--muted:#c2a893;--line:#453028;
+  --red:#e05260;--red2:#ef6a75;--maroon:#f0c9a8;--gold:#e8b93c;--gold2:#f2cd63;--black:#f5e9dc;--green:#7fc98a;--blue:#7fb8d8;
+  --shadow:0 10px 30px rgba(0,0,0,.45);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,select,input{min-height:44px;font:inherit}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px 70px}
+/* ulos strip */
+.ulos{height:26px;background:
+  repeating-linear-gradient(90deg,var(--maroon) 0 34px,var(--red2) 34px 52px,var(--gold2) 52px 60px,var(--black) 60px 78px,var(--red2) 78px 86px)}
+@media(prefers-color-scheme:dark){.ulos{background:repeating-linear-gradient(90deg,#2c0d10 0 34px,#a31621 34px 52px,#e8b93c 52px 60px,#120b09 60px 78px,#a31621 78px 86px)}}
+.ulos2{height:8px;background:repeating-linear-gradient(45deg,var(--gold) 0 10px,transparent 10px 20px);opacity:.75}
+header{padding:26px 0 6px;text-align:center}
+.back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--red);font-weight:800;
+  border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 18px;min-height:44px}
+.back:hover{border-color:var(--red)}
+.kicker{margin:22px 0 2px;font-weight:800;letter-spacing:.22em;font-size:.78rem;color:var(--gold);text-transform:uppercase}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(2.6rem,9vw,4.6rem);line-height:1;margin:0;color:var(--maroon);letter-spacing:.01em}
+h1 .accent{color:var(--red)}
+.tagline{max-width:640px;margin:12px auto 0;color:var(--muted);font-size:1.02rem}
+.tagline b{color:var(--ink)}
+.gorga{display:block;margin:18px auto 0;max-width:520px;width:100%}
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px 0 22px}
+.tab{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
+  padding:10px 20px;font-weight:800;cursor:pointer;transition:.15s}
+.tab:hover{border-color:var(--gold)}
+.tab.on{background:var(--maroon);color:#ffe9c9;border-color:var(--maroon)}
+@media(prefers-color-scheme:dark){.tab.on{background:var(--red);color:#fff;border-color:var(--red)}}
+.panel{display:none}
+.panel.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.panel.on{animation:none}html{scroll-behavior:auto}}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+.card h2{font-family:"Bricolage Grotesque",sans-serif;margin:0 0 4px;font-size:1.45rem}
+.card .sub{color:var(--muted);margin:0 0 18px}
+label.f{display:block;font-weight:800;font-size:.88rem;margin:16px 0 7px}
+label.f:first-of-type{margin-top:0}
+select,input[type=text],input[type=search]{width:100%;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);
+  color:var(--ink);padding:11px 14px;font-weight:600}
+select:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 120px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;
+  padding:11px 10px;font-weight:800;cursor:pointer}
+.seg button.on{background:var(--red);border-color:var(--red);color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.card{padding:18px}}
+/* result */
+.result{margin-top:22px;border-radius:22px;overflow:hidden;border:1.5px solid var(--line)}
+.result .top{background:linear-gradient(135deg,var(--maroon),var(--red) 70%);color:#fff;padding:26px 24px;text-align:center;position:relative}
+@media(prefers-color-scheme:dark){.result .top{background:linear-gradient(135deg,#3a0d11,#8f1420 70%)}}
+.result .top::before,.result .top::after{content:"";position:absolute;left:0;right:0;height:7px;
+  background:repeating-linear-gradient(45deg,var(--gold2) 0 10px,transparent 10px 20px)}
+.result .top::before{top:0}.result .top::after{bottom:0}
+.result .call-label{font-size:.8rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#ffd98a}
+.result .call{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(2.2rem,8vw,3.4rem);font-weight:800;line-height:1.05;margin:4px 0}
+.result .call-alt{color:#ffe9c9;font-weight:600}
+.result .body{background:var(--surface2);padding:20px 24px}
+.result p{margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chip{border-radius:999px;padding:6px 14px;font-weight:800;font-size:.85rem;border:1.5px solid var(--line);background:var(--surface)}
+.chip.dalihan{border-color:var(--gold);color:var(--gold)}
+.chip.back-chip{border-color:var(--blue);color:var(--blue)}
+.steps{margin:8px 0 4px;padding-left:22px}
+.steps li{margin:5px 0}
+.note{font-size:.9rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px;margin-top:14px}
+/* dalihan */
+.dalihan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+@media(max-width:760px){.dalihan-grid{grid-template-columns:1fr}}
+.dcard{border-radius:18px;padding:18px;border:1.5px solid var(--line);background:var(--surface)}
+.dcard .num{font-family:"Bricolage Grotesque",sans-serif;font-size:1.6rem;color:var(--gold);font-weight:800}
+.dcard h3{margin:2px 0 6px;font-size:1.1rem}
+.dcard .pepatah{font-style:italic;color:var(--red);font-weight:700}
+.dcard p{margin:6px 0 0;color:var(--muted);font-size:.94rem}
+/* tree */
+.tree-search{display:flex;gap:10px;flex-wrap:wrap}
+.tree-search input{flex:1 1 240px}
+.btn{border:none;background:var(--red);color:#fff;font-weight:800;border-radius:14px;padding:11px 22px;cursor:pointer}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.tree{margin-top:18px}
+.tree ul{list-style:none;margin:0;padding-left:26px;position:relative}
+.tree>ul{padding-left:0}
+.tree li{position:relative;padding:3px 0}
+.tree ul ul::before{content:"";position:absolute;left:9px;top:0;bottom:14px;border-left:2px solid var(--line)}
+.tree li li::before{content:"";position:absolute;left:-17px;top:20px;width:15px;border-top:2px solid var(--line)}
+.node{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--bg);
+  border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;min-height:40px;color:var(--ink)}
+.node:hover{border-color:var(--gold)}
+.node.root{background:var(--maroon);color:#ffe9c9;border-color:var(--maroon);font-family:"Bricolage Grotesque",sans-serif;font-size:1.05rem}
+@media(prefers-color-scheme:dark){.node.root{background:var(--red);color:#fff}}
+.node.branch{border-color:var(--gold);color:var(--gold)}
+.node.marga{background:var(--surface)}
+.node.hit{background:var(--gold2);border-color:var(--gold);color:#3a2403}
+.node .toggle{font-size:.75rem;opacity:.7}
+.pathbox{margin-top:18px;background:var(--surface2);border:1.5px dashed var(--gold);border-radius:18px;padding:18px 20px;display:none}
+.pathbox.on{display:block}
+.pathbox .path{font-weight:800;font-size:1.05rem;line-height:1.7}
+.pathbox .path .arr{color:var(--red);padding:0 4px}
+/* kamus */
+.kamus-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+.kcard{border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--bg)}
+.kcard h3{margin:0 0 2px;font-family:"Bricolage Grotesque",sans-serif;font-size:1.25rem;color:var(--maroon)}
+.kcard .arti{font-weight:700;margin:0 0 6px}
+.kcard p{margin:0;color:var(--muted);font-size:.92rem}
+.kcard .tag{display:inline-block;margin-top:10px;font-size:.75rem;font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 10px}
+.empty{text-align:center;color:var(--muted);padding:30px 0;font-weight:600}
+footer{margin-top:44px;text-align:center;color:var(--muted);font-size:.92rem}
+footer .pepatah{font-style:italic;color:var(--red);font-weight:700;font-size:1rem}
+</style>
+</head>
+<body>
+<div class="ulos"></div><div class="ulos2"></div>
+<div class="wrap">
+<header>
+  <a class="back" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/">← Menu Fighting</a>
+  <p class="kicker">GABUT'ers · Partuturan Batak Toba</p>
+  <h1>MARTA<span class="accent">ROMBO</span></h1>
+  <p class="tagline">Bingung mau panggil <b>amangboru</b>, <b>nantulang</b>, atau <b>apara</b>? Martarombo dulu!
+  Cek panggilan yang tepat dari hubungan keluarga atau dari marga — lengkap dengan posisi <b>Dalihan Na Tolu</b>-nya.</p>
+  <svg class="gorga" viewBox="0 0 520 44" aria-hidden="true">
+    <g fill="none" stroke-width="3" stroke-linecap="round">
+      <path d="M10 22 q20-26 40 0 q20 26 40 0 q20-26 40 0 q20 26 40 0" stroke="var(--red)"/>
+      <path d="M190 22 q20-26 40 0 q20 26 40 0 q20-26 40 0 q20 26 40 0" stroke="var(--gold)"/>
+      <path d="M370 22 q20-26 40 0 q20 26 40 0 q20-26 40 0" stroke="var(--red)"/>
+    </g>
+    <g fill="var(--gold)"><circle cx="180" cy="22" r="5"/><circle cx="360" cy="22" r="5"/></g>
+  </svg>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab on" data-tab="hubungan" role="tab">🧭 Cek dari Hubungan</button>
+  <button class="tab" data-tab="marga" role="tab">🏷️ Cek dari Marga</button>
+  <button class="tab" data-tab="pohon" role="tab">🌳 Pohon Tarombo</button>
+  <button class="tab" data-tab="kamus" role="tab">📖 Kamus Panggilan</button>
+</nav>
+
+<!-- MODE 1 -->
+<section class="panel on" id="panel-hubungan">
+  <div class="card">
+    <h2>Dia siapa buat saya?</h2>
+    <p class="sub">Pilih jenis kelaminmu, lalu hubungan orang itu denganmu. Panggilannya langsung keluar.</p>
+    <label class="f">Saya…</label>
+    <div class="seg" id="meGender">
+      <button data-v="L" class="on">👨 Laki-laki</button>
+      <button data-v="P">👩 Perempuan</button>
+    </div>
+    <label class="f" for="scenario">Orang itu adalah…</label>
+    <select id="scenario"></select>
+    <label class="f">Usianya dibanding saya / patokannya…</label>
+    <div class="seg" id="ageRel">
+      <button data-v="tua" class="on">Lebih tua</button>
+      <button data-v="sama">Seumuran</button>
+      <button data-v="muda">Lebih muda</button>
+    </div>
+    <div class="result" id="res1"></div>
+  </div>
+
+  <div class="dalihan-grid">
+    <div class="dcard"><div class="num">I</div><h3>Hula-hula</h3>
+      <div class="pepatah">Somba marhula-hula</div>
+      <p>Pihak pemberi istri: keluarga semarga ibu (tulang) dan semarga istri. Dihormati sebagai sumber berkat.</p></div>
+    <div class="dcard"><div class="num">II</div><h3>Dongan Tubu</h3>
+      <div class="pepatah">Manat mardongan tubu</div>
+      <p>Saudara semarga, keturunan leluhur laki-laki yang sama. Diperlakukan hati-hati, saling menjaga.</p></div>
+    <div class="dcard"><div class="num">III</div><h3>Boru</h3>
+      <div class="pepatah">Elek marboru</div>
+      <p>Pihak penerima istri: keluarga suami dari saudara perempuan &amp; anak perempuan kita. Dikasihi dan dibujuk; merekalah yang bekerja melayani di acara adat.</p></div>
+  </div>
+</section>
+
+<!-- MODE 2 -->
+<section class="panel" id="panel-marga">
+  <div class="card">
+    <h2>Martutur dari marga</h2>
+    <p class="sub">Baru kenalan sama orang Batak? Tanya marganya dan marga ibunya — dari situ tutur sapanya ketahuan. Contoh di bawah sudah terisi, tinggal ganti.</p>
+    <div class="grid2">
+      <div>
+        <label class="f" for="myMarga">Marga saya</label>
+        <input type="text" id="myMarga" value="Napitupulu" autocomplete="off">
+        <label class="f" for="momMarga">Marga ibu saya</label>
+        <input type="text" id="momMarga" value="Simanjuntak" autocomplete="off">
+        <label class="f" for="spouseMarga">Marga istri/suami saya <span style="color:var(--muted);font-weight:600">(opsional)</span></label>
+        <input type="text" id="spouseMarga" placeholder="mis. Hutagalung" autocomplete="off">
+        <label class="f">Saya…</label>
+        <div class="seg" id="meGender2">
+          <button data-v="L" class="on">👨 Laki-laki</button>
+          <button data-v="P">👩 Perempuan</button>
+        </div>
+      </div>
+      <div>
+        <label class="f" for="theirMarga">Marga orang itu</label>
+        <input type="text" id="theirMarga" value="Simanjuntak" autocomplete="off">
+        <label class="f">Orang itu…</label>
+        <div class="seg" id="theirGender">
+          <button data-v="L" class="on">👨 Laki-laki</button>
+          <button data-v="P">👩 Perempuan</button>
+        </div>
+        <label class="f">Generasinya…</label>
+        <div class="seg" id="theirGen">
+          <button data-v="ortu" class="on">Setingkat orang tua</button>
+          <button data-v="saya">Setingkat saya</button>
+          <button data-v="anak">Setingkat anak</button>
+        </div>
+        <label class="f">Usianya…</label>
+        <div class="seg" id="ageRel2">
+          <button data-v="tua" class="on">Lebih tua</button>
+          <button data-v="muda">Lebih muda</button>
+        </div>
+        <label class="f" for="special">Kondisi khusus</label>
+        <select id="special">
+          <option value="">Tidak ada</option>
+          <option value="boru">Dia perempuan semarga saya yang sudah menikah keluar</option>
+          <option value="suami-boru">Dia suami dari perempuan semarga saya</option>
+        </select>
+      </div>
+    </div>
+    <div class="result" id="res2"></div>
+  </div>
+</section>
+
+<!-- MODE 3 -->
+<section class="panel" id="panel-pohon">
+  <div class="card">
+    <h2>Pohon Tarombo</h2>
+    <p class="sub">Garis keturunan dari <b>Si Raja Batak</b> turun ke marga-marga besar. Klik nama untuk melihat garisnya, atau cari margamu.</p>
+    <div class="tree-search">
+      <input type="search" id="treeSearch" placeholder="Cari marga… mis. Nainggolan" autocomplete="off">
+      <button class="btn ghost" id="expandAll">Buka Semua</button>
+      <button class="btn ghost" id="collapseAll">Tutup</button>
+    </div>
+    <div class="pathbox" id="pathbox"></div>
+    <div class="tree" id="tree"></div>
+    <p class="note">⚠️ Tarombo bisa berbeda versi antar keluarga dan daerah — cabang di atas adalah versi yang umum diajarkan.
+    Untuk kepastian garis keluargamu sendiri (nomor generasi, sub-marga), verifikasi ke orang tua atau tetua adat margamu.</p>
+  </div>
+</section>
+
+<!-- MODE 4 -->
+<section class="panel" id="panel-kamus">
+  <div class="card">
+    <h2>Kamus Panggilan</h2>
+    <p class="sub">Semua tutur sapa Batak Toba yang sering dipakai — arti dan kapan memakainya.</p>
+    <input type="search" id="kamusSearch" placeholder="Cari panggilan… mis. nantulang" autocomplete="off">
+    <div class="kamus-grid" id="kamusGrid"></div>
+    <div class="empty" id="kamusEmpty" hidden>Tidak ketemu. Coba kata lain, mis. “tulang” atau “ipar”.</div>
+  </div>
+</section>
+
+<footer>
+  <p class="pepatah">“Somba marhula-hula, manat mardongan tubu, elek marboru.”</p>
+  <p>Tiga batu tungku menopang periuk — begitu juga Dalihan Na Tolu menopang setiap acara adat.<br>
+  Panggilan bisa sedikit berbeda antar daerah Toba; kalau ragu, martutur langsung dengan orangnya adalah cara paling adat. 🙏</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function segVal(id){var b=$(id).querySelector("button.on");return b?b.dataset.v:""}
+function wireSeg(id,cb){$(id).addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  $(id).querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});cb();});}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click",function(){
+    document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x===t)});
+    document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.id==="panel-"+t.dataset.tab)});
+  });
+});
+
+/* ---------- MODE 1: scenarios ---------- */
+/* r(call, alt, why, dalihan, back, note) ; me: "L"/"P", age: "tua"/"sama"/"muda" */
+function r(call,alt,why,dalihan,back,note){return{call:call,alt:alt||"",why:why,dalihan:dalihan,back:back,note:note||""}}
+var SCEN=[
+["Keluarga inti",[
+ ["ayah","Ayah kandung saya",function(me){return r("Amang","Among / Bapa","Ayah kandung dipanggil Amang (sehari-hari Among atau Bapa). Amang juga sapaan hormat umum untuk laki-laki yang dituakan.","Dongan Tubu",me==="L"?"Amang (anak laki-laki dipanggil Amang juga) / Anak":"Boru / Inang")}],
+ ["ibu","Ibu kandung saya",function(me){return r("Inang","Inong / Omak","Ibu kandung dipanggil Inang (sehari-hari Inong atau Omak). Inang juga sapaan hormat umum untuk perempuan yang dituakan.","Hula-hula",me==="L"?"Amang / Anak":"Boru / Inang")}],
+ ["abang","Abang (kakak laki-laki) kandung",function(me){return r("Haha","Angkang / Hahang","Kakak laki-laki kandung maupun sepupu semarga yang lebih tua dipanggil Haha atau Angkang.","Dongan Tubu",me==="L"?"Anggi":"Ito")}],
+ ["kakak","Kakak perempuan kandung",function(me){return me==="L"
+   ?r("Ito","Iboto","Laki-laki memanggil saudara perempuannya Ito (Iboto), kakak maupun adik. Saudara lawan jenis saling ber-ito.","Dongan Tubu","Ito")
+   :r("Angkang","Haha boru","Perempuan memanggil kakak perempuannya Angkang (Haha boru).","Dongan Tubu","Anggi")}],
+ ["adikL","Adik laki-laki kandung",function(me){return r("Anggi","","Adik laki-laki kandung dipanggil Anggi.","Dongan Tubu",me==="L"?"Haha / Angkang":"Ito")}],
+ ["adikP","Adik perempuan kandung",function(me){return me==="L"
+   ?r("Ito","Iboto","Laki-laki memanggil saudara perempuannya Ito (Iboto), kakak maupun adik.","Dongan Tubu","Ito")
+   :r("Anggi","","Perempuan memanggil adik perempuannya Anggi.","Dongan Tubu","Angkang")}],
+ ["anakL","Anak laki-laki saya",function(){return r("Anak","Amang poso","Anak laki-laki dipanggil Anak, juga Amang poso (amang kecil) sebagai panggilan sayang.","Dongan Tubu","Amang / Inang")}],
+ ["anakP","Anak perempuan saya",function(){return r("Boru","Inang poso","Anak perempuan dipanggil Boru, juga Inang poso sebagai panggilan sayang.","Boru","Amang / Inang")}],
+ ["kakek","Kakek saya",function(){return r("Ompung Doli","","Kakek dipanggil Ompung Doli (ompung = kakek/nenek, doli = laki-laki).","Dongan Tubu","Pahompu")}],
+ ["nenek","Nenek saya",function(){return r("Ompung Boru","","Nenek dipanggil Ompung Boru.","Hula-hula / Boru","Pahompu")}],
+ ["cucu","Cucu saya",function(){return r("Pahompu","","Cucu laki-laki maupun perempuan dipanggil Pahompu.","Dongan Tubu / Boru","Ompung")}],
+]],
+["Dari pihak ayah",[
+ ["abangAyah","Abang ayah (kakak laki-laki ayah)",function(){return r("Amangtua","Bapa Tua / Paktua","Abang ayah dipanggil Amangtua — 'ayah yang tua'. Berlaku juga untuk laki-laki semarga segenerasi ayah yang lebih tua dari ayah.","Dongan Tubu","Anak / Bere (anak dari adiknya)")}],
+ ["istriAbangAyah","Istri abang ayah",function(){return r("Inangtua","Nangtua / Maktua","Istri amangtua dipanggil Inangtua.","Boru","Anak")}],
+ ["adikAyah","Adik laki-laki ayah",function(){return r("Amanguda","Bapa Uda","Adik laki-laki ayah dipanggil Amanguda — 'ayah yang muda'. Berlaku juga untuk laki-laki semarga segenerasi ayah yang lebih muda dari ayah.","Dongan Tubu","Anak")}],
+ ["istriAdikAyah","Istri adik laki-laki ayah",function(){return r("Inanguda","","Istri amanguda dipanggil Inanguda.","Boru","Anak")}],
+ ["saudariAyah","Saudara perempuan ayah (kakak/adik perempuan ayah)",function(){return r("Namboru","","Saudara perempuan ayah dipanggil Namboru, begitu juga perempuan semarga segenerasi ayah. Namboru sangat dihormati — doa dan berkatnya dicari.","Boru","Anak / Bere")}],
+ ["suamiSaudariAyah","Suami saudara perempuan ayah",function(){return r("Amangboru","","Suami namboru dipanggil Amangboru. Amangboru adalah pihak boru: yang bekerja melayani dalam acara adat keluarga kita.","Boru","Bere (anak dari saudara perempuan istrinya)")}],
+ ["anakLakiNamboru","Anak laki-laki namboru saya",function(me){return me==="L"
+   ?r("Lae","","Sesama laki-laki: anak laki-laki namboru dipanggil Lae — saudara ipar sejajar.","Boru","Lae")
+   :r("Ito","Iboto","Perempuan memanggil anak laki-laki namborunya Ito.","Boru","Pariban (kamu anak perempuan tulang-nya)")}],
+ ["anakPerempuanNamboru","Anak perempuan namboru saya",function(me){return me==="L"
+   ?r("Ito","Iboto","Laki-laki memanggil anak perempuan namborunya Ito — dia saudara perempuanmu dalam adat, bukan pariban.","Boru","Ito")
+   :r("Eda","","Sesama perempuan: anak perempuan namboru dipanggil Eda.","Boru","Eda")}],
+]],
+["Dari pihak ibu",[
+ ["saudaraLakiIbu","Saudara laki-laki ibu (abang/adik laki-laki ibu)",function(){return r("Tulang","","Saudara laki-laki ibu dipanggil Tulang, begitu juga laki-laki semarga ibu segenerasi ibu. Tulang adalah hula-hula: dihormati, sumber berkat — somba marhula-hula.","Hula-hula","Bere")}],
+ ["istriTulang","Istri saudara laki-laki ibu",function(){return r("Nantulang","","Istri tulang dipanggil Nantulang.","Hula-hula","Bere")}],
+ ["kakakIbu","Kakak perempuan ibu",function(){return r("Inangtua","Nangtua / Maktua","Kakak perempuan ibu dipanggil Inangtua; suaminya Amangtua.","Hula-hula","Anak")}],
+ ["adikIbu","Adik perempuan ibu",function(){return r("Inanguda","","Adik perempuan ibu dipanggil Inanguda; suaminya Amanguda.","Hula-hula","Anak")}],
+ ["suamiSaudariIbu","Suami saudara perempuan ibu",function(me,age){return age==="muda"
+   ?r("Amanguda","","Suami adik perempuan ibu dipanggil Amanguda, mengikuti posisi istrinya.","Hula-hula","Anak")
+   :r("Amangtua","","Suami kakak perempuan ibu dipanggil Amangtua, mengikuti posisi istrinya.","Hula-hula","Anak")}],
+ ["anakLakiTulang","Anak laki-laki tulang saya",function(me){return me==="L"
+   ?r("Lae","Tunggane","Sesama laki-laki: anak laki-laki tulang dipanggil Lae (juga Tunggane).","Hula-hula","Lae")
+   :r("Ito","Iboto","Perempuan memanggil anak laki-laki tulangnya Ito.","Hula-hula","Ito")}],
+ ["anakPerempuanTulang","Anak perempuan tulang saya",function(me){return me==="L"
+   ?r("Pariban","Poriban","Bagi laki-laki, anak perempuan tulang adalah Pariban — dalam adat lama dianggap jodoh yang ideal. Sekarang sapaan kekerabatan yang akrab dan hormat.","Hula-hula","Ito")
+   :r("Eda","","Sesama perempuan: anak perempuan tulang dipanggil Eda.","Hula-hula","Eda")}],
+ ["bonaTulang","Tulang ayah saya (saudara laki-laki nenek dari ayah)",function(){return r("Bona Tulang","","Tulang dari ayah dipanggil Bona Tulang — hula-hula yang lebih tinggi tingkatnya.","Hula-hula","Bere")}],
+ ["bonaNiAri","Tulang kakek saya",function(){return r("Bona ni Ari","","Tulang dari kakek dipanggil Bona ni Ari — hula-hula tertinggi, sangat dihormati dalam adat.","Hula-hula","Bere")}],
+]],
+["Karena pernikahan",[
+ ["istri","Istri saya",function(){return r("Inang","Boru + marganya","Istri dipanggil hormat Inang, atau Boru diikuti marganya (mis. Boru Simanjuntak), terutama di depan orang lain / acara adat.","Hula-hula","Amang")}],
+ ["suami","Suami saya",function(){return r("Amang","","Suami dipanggil hormat Amang, terutama di depan orang lain / acara adat.","Boru","Inang")}],
+ ["mertuaL","Ayah mertua saya",function(me){return r("Amang Simatua","Simatua doli","Ayah mertua dipanggil Amang Simatua. Mertua adalah hula-hula: somba marhula-hula.","Hula-hula",me==="L"?"Hela":"Parumaen")}],
+ ["mertuaP","Ibu mertua saya",function(me){return r("Inang Simatua","","Ibu mertua dipanggil Inang Simatua.","Hula-hula",me==="L"?"Hela":"Parumaen")}],
+ ["saudaraLakiPasangan","Saudara laki-laki istri/suami saya",function(me){return me==="L"
+   ?r("Tunggane","Lae","Saudara laki-laki istri dipanggil Tunggane (sehari-hari juga Lae). Dia hula-hula-mu.","Hula-hula","Lae")
+   :r("Amangbao","","Perempuan memanggil saudara laki-laki suaminya Amangbao (sapaan ipar lawan jenis).","Boru","Inangbao","Di beberapa daerah cukup dipanggil mengikuti urutan usia: Angkang/Anggi.")}],
+ ["saudariPasangan","Saudara perempuan istri/suami saya",function(me){return me==="P"
+   ?r("Eda","","Sesama perempuan: saudara perempuan suami dipanggil Eda.","Boru","Eda")
+   :r("Inangbao","","Laki-laki memanggil saudara perempuan istrinya Inangbao (sapaan ipar lawan jenis).","Hula-hula","Amangbao","Di beberapa daerah cukup dipanggil Ito / mengikuti urutan usia.")}],
+ ["suamiSaudari","Suami kakak/adik perempuan saya",function(me){return me==="L"
+   ?r("Lae","","Sesama laki-laki: suami saudara perempuan dipanggil Lae. Dia pihak boru dalam keluargamu.","Boru","Lae")
+   :r("Amangbao","","Perempuan memanggil suami saudara perempuannya Amangbao.","Boru","Inangbao")}],
+ ["istriAbang","Istri abang saya",function(me){return me==="P"
+   ?r("Eda","Angkang boru","Sesama perempuan: istri abang dipanggil Eda, juga Angkang boru.","Boru","Eda")
+   :r("Angkang Boru","","Istri abang dipanggil Angkang Boru (sering disingkat Angkang).","Boru","Anggi")}],
+ ["istriAdik","Istri adik laki-laki saya",function(me){return me==="P"
+   ?r("Eda","Anggiboru","Sesama perempuan: istri adik laki-laki dipanggil Eda, juga Anggiboru.","Boru","Eda")
+   :r("Anggiboru","","Istri adik laki-laki dipanggil Anggiboru.","Boru","Angkang")}],
+ ["menantuL","Menantu laki-laki saya (suami anak perempuan)",function(){return r("Hela","","Menantu laki-laki dipanggil Hela. Hela adalah pihak boru: yang bekerja melayani di acara adat.","Boru","Amang / Inang Simatua")}],
+ ["menantuP","Menantu perempuan saya (istri anak laki-laki)",function(){return r("Parumaen","Maen","Menantu perempuan dipanggil Parumaen, sehari-hari Maen.","Boru","Amang / Inang Simatua")}],
+ ["anakSaudari","Anak kakak/adik perempuan saya",function(me){return me==="L"
+   ?r("Bere","","Bagi laki-laki, anak saudara perempuan adalah Bere. Kamu adalah tulang-nya — bere sangat menghormati tulang.","Boru","Tulang")
+   :r("Anak","Bere","Anak saudara perempuan dipanggil Anak (bere juga dipakai umum).","Dongan Tubu","Inangtua / Inanguda (sesuai usiamu vs ibunya)")}],
+ ["anakSaudaraLaki","Anak kakak/adik laki-laki saya",function(me){return me==="P"
+   ?r("Bere","","Bagi perempuan, anak saudara laki-laki adalah Bere. Kamu adalah namboru-nya.","Dongan Tubu","Namboru")
+   :r("Anak","Paramang / Amang naposo","Anak saudara laki-laki semarga dipanggil Anak, juga Paraman / Amang naposo.","Dongan Tubu","Amangtua / Amanguda (sesuai usiamu vs ayahnya)")}],
+]],
+["Semarga & kenalan baru",[
+ ["sepupuSemargaL","Sepupu semarga laki-laki (anak amangtua/amanguda)",function(me,age){
+   if(age==="muda")return r("Anggi","","Sepupu semarga laki-laki yang urutan tarombonya di bawahmu dipanggil Anggi.","Dongan Tubu",me==="L"?"Haha / Angkang":"Ito","Urutan ditentukan tarombo (siapa keturunan abang), bukan semata usia.");
+   return r("Haha","Angkang","Sepupu semarga laki-laki yang urutan tarombonya di atasmu dipanggil Haha / Angkang.","Dongan Tubu",me==="L"?"Anggi":"Ito","Urutan ditentukan tarombo (siapa keturunan abang), bukan semata usia.");}],
+ ["sepupuSemargaP","Sepupu semarga perempuan (anak amangtua/amanguda)",function(me,age){
+   if(me==="L")return r("Ito","Iboto","Laki-laki memanggil sepupu semarga perempuannya Ito.","Dongan Tubu","Ito");
+   return age==="muda"?r("Anggi","","Sepupu semarga perempuan yang lebih muda urutannya dipanggil Anggi.","Dongan Tubu","Angkang")
+     :r("Angkang","Haha boru","Sepupu semarga perempuan yang lebih tua urutannya dipanggil Angkang.","Dongan Tubu","Anggi");}],
+ ["semargaLaki","Laki-laki semarga saya, bukan saudara dekat",function(me,age){
+   if(me==="P")return r("Ito","Iboto","Perempuan memanggil laki-laki semarganya Ito, berapa pun usianya — semarga berarti saudara.","Dongan Tubu","Ito");
+   return r("Apara","Ampara","Sapaan pembuka sesama laki-laki semarga: Apara (Ampara). Setelah martarombo dan tahu urutannya, lanjutkan dengan Haha/Angkang (kalau dia di atas) atau Anggi (kalau di bawah).","Dongan Tubu","Apara, lalu Haha/Anggi sesuai urutan",
+     age==="tua"?"Karena dia lebih tua, kemungkinan besar lanjutannya Haha/Angkang — pastikan dari tarombo.":age==="muda"?"Karena dia lebih muda, kemungkinan besar lanjutannya Anggi — pastikan dari tarombo.":"Tentukan haha/anggi dari urutan tarombo leluhur kalian.");}],
+ ["semargaPerempuan","Perempuan semarga saya, bukan saudara dekat",function(me,age){
+   if(me==="L")return r("Ito","Iboto","Laki-laki memanggil perempuan semarganya Ito (Iboto) — dia saudara perempuanmu dalam adat.","Dongan Tubu","Ito");
+   return age==="muda"?r("Anggi","","Perempuan semarga yang lebih muda dipanggil Anggi.","Dongan Tubu","Angkang")
+     :r("Angkang","Haha boru","Perempuan semarga yang lebih tua dipanggil Angkang.","Dongan Tubu","Anggi");}],
+ ["semargaIbuLakiTua","Laki-laki semarga ibu saya, segenerasi orang tua",function(){return r("Tulang","","Laki-laki semarga ibu segenerasi orang tua adalah Tulang — hula-hula, dihormati sebagai sumber berkat.","Hula-hula","Bere")}],
+ ["semargaIbuPerempuanTua","Perempuan semarga ibu saya, segenerasi orang tua",function(me,age){
+   return age==="muda"?r("Inanguda","","Perempuan semarga ibu segenerasi orang tua yang lebih muda dari ibumu dipanggil Inanguda.","Hula-hula","Anak")
+     :r("Inangtua","","Perempuan semarga ibu segenerasi orang tua yang lebih tua dari ibumu dipanggil Inangtua.","Hula-hula","Anak");}],
+ ["semargaIbuSeumuranL","Laki-laki semarga ibu saya, seumuran saya",function(me){return me==="L"
+   ?r("Lae","Tunggane","Laki-laki semarga ibu yang seumuran dipanggil Lae / Tunggane — dia hula-hula-mu.","Hula-hula","Lae")
+   :r("Ito","Iboto","Perempuan memanggil laki-laki semarga ibunya yang seumuran Ito.","Hula-hula","Pariban (kamu anak perempuan dari boru marganya)")}],
+ ["semargaIbuSeumuranP","Perempuan semarga ibu saya, seumuran saya",function(me){return me==="L"
+   ?r("Pariban","","Perempuan semarga ibu yang seumuran adalah Pariban bagi laki-laki.","Hula-hula","Ito")
+   :r("Eda","","Sesama perempuan semarga ibu seumuran saling memanggil Eda.","Hula-hula","Eda")}],
+ ["suamiPerempuanSemarga","Suami dari perempuan semarga saya",function(me,age){
+   if(age==="tua")return r("Amangboru","","Suami perempuan semarga segenerasi orang tua dipanggil Amangboru, sama seperti suami namboru.","Boru","Bere");
+   return me==="L"?r("Lae","","Suami perempuan semarga yang seumuran dipanggil Lae sesama laki-laki. Dia pihak boru.","Boru","Lae")
+     :r("Amangbao","","Perempuan memanggil suami perempuan semarganya Amangbao.","Boru","Inangbao");}],
+ ["istriLakiSemargaIbu","Istri dari laki-laki semarga ibu saya",function(){return r("Nantulang","","Istri tulang — termasuk istri laki-laki semarga ibu segenerasi orang tua — dipanggil Nantulang.","Hula-hula","Bere")}],
+ ["temanBedaMarga","Kenalan/teman beda marga, belum tahu hubungan",function(me,age){
+   return r("Lae / Eda","","Belum martutur? Sapaan pembuka yang aman: sesama laki-laki Lae, sesama perempuan Eda. Lalu martarombo: tanya marganya, marga ibunya, dan asal kampungnya — dari situ tutur sebenarnya ketahuan.","Belum tentu — tentukan lewat martutur","Lae / Eda",
+   "Jangan asal panggil tulang/amangboru sebelum tahu marganya; salah tutur bisa canggung di acara adat.");}],
+]],
+];
+var sel=$("scenario");
+SCEN.forEach(function(g){
+  var og=document.createElement("optgroup");og.label=g[0];
+  g[1].forEach(function(s){var o=document.createElement("option");o.value=s[0];o.textContent=s[1];og.appendChild(o);});
+  sel.appendChild(og);
+});
+sel.value="suamiSaudariAyah";
+function findScen(id){for(var i=0;i<SCEN.length;i++)for(var j=0;j<SCEN[i][1].length;j++)if(SCEN[i][1][j][0]===id)return SCEN[i][1][j];return null}
+function renderResult(el,res,steps){
+  var h='<div class="top"><div class="call-label">Panggil dia</div><div class="call">'+res.call+'</div>';
+  if(res.alt)h+='<div class="call-alt">juga: '+res.alt+'</div>';
+  h+='</div><div class="body"><div class="chips"><span class="chip dalihan">Dalihan Na Tolu: '+res.dalihan+'</span>'+
+     '<span class="chip back-chip">Dia memanggilmu: '+res.back+'</span></div><p>'+res.why+'</p>';
+  if(steps&&steps.length){h+='<b>Penalarannya:</b><ol class="steps">'+steps.map(function(s){return "<li>"+s+"</li>"}).join("")+"</ol>";}
+  if(res.note)h+='<p class="note">💡 '+res.note+'</p>';
+  h+="</div>";el.innerHTML=h;
+}
+function runMode1(){
+  var s=findScen(sel.value);if(!s)return;
+  renderResult($("res1"),s[2](segVal("meGender"),segVal("ageRel")));
+}
+sel.addEventListener("change",runMode1);
+wireSeg("meGender",runMode1);wireSeg("ageRel",runMode1);
+runMode1();
+
+/* ---------- MODE 2: marga ---------- */
+function norm(s){return (s||"").trim().toLowerCase().replace(/^boru\s+/,"").replace(/\s+/g," ")}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+function runMode2(){
+  var me=segVal("meGender2"),them=segVal("theirGender"),gen=segVal("theirGen"),age=segVal("ageRel2"),special=$("special").value;
+  var my=norm($("myMarga").value),mom=norm($("momMarga").value),sp=norm($("spouseMarga").value),their=norm($("theirMarga").value);
+  var el=$("res2");
+  if(!my||!their){el.innerHTML='<div class="body" style="background:var(--surface2);padding:20px 24px">Isi dulu <b>marga saya</b> dan <b>marga orang itu</b> ya.</div>';return;}
+  var steps=[],res=null;
+  var myN=cap(my),theirN=cap(their),momN=cap(mom),spN=cap(sp);
+  if(special==="suami-boru"){
+    steps.push("Dia suami dari perempuan semarga "+myN+" — perempuan semargamu yang menikah keluar adalah boru, dan suaminya masuk pihak boru.");
+    if(gen==="ortu")res=r("Amangboru","","Suami boru segenerasi orang tua dipanggil Amangboru, sama seperti suami namboru.","Boru","Bere");
+    else if(gen==="saya")res=me==="L"?r("Lae","","Suami boru yang seumuran dipanggil Lae sesama laki-laki.","Boru","Lae")
+      :r("Amangbao","","Perempuan memanggil suami boru Amangbao.","Boru","Inangbao");
+    else res=r("Hela","Anak boru","Suami boru segenerasi anak dipanggil Hela.","Boru","Amang / Inang");
+  }else if(special==="boru"||(their===my&&them==="P"&&gen!=="anak"&&false)){
+    steps.push("Dia perempuan semarga "+myN+" yang sudah menikah keluar — dalam adat dia adalah boru, dan keluarganya (suami-anaknya) pihak boru.");
+    res=gen==="ortu"?r("Namboru","","Perempuan semarga segenerasi orang tua tetap dipanggil Namboru, sudah menikah atau belum.","Boru","Bere / Anak")
+      :me==="L"?r("Ito","Iboto","Perempuan semarga seumuran dipanggil Ito; setelah menikah dia boru, suaminya kamu panggil Lae.","Boru","Ito")
+      :r(age==="muda"?"Anggi":"Angkang","","Perempuan semarga seumuran dipanggil sesuai urutan usia; setelah menikah dia boru.","Boru",age==="muda"?"Angkang":"Anggi");
+  }else if(their===my){
+    steps.push("Marganya sama dengan margamu ("+myN+") → kalian dongan tubu, keturunan leluhur laki-laki yang sama.");
+    if(gen==="ortu"){
+      if(them==="L"){steps.push("Laki-laki semarga segenerasi orang tua: "+(age==="tua"?"lebih tua dari ayahmu → Amangtua.":"lebih muda dari ayahmu → Amanguda."));
+        res=r(age==="tua"?"Amangtua":"Amanguda",age==="tua"?"Bapa Tua":"Bapa Uda","Laki-laki semarga segenerasi ayah dipanggil Amangtua (kalau lebih tua dari ayah) atau Amanguda (kalau lebih muda).","Dongan Tubu","Anak");}
+      else{steps.push("Perempuan semarga segenerasi orang tua → Namboru.");
+        res=r("Namboru","","Perempuan semarga segenerasi ayah adalah Namboru — sangat dihormati, doanya dicari.","Boru","Bere / Anak");}
+    }else if(gen==="saya"){
+      if(them==="L"&&me==="L"){steps.push("Sesama laki-laki semarga seumuran: sapa dulu Apara/Ampara, lalu tentukan haha/anggi dari urutan tarombo.");
+        res=r("Apara","Ampara → Haha / Anggi","Sapaan pembuka sesama laki-laki semarga adalah Apara (Ampara). Setelah martarombo, yang urutannya di atas dipanggil Haha/Angkang, yang di bawah Anggi.","Dongan Tubu","Apara, lalu Haha/Anggi",
+          age==="tua"?"Dia lebih tua — kemungkinan Haha, tapi urutan tarombo yang menentukan.":"Dia lebih muda — kemungkinan Anggi, tapi urutan tarombo yang menentukan.");}
+      else if(them==="P"&&me==="L"){steps.push("Perempuan semarga bagi laki-laki → Ito.");
+        res=r("Ito","Iboto","Perempuan semargamu adalah saudara perempuanmu dalam adat: Ito (Iboto).","Dongan Tubu","Ito");}
+      else if(them==="L"&&me==="P"){steps.push("Laki-laki semarga bagi perempuan → Ito.");
+        res=r("Ito","Iboto","Laki-laki semargamu adalah saudara laki-lakimu dalam adat: Ito (Iboto).","Dongan Tubu","Ito");}
+      else{steps.push("Sesama perempuan semarga seumuran: urutan usia menentukan Angkang/Anggi.");
+        res=r(age==="muda"?"Anggi":"Angkang",age==="muda"?"":"Haha boru","Sesama perempuan semarga saling memanggil Angkang (yang tua) dan Anggi (yang muda).","Dongan Tubu",age==="muda"?"Angkang":"Anggi");}
+    }else{
+      steps.push("Semarga segenerasi anak → anak dalam adat.");
+      res=them==="L"?r("Anak","Paramang / Amang naposo","Laki-laki semarga segenerasi anak dipanggil Anak / Paraman.","Dongan Tubu",me==="P"?"Namboru":"Amangtua / Amanguda")
+        :r("Boru","Maen","Perempuan semarga segenerasi anak dipanggil Boru.","Dongan Tubu",me==="P"?"Namboru":"Amangtua / Amanguda");
+    }
+  }else if(mom&&their===mom){
+    steps.push("Marganya sama dengan marga ibumu ("+momN+") → dia hula-hula-mu, pihak pemberi istri. Somba marhula-hula: hormati sebagai sumber berkat.");
+    if(gen==="ortu"){
+      if(them==="L"){steps.push("Laki-laki semarga ibu segenerasi orang tua → Tulang.");
+        res=r("Tulang","","Laki-laki semarga ibu segenerasi orang tua adalah Tulang. Istrinya kamu panggil Nantulang.","Hula-hula","Bere");}
+      else{steps.push("Perempuan semarga ibu segenerasi orang tua → "+(age==="tua"?"Inangtua (lebih tua dari ibumu).":"Inanguda (lebih muda dari ibumu)."));
+        res=r(age==="tua"?"Inangtua":"Inanguda","","Perempuan semarga ibu segenerasi orang tua dipanggil Inangtua/Inanguda mengikuti usianya dibanding ibumu.","Hula-hula","Anak");}
+    }else if(gen==="saya"){
+      if(them==="L"&&me==="L"){steps.push("Laki-laki semarga ibu seumuran, sesama laki-laki → Lae/Tunggane.");
+        res=r("Lae","Tunggane","Laki-laki semarga ibu yang seumuran dipanggil Lae atau Tunggane.","Hula-hula","Lae");}
+      else if(them==="P"&&me==="L"){steps.push("Perempuan semarga ibu seumuran, bagi laki-laki → Pariban.");
+        res=r("Pariban","","Perempuan semarga ibu yang seumuran adalah Pariban bagimu.","Hula-hula","Ito");}
+      else if(them==="L"&&me==="P"){steps.push("Laki-laki semarga ibu seumuran, bagi perempuan → Ito.");
+        res=r("Ito","Iboto","Laki-laki semarga ibumu yang seumuran dipanggil Ito.","Hula-hula","Pariban");}
+      else{steps.push("Sesama perempuan semarga ibu seumuran → Eda.");
+        res=r("Eda","","Sesama perempuan: perempuan semarga ibu seumuran dipanggil Eda.","Hula-hula","Eda");}
+    }else{
+      steps.push("Semarga ibu segenerasi anak → hula-hula muda (tulang naposo).");
+      res=them==="L"?r("Tulang Naposo","Amang naposo","Laki-laki semarga ibu segenerasi anak adalah tulang naposo — tetap hula-hula walau lebih muda.","Hula-hula","Bere")
+        :r(me==="L"?"Pariban":"Eda","","Perempuan semarga ibu segenerasi anak: Pariban bagi laki-laki, Eda bagi perempuan.","Hula-hula",me==="L"?"Ito":"Eda");
+    }
+  }else if(sp&&their===sp){
+    steps.push("Marganya sama dengan marga pasanganmu ("+spN+") → dia hula-hula-mu dari pihak istri/suami.");
+    if(gen==="ortu"){steps.push("Segenerasi orang tua dari marga pasangan → Simatua.");
+      res=r(them==="L"?"Amang Simatua":"Inang Simatua","","Orang tua dari marga pasangan adalah Simatua (mertua) — hula-hula yang dihormati.","Hula-hula",me==="L"?"Hela":"Parumaen");}
+    else if(gen==="saya"){
+      if(them==="L"&&me==="L"){steps.push("Saudara laki-laki istri → Tunggane/Lae.");
+        res=r("Tunggane","Lae","Laki-laki semarga istri yang seumuran adalah Tunggane (sehari-hari Lae).","Hula-hula","Lae");}
+      else if(them==="P"&&me==="P"){steps.push("Saudara perempuan suami, sesama perempuan → Eda.");
+        res=r("Eda","","Perempuan semarga suami yang seumuran dipanggil Eda.","Hula-hula","Eda");}
+      else if(them==="P"&&me==="L"){steps.push("Saudara perempuan istri, bagi laki-laki → Inangbao.");
+        res=r("Inangbao","","Perempuan semarga istri yang seumuran dipanggil Inangbao.","Hula-hula","Amangbao");}
+      else{steps.push("Saudara laki-laki suami, bagi perempuan → Amangbao.");
+        res=r("Amangbao","","Laki-laki semarga suami yang seumuran dipanggil Amangbao.","Hula-hula","Inangbao");}
+    }else{steps.push("Semarga pasangan segenerasi anak → hula-hula muda.");
+      res=r(them==="L"?"Amang Naposo":"Boru","","Semarga pasangan segenerasi anak tetap hula-hula muda, dipanggil Amang naposo / Boru.","Hula-hula",me==="L"?"Hela":"Parumaen");}
+  }else{
+    steps.push("Marganya ("+theirN+") berbeda dari margamu ("+myN+")"+(mom?", marga ibumu ("+momN+")":"")+(sp?", dan marga pasanganmu ("+spN+")":"")+".");
+    steps.push("Belum bisa dipastikan tutur adatnya — perlu martarombo lebih dalam: tanya marga ibunya, asal kampung, dan leluhurnya. Bisa saja ternyata dia hula-hula atau boru lewat jalur lain.");
+    res=r(me==="L"&&them==="L"?"Lae":me==="P"&&them==="P"?"Eda":"Lae / Eda","",
+      "Sapaan pembuka yang aman untuk kenalan beda marga: sesama laki-laki Lae, sesama perempuan Eda. Setelah martutur, ganti dengan panggilan adat yang sebenarnya.",
+      "Belum tentu","Lae / Eda","Contoh: kalau ternyata ibunya semarga denganmu, dia bere/boru bagimu; kalau ibumu semarga dengannya, dia tulang/hula-hula-mu.");
+  }
+  renderResult(el,res,steps);
+}
+["myMarga","momMarga","spouseMarga","theirMarga"].forEach(function(id){$(id).addEventListener("input",runMode2)});
+$("special").addEventListener("change",runMode2);
+wireSeg("meGender2",runMode2);wireSeg("theirGender",runMode2);wireSeg("theirGen",runMode2);wireSeg("ageRel2",runMode2);
+runMode2();
+
+/* ---------- MODE 3: pohon tarombo ---------- */
+var TREE={name:"Si Raja Batak",kind:"root",children:[
+ {name:"Guru Tatea Bulan",kind:"branch",children:[
+   {name:"Saribu Raja",kind:"branch",children:[
+     {name:"Raja Lontung",kind:"branch",children:[
+       {name:"Situmorang"},{name:"Sinaga"},{name:"Pandiangan"},{name:"Nainggolan"},
+       {name:"Simatupang"},{name:"Aritonang"},{name:"Siregar"},{name:"Pasaribu"}]},
+     {name:"Raja Borbor",kind:"branch",children:[
+       {name:"Harahap"},{name:"Tanjung"},{name:"Pulungan"},{name:"Daulay"},
+       {name:"Batubara"},{name:"Matondang"},{name:"Rambe"},{name:"Lubis"}]}]},
+   {name:"Limbong Mulana",kind:"branch",children:[{name:"Limbong"}]},
+   {name:"Sagala Raja",kind:"branch",children:[{name:"Sagala"}]},
+   {name:"Raja Malau",kind:"branch",children:[{name:"Malau"},{name:"Manik"},{name:"Ambarita"},{name:"Gurning"}]},
+   {name:"Silau Raja",kind:"branch",children:[{name:"Silalahi"},{name:"Sihaloho"},{name:"Situngkir"},{name:"Sidabariba"},{name:"Sidabutar"},{name:"Sijabat"},{name:"Sipangkar"},{name:"Sidebang"}]}
+ ]},
+ {name:"Raja Isumbaon",kind:"branch",children:[
+   {name:"Tuan Sori Mangaraja",kind:"branch",children:[
+     {name:"Tuan Sorbadibanua (Nai Ambaton)",kind:"branch",children:[
+       {name:"Simbolon"},{name:"Tamba"},{name:"Saragih"},{name:"Munthe"}]},
+     {name:"Sihombing",kind:"branch",children:[
+       {name:"Lumbantoruan"},{name:"Hutagalung"},{name:"Hutapea"},{name:"Hutabarat"}]},
+     {name:"Simamora",kind:"branch",children:[
+       {name:"Purba"},{name:"Manalu"},{name:"Debataraja"}]},
+     {name:"Tuan Dibangarna",kind:"branch",children:[
+       {name:"Panjaitan"},{name:"Siahaan"},{name:"Simanjuntak"},{name:"Hutahaean"}]}
+   ]}
+ ]}
+]};
+var treeEl=$("tree");
+function buildTree(node,path){
+  var li=document.createElement("li");
+  var btn=document.createElement("button");
+  btn.className="node "+(node.kind||"marga");
+  btn.dataset.name=node.name;btn.dataset.path=path.concat(node.name).join(" › ");
+  btn.innerHTML=node.name+(node.children?' <span class="toggle">▾</span>':"");
+  btn.addEventListener("click",function(){
+    if(node.children){var ul=li.querySelector(":scope > ul");if(ul){ul.hidden=!ul.hidden;
+      btn.querySelector(".toggle").textContent=ul.hidden?"▸":"▾";}}
+    showPath(node,path);
+  });
+  li.appendChild(btn);
+  if(node.children){
+    var ul=document.createElement("ul");
+    node.children.forEach(function(c){ul.appendChild(buildTree(c,path.concat(node.name)))});
+    li.appendChild(ul);
+  }
+  return li;
+}
+var rootUl=document.createElement("ul");rootUl.appendChild(buildTree(TREE,[]));treeEl.appendChild(rootUl);
+function showPath(node,path){
+  var box=$("pathbox");box.classList.add("on");
+  var full=path.concat(node.name);
+  var kindTxt=node.kind==="root"?"Leluhur tertinggi orang Batak.":
+    node.kind==="branch"?"Cabang / leluhur perantara — klik untuk buka-tutup turunannya.":
+    "Marga "+node.name+". Orang semarga ini adalah dongan tubu-mu kalau margamu sama.";
+  box.innerHTML='<div class="path">'+full.map(function(p,i){
+    return (i?'<span class="arr">→</span>':"")+"<span>"+p+"</span>"}).join("")+
+    '</div><p style="margin:8px 0 0;color:var(--muted)">'+kindTxt+
+    ' Generasi ke-'+full.length+' dari Si Raja Batak pada versi tarombo ini.</p>';
+  treeEl.querySelectorAll(".node").forEach(function(n){n.classList.toggle("hit",n.dataset.name===node.name&&n.dataset.path===full.join(" › "))});
+}
+$("expandAll").addEventListener("click",function(){
+  treeEl.querySelectorAll("ul ul").forEach(function(u){u.hidden=false});
+  treeEl.querySelectorAll(".toggle").forEach(function(t){t.textContent="▾"});});
+$("collapseAll").addEventListener("click",function(){
+  treeEl.querySelectorAll("ul ul ul").forEach(function(u){u.hidden=true});
+  treeEl.querySelectorAll(".toggle").forEach(function(t){t.textContent="▸"});});
+$("treeSearch").addEventListener("input",function(){
+  var q=this.value.trim().toLowerCase();
+  treeEl.querySelectorAll(".node").forEach(function(n){n.classList.remove("hit")});
+  if(!q)return;
+  var found=null;
+  treeEl.querySelectorAll(".node").forEach(function(n){
+    if(n.dataset.name.toLowerCase().indexOf(q)>-1){
+      n.classList.add("hit");
+      var p=n.parentElement;
+      while(p&&p!==treeEl){if(p.tagName==="UL")p.hidden=false;p=p.parentElement;}
+      if(!found)found=n;
+    }});
+  if(found){found.scrollIntoView({block:"center",behavior:"smooth"});
+    var parts=found.dataset.path.split(" › ");
+    showPath({name:parts[parts.length-1],kind:found.className.indexOf("branch")>-1?"branch":"marga"},parts.slice(0,-1));}
+});
+
+/* ---------- MODE 4: kamus ---------- */
+var KAMUS=[
+["Amang","Ayah; sapaan hormat laki-laki dituakan","Untuk ayah kandung (Among/Bapa) dan laki-laki dewasa yang dihormati. Anak laki-laki juga dipanggil Amang oleh orang tuanya.","Keluarga"],
+["Inang","Ibu; sapaan hormat perempuan dituakan","Untuk ibu kandung (Inong/Omak) dan perempuan dewasa yang dihormati.","Keluarga"],
+["Ompung","Kakek / nenek","Ompung doli = kakek, ompung boru = nenek. Juga untuk orang yang sangat dituakan.","Keluarga"],
+["Amangtua","Abang ayah","Kakak laki-laki ayah, suami kakak ibu, atau laki-laki semarga segenerasi ayah yang lebih tua dari ayah. Istrinya Inangtua.","Dongan Tubu"],
+["Inangtua","Istri amangtua / kakak perempuan ibu","Istri abang ayah, atau kakak perempuan ibu.","Hula-hula"],
+["Amanguda","Adik laki-laki ayah","Adik laki-laki ayah, suami adik ibu, atau laki-laki semarga segenerasi ayah yang lebih muda dari ayah. Istrinya Inanguda.","Dongan Tubu"],
+["Inanguda","Istri amanguda / adik perempuan ibu","Istri adik laki-laki ayah, atau adik perempuan ibu.","Hula-hula"],
+["Tulang","Saudara laki-laki ibu","Abang/adik laki-laki ibu dan laki-laki semarga ibu segenerasi ibu. Hula-hula: dihormati, sumber berkat.","Hula-hula"],
+["Nantulang","Istri tulang","Istri saudara laki-laki ibu.","Hula-hula"],
+["Namboru","Saudara perempuan ayah","Kakak/adik perempuan ayah dan perempuan semarga segenerasi ayah. Doanya sangat dicari.","Boru"],
+["Amangboru","Suami namboru","Suami saudara perempuan ayah; juga suami perempuan semarga segenerasi orang tua. Pihak boru yang bekerja di acara adat.","Boru"],
+["Ito / Iboto","Saudara lawan jenis","Laki-laki ↔ perempuan bersaudara: kandung, sepupu semarga, anak tulang/namboru (lawan jenis), dan sesama semarga lawan jenis.","Dongan Tubu"],
+["Lae","Ipar / saudara sejajar sesama laki-laki","Anak laki-laki tulang & namboru, suami saudara perempuan, saudara laki-laki istri, dan sapaan pembuka sesama laki-laki beda marga.","Boru / Hula-hula"],
+["Eda","Ipar sesama perempuan","Anak perempuan tulang & namboru, saudara perempuan suami, istri saudara laki-laki, dan sapaan pembuka sesama perempuan.","Boru / Hula-hula"],
+["Pariban","Anak perempuan tulang (bagi laki-laki)","Juga perempuan semarga ibu yang seumuran. Dulu dianggap jodoh ideal; kini sapaan kekerabatan akrab.","Hula-hula"],
+["Apara / Ampara","Sapaan sesama laki-laki semarga","Pembuka martutur sesama laki-laki semarga yang bukan saudara dekat; lanjutkan Haha/Anggi setelah tahu urutan tarombo.","Dongan Tubu"],
+["Haha / Angkang","Abang","Kakak laki-laki kandung/sepupu semarga yang urutan tarombonya di atas. Istrinya Angkang boru.","Dongan Tubu"],
+["Anggi","Adik","Adik laki-laki, atau sepupu semarga yang urutan tarombonya di bawah.","Dongan Tubu"],
+["Bere","Anak saudara perempuan (bagi laki-laki)","Bagi perempuan: anak saudara laki-laki. Bere memanggil laki-laki itu Tulang, perempuan itu Namboru.","Boru"],
+["Boru","Anak perempuan; pihak penerima istri","Anak perempuan kandung, perempuan semarga yang menikah keluar beserta keluarganya, dan seluruh pihak penerima istri.","Boru"],
+["Hela","Menantu laki-laki","Suami anak perempuan kita. Pihak boru.","Boru"],
+["Parumaen","Menantu perempuan","Istri anak laki-laki kita, sehari-hari Maen.","Boru"],
+["Simatua","Mertua","Amang simatua = ayah mertua, inang simatua = ibu mertua. Hula-hula.","Hula-hula"],
+["Tunggane","Saudara laki-laki istri","Juga anak laki-laki tulang. Sehari-hari sering cukup Lae.","Hula-hula"],
+["Pahompu","Cucu","Cucu laki-laki maupun perempuan.","Keluarga"],
+["Bona Tulang","Tulang ayah","Saudara laki-laki nenek dari pihak ayah — hula-hula tingkat lebih tinggi.","Hula-hula"],
+["Bona ni Ari","Tulang kakek","Hula-hula tertinggi, sangat dihormati dalam adat.","Hula-hula"],
+["Amangbao","Ipar laki-laki (bagi perempuan)","Suami saudara perempuan, saudara laki-laki suami.","Boru"],
+["Inangbao","Ipar perempuan (bagi laki-laki)","Saudara perempuan istri, istri tunggane.","Hula-hula"],
+["Angkang Boru","Istri abang","Istri kakak laki-laki semarga.","Boru"],
+["Anggiboru","Istri adik laki-laki","Istri adik laki-laki semarga.","Boru"],
+["Ale-ale","Teman akrab","Sahabat karib, bisa berbeda marga.","Umum"],
+["Dongan Tubu","Saudara semarga","Keturunan leluhur laki-laki yang sama. Manat mardongan tubu: hati-hati dan saling menjaga.","Dalihan Na Tolu"],
+["Hula-hula","Pihak pemberi istri","Keluarga semarga ibu dan semarga istri. Somba marhula-hula: hormati sebagai sumber berkat.","Dalihan Na Tolu"],
+];
+var grid=$("kamusGrid");
+function renderKamus(q){
+  q=(q||"").toLowerCase();var n=0;grid.innerHTML="";
+  KAMUS.forEach(function(k){
+    if(q&&(k[0]+" "+k[1]+" "+k[2]).toLowerCase().indexOf(q)<0)return;
+    n++;var d=document.createElement("div");d.className="kcard";
+    d.innerHTML="<h3>"+k[0]+'</h3><p class="arti">'+k[1]+"</p><p>"+k[2]+'</p><span class="tag">'+k[3]+"</span>";
+    grid.appendChild(d);
+  });
+  $("kamusEmpty").hidden=n>0;
+}
+$("kamusSearch").addEventListener("input",function(){renderKamus(this.value)});
+renderKamus("");
+</script>
+</body>
+</html>
