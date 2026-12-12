@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>GABUT'ers Tool — Kalkulator Teknik</title>
+<style>
+*{box-sizing:border-box}
+:root{--teal:#008080;--gray:#c0c0c0;--gray2:#dfdfdf;--navy:#000080;--navy2:#1084d0;--ink:#111;--gold:#f5c542;--gold2:#b8860b;--red:#a40000;--field:#fff}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--teal);background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font-family:Tahoma,"MS Sans Serif",Verdana,system-ui,sans-serif;font-size:15px;line-height:1.45;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select{font:inherit}
+button,select,input{min-height:38px}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 12px 34px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:4px 0 14px}
+.brand{color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.45)}
+.brand h1{margin:0;font-size:clamp(28px,6vw,44px);letter-spacing:.5px;line-height:1.05}
+.brand p{margin:5px 0 0;font-size:14px}
+.gold{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;background:linear-gradient(180deg,#ffe27a,var(--gold) 55%,#d99a16);color:#241a00;font-weight:700;text-decoration:none;border:2px outset #ffe9a8;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.gold:active{border-style:inset}
+.window{background:var(--gray);border:2px outset #f4f4f4;box-shadow:4px 4px 0 rgba(0,0,0,.35);margin:0 0 18px}
+.titlebar{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;font-weight:700;padding:6px 8px;font-size:14px}
+.titlebar .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.winbtns{display:flex;gap:3px}
+.winbtns span{display:grid;place-items:center;width:22px;height:20px;background:var(--gray);color:#111;border:2px outset #fff;font-size:12px;line-height:1}
+.body{padding:14px}
+.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.menu button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;background:var(--gray2);border:2px outset #fff;cursor:pointer;text-align:center;font-weight:700;font-size:14px}
+.menu button:active,.menu button[aria-pressed="true"]{border-style:inset;background:#b9c9d6}
+.menu .ico{font-size:28px;line-height:1;color:var(--navy)}
+.menu small{font-weight:400;color:#333;font-size:12px}
+.module{display:none}
+.module.active{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+fieldset{border:2px groove #eee;margin:0;padding:12px;min-width:0}
+legend{padding:0 6px;font-weight:700}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}
+label:first-of-type{margin-top:0}
+input,select{width:100%;padding:7px 8px;background:var(--field);border:2px inset #eee;border-radius:0;color:#111}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px dotted #111;outline-offset:2px}
+.row{display:flex;gap:8px;align-items:end}
+.row>*{flex:1;min-width:0}
+.row .narrow{flex:0 0 118px}
+.btn{padding:8px 16px;background:var(--gray);border:2px outset #fff;cursor:pointer;font-weight:700;min-height:42px}
+.btn:active{border-style:inset}
+.btn.primary{outline:1px solid #111;outline-offset:-4px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.result{background:#fff;border:2px inset #eee;padding:12px;min-height:64px}
+.result table{width:100%;border-collapse:collapse}
+.result th,.result td{padding:6px 4px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
+.result td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.big{font-size:24px;font-weight:700;color:var(--navy);word-break:break-word}
+.formula{background:#ffffe1;border:1px solid #888;padding:10px 12px;font-family:"Courier New",monospace;font-size:13.5px;margin-top:12px;overflow-wrap:anywhere}
+.err{color:var(--red);font-weight:700;margin-top:10px;min-height:1.2em}
+.hint{font-size:13px;color:#333}
+.swap{flex:0 0 46px!important;height:42px;font-size:20px}
+.map{width:100%;border-collapse:collapse;font-size:13.5px}
+.map th,.map td{border:1px solid #888;padding:7px 8px;text-align:left;background:#fff}
+.map th{background:var(--navy);color:#fff}
+.note{background:#ffffe1;border:1px solid #777;padding:11px 13px;font-size:13.5px}
+.pt-wrap{overflow:hidden}
+.pt{display:grid;grid-template-columns:repeat(18,1fr);gap:2px}
+.el{aspect-ratio:.92;border:1px solid #666;padding:1px;cursor:pointer;text-align:center;min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.el b{font-size:clamp(8px,1.7vw,15px);line-height:1.05}
+.el span{font-size:clamp(6px,1vw,9px);line-height:1}
+.el:hover,.el.sel{outline:2px solid #111;outline-offset:-2px}
+.el.dim{opacity:.18}
+.c-alkali{background:#ffb3b3}.c-alkaline{background:#ffd9a8}.c-trans{background:#fff3a6}.c-post{background:#c9e7c0}.c-metalloid{background:#a8dcc8}.c-nonmetal{background:#bfe3ff}.c-halogen{background:#d9c2ff}.c-noble{background:#ffc7e3}.c-lanth{background:#f4c6a5}.c-act{background:#e5a9a9}.c-unknown{background:#d8d8d8}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border:1px solid #666;vertical-align:-1px;margin-right:4px}
+.calc{max-width:380px;margin:0 auto}
+.calc-display{background:#e8f5d8;border:2px inset #eee;padding:10px;text-align:right;min-height:76px}
+.calc-display .expr{font-size:13px;color:#444;min-height:18px;word-break:break-all}
+.calc-display .val{font-size:32px;font-weight:700;word-break:break-all;line-height:1.15}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.keys button{min-height:52px;background:var(--gray2);border:2px outset #fff;font-size:18px;font-weight:700;cursor:pointer}
+.keys button:active{border-style:inset}
+.keys .op{color:var(--navy)}
+.keys .eq{background:#ffe27a}
+svg.diagram{width:100%;height:auto;background:#fff;border:2px inset #eee}
+footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align:center;padding:4px 8px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ .menu{grid-template-columns:repeat(2,1fr)}
+ .grid,.grid3{grid-template-columns:1fr}
+ .body{padding:10px}
+ .top{flex-direction:column;align-items:stretch}
+ .gold{justify-content:center}
+ .result td:last-child{white-space:normal}
+ .map{font-size:12.5px}
+ .el b{font-size:8.5px}.el span{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><h1>GABUT'ers Tool</h1><p>8 kalkulator teknik dalam satu jendela — konversi, baja, pipa, UT, geometri, dan lainnya.</p></div>
+ <a class="gold" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/">🏠 KEMBALI KE MENU FIGHTING</a>
+</header>
+
+<section class="window" aria-label="Menu modul">
+ <div class="titlebar"><span aria-hidden="true">🧰</span><span class="t">GABUT'ers Tool — Pilih Modul</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+ <div class="body">
+  <div class="menu" id="menu">
+   <button type="button" data-mod="konversi" aria-pressed="true"><span class="ico" aria-hidden="true">⇄</span>Konversi Satuan<small>panjang · tekanan · suhu · dll</small></button>
+   <button type="button" data-mod="baja" aria-pressed="false"><span class="ico" aria-hidden="true">⚖</span>Berat Baja<small>plat · pipa · batang</small></button>
+   <button type="button" data-mod="pipa" aria-pressed="false"><span class="ico" aria-hidden="true">≋</span>Hitungan Pipa<small>pressure drop · line sizing</small></button>
+   <button type="button" data-mod="ut" aria-pressed="false"><span class="ico" aria-hidden="true">∠</span>Calc UT<small>sound path · surface travel</small></button>
+   <button type="button" data-mod="geometri" aria-pressed="false"><span class="ico" aria-hidden="true">△</span>Geometri<small>luas · volume · jarak</small></button>
+   <button type="button" data-mod="periodik" aria-pressed="false"><span class="ico" aria-hidden="true">⚛</span>Tabel Periodik<small>118 unsur · pencarian</small></button>
+   <button type="button" data-mod="luaspipa" aria-pressed="false"><span class="ico" aria-hidden="true">◎</span>Luas Produk Pipa<small>penampang · permukaan</small></button>
+   <button type="button" data-mod="kalkulator" aria-pressed="false"><span class="ico" aria-hidden="true">▦</span>Kalkulator<small>hitung umum</small></button>
+  </div>
+ </div>
+</section>
+
+<!-- 1 KONVERSI -->
+<section class="window module active" id="mod-konversi">
+ <div class="titlebar"><span aria-hidden="true">⇄</span><span class="t">Konversi Satuan</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+ <div class="body">
+  <div class="grid">
+   <fieldset><legend>Input</legend>
+    <label for="cv-cat">Kategori</label><select id="cv-cat"></select>
+    <label for="cv-val">Nilai</label><input id="cv-val" inputmode="decimal" value="1">
+    <div class="row">
+     <div><label for="cv-from">Dari</label><select id="cv-from"></select></div>
+     <button class="btn swap" id="cv-swap" type="button" aria-label="Tukar satuan">⇄</button>
+     <div><label for="cv-to">Ke</label><select id="cv-to"></select></div>
+    </div>
+    <div class="actions"><button class="btn primary" id="cv-go" type="button">CONVERT</button></div>
+    <div class="err" id="cv-err" role="alert"></div>
+   </fieldset>
+   <fieldset><legend>Hasil</legend>
+    <div class="result" id="cv-out" aria-live="polite"></div>
+    <div class="formula" id="cv-formula"></div>
+   </fieldset>
+  </div>
+  <p class="hint">Kategori mencakup panjang, diameter, luas, volume (kering &amp; cair), massa, waktu, suhu, tekanan, kecepatan, percepatan, densitas, energi, daya, debit, gradien tekanan, dan rasio.</p>
+ </div>
+</section>
+
+<!-- 2 BAJA -->
+<section class="window module" id="mod-baja">
+ <div class="titlebar"><span aria-hidden="true">⚖</span><span class="t">Berat Baja — Steel Weight Calculator</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+ <div class="body">
+  <div class="grid">
+   <fieldset><legend>Profil &amp; Dimensi</legend>
+    <label for="st-profile">Bentuk profil</label>
+    <select id="st-profile">
+     <option value="plat">Plat / Lembaran</option>
+     <option value="pipa">Pipa (berongga)</option>
+     <option value="bulat">Batang Bulat (solid)</option>
+     <option value="kotak">Batang Kotak (solid)</option>
+     <option value="hex">Batang Segi Enam</option>
+    </select>
+    <label for="st-mat">Material</label>
+    <select id="st-mat">
+     <option value="7850">Baja karbon — 7.850 kg/m³</option>
+     <option value="7900">Stainless 304 — 7.900 kg/m³</option>
+     <option value="8000">Stainless 316 — 8.000 kg/m³</option>
+     <option value="2700">Aluminium — 2.700 kg/m³</option>
+     <option value="8960">Tembaga — 8.960 kg/m³</option>
+     <option value="8500">Kuningan — 8.500 kg/m³</option>
+    </select>
+    <div id="st-fields"></div>
+    <div class="row">
+     <div><label for="st-len">Panjang (m)</label><input id="st-len" inputmode="decimal" value="6"></div>
+     <div><label for="st-qty">Jumlah (pcs)</label><input id="st-qty" inputmode="numeric" value="1"></div>
+    </div>
+    <div class="actions"><button class="btn primary" id="st-go" type="button">CALCULATE</button></div>
+    <div class="err" id="st-err" role="alert"></div>
+   </fieldset>
+   <fieldset><legend>Hasil</legend>
+    <div class="result" id="st-out" aria-live="polite"></div>
+    <div class="formula" id="st-formula"></div>
+   </fieldset>
+  </div>
+ </div>
+</section>
+
+<!-- 3 PIPA -->
+<section class="window module" id="mod-pipa">
+ <div class="titlebar"><span aria-hidden="true">≋</span><span class="t">Hitungan Pipa — Pressure Drop Cairan</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+ <div class="body">
+  <div class="grid">
+   <fieldset><legend>Data Pipa &amp; Fluida</legend>
+    <label for="pp-preset">Ukuran pipa standar (opsional)</label>
+    <select id="pp-preset"><option value="">— Manual / isi sendiri —</option></select>
+    <div class="row">
+     <div><label for="pp-id">Diameter dalam ID (mm)</label><input id="pp-id" inputmode="decimal" value="102.3"></div>
+     <div><label for="pp-wall">Tebal dinding (mm)</label><input id="pp-wall" inputmode="decimal" value="6.02"></div>
+    </div>
+    <div class="row">
+     <div><label for="pp-len">Panjang pipa (m)</label><input id="pp-len" inputmode="decimal" value="100"></div>
+     <div><label for="pp-flow">Debit aliran</label><input id="pp-flow" inputmode="decimal" value="10"></div>
+     <div class="narrow"><label for="pp-flowunit">Satuan debit</label>
+      <select id="pp-flowunit"><option value="lps">L/s</option><option value="m3h">m³/h</option><option value="gpm">gal/min</option><option value="bpd">bbl/day</option></select></div>
+    </div>
+    <div class="row">
+     <div><label for="pp-rho">Densitas (kg/m³)</label><input id="pp-rho" inputmode="decimal" value="1000"></div>
+     <div><label for="pp-mu">Viskositas (cP)</label><input id="pp-mu" inputmode="decimal" value="1"></div>
+    </div>
+    <div class="row">
+     <div><label for="pp-rough">Kekasaran ε (mm)</label><input id="pp-rough" inputmode="decimal" value="0.045"></div>
+     <div><label for="pp-k">ΣK fitting (total)</label><input id="pp-k" inputmode="decimal" value="0"></div>
+     <div><label for="pp-elev">Beda elevasi Δz (m)</label><input id="pp-elev" inputmode="decimal" value="0"></div>
+    </div>
+    <p class="hint">Panduan ΣK: elbow 90° ≈ 0,9 · tee ≈ 1,8 · gate valve terbuka ≈ 0,15 · check valve ≈ 2,5. Kekasaran baja komersial ≈ 0,045 mm, PVC ≈ 0,0015 mm.</p>
+    <div class="actions"><button class="btn primary" id="pp-go" type="button">CALCULATE</button></div>
+    <div class="err" id="pp-err" role="alert"></div>
+   </fieldset>
+   <fieldset><legend>Hasil</legend>
+    <div class="result" id="pp-out" aria-live="polite"></div>
+    <div class="formula">Darcy–Weisbach: ΔP = [ f·(L/D) + ΣK ] · ρv²/2 + ρgΔz<br>
+    v = 4Q/(πD²) · Re = ρvD/μ<br>
+    f laminar = 64/Re · f turbulen: Haaland<br>
+    1/√f = −1,8·log[ (ε/D/3,7)^1,11 + 6,9/Re ]</div>
+   </fieldset>
+  </div>
+ </div>
+</section>
+
+<!-- 4 UT -->
+<section class="window module" id="mod-ut">
+ <div class="titlebar"><span aria-hidden="true">∠</span><span class="t">Calc UT — Ultrasonic Angle Beam</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+ <div class="body">
+  <div class="grid">
+   <fieldset><legend>Input</legend>
+    <div class="row">
+     <div><label for="ut-t">Tebal material T</label><input id="ut-t" inputmode="decimal" value="25"></div>
+     <div class="narrow"><label for="ut-unit">Satuan</label><select id="ut-unit"><option value="mm">mm</option><option value="in">inch</option></select></div>
+    </div>
+    <label for="ut-angle">Sudut bias (refracted angle) θ</label>
+    <div class="row">
+     <select id="ut-preset" aria-label="Preset sudut"><option value="45">45°</option><option value="60">60°</option><option value="70" selected>70°</option><option value="">Lainnya…</option></select>
+     <input id="ut-angle" inputmode="decimal" value="70" aria-label="Sudut dalam derajat">
+    </div>
+    <label for="ut-s">Lintasan suara indikasi S (opsional, satuan sama)</label>
+    <input id="ut-s" inputmode="decimal" placeholder="mis. 40 — kosongkan bila tidak ada">
+    <div class="actions"><button class="btn primary" id="ut-go" type="button">CALCULATE</button></div>
+    <div class="err" id="ut-err" role="alert"></div>
+   </fieldset>
+   <fieldset><legend>Hasil</legend>
+    <svg class="diagram" id="ut-svg" viewBox="0 0 360 170" role="img" aria-label="Diagram lintasan gelombang sudut"></svg>
+    <div class="result" id="ut-out" aria-live="polite" style="margin-top:10px"></div>
+    <div class="formula">A–B (½ lompatan): permukaan = T·tanθ · suara = T/cosθ<br>
+    A–B–C (1 lompatan): permukaan = 2T·tanθ · suara = 2T/cosθ<br>
+    Indikasi: kedalaman = S·cosθ (kaki 1) atau 2T − S·cosθ (kaki 2); jarak permukaan = S·sinθ</div>
+   </fieldset>
+  </div>
+ </div>
+</section>
+
+<!-- 5 GEOMETRI -->
+<section class="window module" id="mod-geometri">
+ <div class="titlebar"><span aria-hidden="true">△</span><span class="t">Geometri — Geometry Calculator</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+ <div class="body">
+  <div class="grid">
+   <fieldset><legend>Bentuk</legend>
+    <label for="ge-shape">Pilih bentuk / hitungan</label>
+    <select id="ge-shape">
+     <option value="lingkaran">Lingkaran</option>
+     <option value="persegi">Persegi</option>
+     <option value="persegipanjang">Persegi Panjang</option>
+     <option value="segitiga">Segitiga</option>
+     <option value="trapesium">Trapesium</option>
+     <option value="kubus">Kubus</option>
+     <option value="balok">Balok</option>
+     <option value="tabung">Tabung / Silinder</option>
+     <option value="bola">Bola</option>
+     <option value="kerucut">Kerucut</option>
+     <option value="jarak">Jarak Dua Titik (x₁,y₁)–(x₂,y₂)</option>
+    </select>
+    <div id="ge-fields"></div>
+    <div class="actions"><button class="btn primary" id="ge-go" type="button">CALCULATE</button></div>
+    <div class="err" id="ge-err" role="alert"></div>
+   </fieldset>
+   <fieldset><legend>Hasil</legend>
+    <div class="result" id="ge-out" aria-live="polite"></div>
+    <div class="formula" id="ge-formula"></div>
+   </fieldset>
+  </div>
+  <p class="hint">Satuan mengikuti input: bila sisi dalam cm, luas dalam cm² dan volume dalam cm³.</p>
+ </div>
+</section>
+
+<!-- 6 PERIODIK -->
+<section class="window module" id="mod-periodik">
+ <div class="titlebar"><span aria-hidden="true">⚛</span><span class="t">Tabel Periodik Unsur</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+ <div class="body">
+  <label for="pt-search">Cari unsur (nama, simbol, atau nomor atom)</label>
+  <input id="pt-search" type="search" placeholder="mis. besi, Fe, 26…" autocomplete="off">
+  <div class="pt-wrap" style="margin-top:12px"><div class="pt" id="pt-grid" role="group" aria-label="Grid tabel periodik"></div></div>
+  <div class="legend" aria-hidden="true">
+   <span><i class="c-alkali"></i>Alkali</span><span><i class="c-alkaline"></i>Alkali tanah</span>
+   <span><i class="c-trans"></i>Transisi</span><span><i class="c-post"></i>Pasca-transisi</span>
+   <span><i class="c-metalloid"></i>Metaloid</span><span><i class="c-nonmetal"></i>Nonlogam</span>
+   <span><i class="c-halogen"></i>Halogen</span><span><i class="c-noble"></i>Gas mulia</span>
+   <span><i class="c-lanth"></i>Lantanida</span><span><i class="c-act"></i>Aktinida</span>
+  </div>
+  <fieldset style="margin-top:14px"><legend>Detail Unsur</legend>
+   <div class="result" id="pt-out" aria-live="polite"></div>
+  </fieldset>
+ </div>
+</section>
+
+<!-- 7 LUAS PIPA -->
+<section class="window module" id="mod-luaspipa">
+ <div class="titlebar"><span aria-hidden="true">◎</span><span class="t">Luas Produk Pipa — Pipe Product Areas</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+ <div class="body">
+  <div class="grid">
+   <fieldset><legend>Dimensi Pipa</legend>
+    <div class="row">
+     <div><label for="lp-od">Diameter luar OD (mm)</label><input id="lp-od" inputmode="decimal" value="114.3"></div>
+     <div><label for="lp-wall">Tebal dinding (mm)</label><input id="lp-wall" inputmode="decimal" value="6.02"></div>
+    </div>
+    <label for="lp-len">Panjang pipa (m)</label><input id="lp-len" inputmode="decimal" value="6">
+    <div class="actions"><button class="btn primary" id="lp-go" type="button">CALCULATE</button></div>
+    <div class="err" id="lp-err" role="alert"></div>
+   </fieldset>
+   <fieldset><legend>Hasil</legend>
+    <div class="result" id="lp-out" aria-live="polite"></div>
+    <div class="formula">ID = OD − 2t · A logam = π/4·(OD² − ID²)<br>
+    A aliran = π/4·ID² · Permukaan luar = π·OD·L<br>
+    Permukaan dalam = π·ID·L · Volume = A × L</div>
+   </fieldset>
+  </div>
+ </div>
+</section>
+
+<!-- 8 KALKULATOR -->
+<section class="window module" id="mod-kalkulator">
+ <div class="titlebar"><span aria-hidden="true">▦</span><span class="t">Kalkulator</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+ <div class="body">
+  <div class="calc">
+   <div class="calc-display"><div class="expr" id="calc-expr"></div><div class="val" id="calc-val">0</div></div>
+   <div class="keys" id="calc-keys">
+    <button type="button" data-k="C" class="op">C</button><button type="button" data-k="CE" class="op">CE</button><button type="button" data-k="back" class="op" aria-label="Hapus digit terakhir">⌫</button><button type="button" data-k="/" class="op">÷</button>
+    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="*" class="op">×</button>
+    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="-" class="op">−</button>
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="+" class="op">+</button>
+    <button type="button" data-k="neg" class="op">±</button><button type="button" data-k="0">0</button><button type="button" data-k="." class="op">,</button><button type="button" data-k="=" class="eq">=</button>
+    <button type="button" data-k="sqrt" class="op">√x</button><button type="button" data-k="sq" class="op">x²</button><button type="button" data-k="inv" class="op">1/x</button><button type="button" data-k="pct" class="op">%</button>
+   </div>
+   <p class="hint" style="text-align:center">Bisa juga memakai keyboard saat modul ini aktif.</p>
+  </div>
+ </div>
+</section>
+
+<section class="window" aria-label="Pemetaan tool asal">
+ <div class="titlebar"><span aria-hidden="true">▤</span><span class="t">Dari 9 File Menjadi 8 Modul</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+ <div class="body">
+  <table class="map">
+   <tr><th>File asal</th><th>Fungsi</th><th>Modul di sini</th></tr>
+   <tr><td>Calc_UT.exe</td><td>UT angle-beam: sound path, surface travel, kedalaman indikasi</td><td>Calc UT</td></tr>
+   <tr><td>ATOMS.EXE</td><td>Tabel periodik + data unsur</td><td>Tabel Periodik</td></tr>
+   <tr><td>Unitc.exe</td><td>Konversi satuan lapangan (panjang, tekanan, gradien, rasio…)</td><td>Konversi Satuan</td></tr>
+   <tr><td>SteelCal.exe</td><td>Berat baja dari diameter/tebal/panjang</td><td>Berat Baja</td></tr>
+   <tr><td>SteelCal_-_Shortcut.lnk</td><td>Hanya shortcut ke SteelCal — bukan tool terpisah</td><td>—</td></tr>
+   <tr><td>Metricalc.exe</td><td>Konversi metrik, luas produk pipa, kalkulator</td><td>Luas Produk Pipa + Kalkulator</td></tr>
+   <tr><td>change_units.EXE</td><td>Konversi satuan lengkap (area s.d. daya)</td><td>Konversi Satuan</td></tr>
+   <tr><td>Geometry.exe</td><td>Luas, volume, luas permukaan, jarak</td><td>Geometri</td></tr>
+   <tr><td>hitungan_pipa.exe</td><td>Pressure drop / ukuran jalur cairan</td><td>Hitungan Pipa</td></tr>
+  </table>
+  <p class="note" style="margin:14px 0 0"><strong>Catatan:</strong> semua modul di halaman ini dibangun ulang secara orisinal dengan rumus teknik standar — bukan salinan program aslinya. Hasil hitungan bersifat bantuan perencanaan; untuk pekerjaan kritis (pengangkatan, tekanan, inspeksi, konstruksi) selalu verifikasi dengan standar, tabel resmi, dan penanggung jawab teknis.</p>
+ </div>
+</section>
+
+<footer>GABUT'ers Tool · satu file HTML, bisa dibuka offline &amp; diterbitkan sebagai tool.html di GitHub Pages.</footer>
+</div>
+
+<script>
+"use strict";
+function $(id){return document.getElementById(id)}
+function num(id){var el=$(id);if(!el)return NaN;var s=String(el.value).trim().replace(/\s+/g,"");if(s.indexOf(",")>-1&&s.indexOf(".")===-1)s=s.replace(",",".");return s===""?NaN:Number(s)}
+function fmt(x,d){if(!isFinite(x))return "—";if(x!==0&&(Math.abs(x)>=1e12||Math.abs(x)<1e-6))return x.toExponential(6).replace(".",",");var dec=(d===undefined)?(Math.abs(x)>=1000?2:Math.abs(x)>=1?4:6):d;return x.toLocaleString("id-ID",{minimumFractionDigits:0,maximumFractionDigits:dec})}
+function rows(pairs){var h="<table>";pairs.forEach(function(p){h+="<tr><td>"+p[0]+"</td><td>"+p[1]+"</td></tr>"});return h+"</table>"}
+function needPos(errId,vals){for(var i=0;i<vals.length;i++){if(!isFinite(vals[i])||vals[i]<=0){$(errId).textContent="Periksa input: semua nilai wajib berupa angka lebih besar dari 0.";return false}}$(errId).textContent="";return true}
+
+/* Menu */
+var menuBtns=document.querySelectorAll("#menu button");
+menuBtns.forEach(function(b){b.addEventListener("click",function(){
+ menuBtns.forEach(function(x){x.setAttribute("aria-pressed","false")});
+ b.setAttribute("aria-pressed","true");
+ document.querySelectorAll(".module").forEach(function(m){m.classList.remove("active")});
+ var target=$("mod-"+b.getAttribute("data-mod"));target.classList.add("active");
+ target.scrollIntoView({block:"start",behavior:"smooth"});
+})});
+
+/* ---------- 1. Konversi Satuan ---------- */
+var UNITS={
+ "Panjang":[["Milimeter (mm)",0.001],["Sentimeter (cm)",0.01],["Meter (m)",1],["Kilometer (km)",1000],["Inch (in)",0.0254],["Feet (ft)",0.3048],["Yard (yd)",0.9144],["Mil (mi)",1609.344],["Mil laut (nmi)",1852]],
+ "Diameter":[["Inch (in)",0.0254],["Milimeter (mm)",0.001],["Sentimeter (cm)",0.01],["Meter (m)",1],["Feet (ft)",0.3048]],
+ "Luas":[["mm²",1e-6],["cm²",1e-4],["Meter² (m²)",1],["Hektare (ha)",1e4],["km²",1e6],["Inch² (in²)",0.00064516],["Feet² (ft²)",0.09290304],["Acre",4046.8564224]],
+ "Volume":[["Mililiter (mL)",1e-6],["Liter (L)",0.001],["Meter³ (m³)",1],["Inch³ (in³)",1.6387064e-5],["Feet³ (ft³)",0.028316846592],["Galon AS (gal)",0.003785411784],["Galon Inggris (gal UK)",0.00454609],["Barel minyak (bbl)",0.158987294928],["Bushel AS (kering)",0.03523907016688]],
+ "Massa / Berat":[["Gram (g)",0.001],["Kilogram (kg)",1],["Ton metrik (t)",1000],["Ounce (oz)",0.028349523125],["Pound (lb)",0.45359237],["Ton pendek AS",907.18474],["Ton panjang UK",1016.0469088]],
+ "Waktu":[["Detik (s)",1],["Menit (min)",60],["Jam (h)",3600],["Hari",86400],["Minggu",604800]],
+ "Suhu":"temp",
+ "Tekanan":[["Pascal (Pa)",1],["Kilopascal (kPa)",1000],["Megapascal (MPa)",1e6],["Bar",1e5],["Atmosfer (atm)",101325],["Psi (lbf/in²)",6894.757293168],["kgf/cm²",98066.5],["mmHg (torr)",133.322387415],["inHg",3386.389]],
+ "Kecepatan":[["Meter/detik (m/s)",1],["km/jam",1/3.6],["Feet/detik (ft/s)",0.3048],["Mil/jam (mph)",0.44704],["Knot",0.514444444]],
+ "Percepatan":[["m/s²",1],["ft/s²",0.3048],["g (gravitasi)",9.80665]],
+ "Densitas":[["kg/m³",1],["g/cm³",1000],["lb/ft³",16.0184634],["lb/gal AS",119.826427],["Specific gravity (SG)",1000]],
+ "Energi":[["Joule (J)",1],["Kilojoule (kJ)",1000],["Megajoule (MJ)",1e6],["kWh",3.6e6],["Kalori (cal)",4.184],["Kilokalori (kcal)",4184],["BTU",1055.05585],["ft·lbf",1.355817948]],
+ "Daya":[["Watt (W)",1],["Kilowatt (kW)",1000],["Megawatt (MW)",1e6],["Horsepower (hp)",745.699872],["BTU/jam",0.29307107]],
+ "Debit":[["Liter/detik (L/s)",0.001],["Liter/menit (L/min)",0.001/60],["m³/jam",1/3600],["m³/detik",1],["Galon AS/menit (gpm)",0.003785411784/60],["Barel/hari (bbl/d)",0.158987294928/86400]],
+ "Gradien Tekanan":[["kPa/m",1000],["Bar/m",1e5],["Psi/ft",6894.757293168/0.3048],["Psi/m",6894.757293168],["Pa/m",1]],
+ "Rasio":[["Fraksi (0–1)",1],["Persen (%)",0.01],["Per mil (‰)",0.001],["ppm",1e-6],["ppb",1e-9]],
+ "Gaya":[["Newton (N)",1],["Kilonewton (kN)",1000],["kgf",9.80665],["lbf",4.4482216152605]],
+ "Torsi":[["N·m",1],["kgf·m",9.80665],["lbf·ft",1.355817948],["lbf·in",0.112984829]]
+};
+var TEMP=[["Celsius (°C)","C"],["Fahrenheit (°F)","F"],["Kelvin (K)","K"],["Rankine (°R)","R"]];
+function tempToC(v,u){return u==="C"?v:u==="F"?(v-32)*5/9:u==="K"?v-273.15:(v-491.67)*5/9}
+function cToTemp(c,u){return u==="C"?c:u==="F"?c*9/5+32:u==="K"?c+273.15:(c+273.15)*9/5}
+function fillUnits(){
+ var cat=$("cv-cat").value,list=(cat==="Suhu")?TEMP:UNITS[cat];
+ [$("cv-from"),$("cv-to")].forEach(function(sel,idx){
+  sel.innerHTML="";
+  list.forEach(function(u,i){var o=document.createElement("option");o.value=(cat==="Suhu")?u[1]:i;o.textContent=u[0];sel.appendChild(o)});
+  sel.selectedIndex=(idx===0)?0:Math.min(1,list.length-1);
+ });
+ convert();
+}
+function convert(){
+ var cat=$("cv-cat").value,v=num("cv-val");
+ if(!isFinite(v)){$("cv-err").textContent="Masukkan nilai angka yang valid.";$("cv-out").innerHTML="";$("cv-formula").textContent="";return}
+ $("cv-err").textContent="";
+ var fromSel=$("cv-from"),toSel=$("cv-to");
+ var fromName=fromSel.options[fromSel.selectedIndex].textContent,toName=toSel.options[toSel.selectedIndex].textContent;
+ var result,formula;
+ if(cat==="Suhu"){
+  result=cToTemp(tempToC(v,fromSel.value),toSel.value);
+  formula="°F = °C×9/5 + 32 · K = °C + 273,15 · °R = (°C+273,15)×9/5";
+ }else{
+  var f=UNITS[cat][Number(fromSel.value)][1],t=UNITS[cat][Number(toSel.value)][1];
+  result=v*f/t;
+  formula="Hasil = nilai × faktor asal ÷ faktor tujuan = "+fmt(v)+" × "+fmt(f,8)+" ÷ "+fmt(t,8);
+ }
+ $("cv-out").innerHTML="<div class='hint'>"+fmt(v)+" "+fromName+" =</div><div class='big'>"+fmt(result)+" "+toName+"</div>";
+ $("cv-formula").textContent=formula;
+}
+Object.keys(UNITS).forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c;$("cv-cat").appendChild(o)});
+$("cv-cat").addEventListener("change",fillUnits);
+$("cv-go").addEventListener("click",convert);
+$("cv-val").addEventListener("input",convert);
+$("cv-from").addEventListener("change",convert);
+$("cv-to").addEventListener("change",convert);
+$("cv-swap").addEventListener("click",function(){var a=$("cv-from").value;$("cv-from").value=$("cv-to").value;$("cv-to").value=a;convert()});
+fillUnits();
+
+/* ---------- 2. Berat Baja ---------- */
+var STEEL_FIELDS={
+ plat:[["lebar","Lebar plat (mm)",1000],["tebal","Tebal plat (mm)",10]],
+ pipa:[["od","Diameter luar OD (mm)",114.3],["dinding","Tebal dinding (mm)",6.02]],
+ bulat:[["dia","Diameter batang (mm)",50]],
+ kotak:[["sisi","Sisi penampang (mm)",50]],
+ hex:[["flats","Jarak antar sisi datar (mm)",36]]
+};
+function steelFields(){
+ var p=$("st-profile").value,html="";
+ STEEL_FIELDS[p].forEach(function(f){html+="<label for='st-"+f[0]+"'>"+f[1]+"</label><input id='st-"+f[0]+"' inputmode='decimal' value='"+f[2]+"'>"});
+ $("st-fields").innerHTML=html;
+ steelCalc();
+}
+function steelCalc(){
+ var p=$("st-profile").value,rho=Number($("st-mat").value),len=num("st-len"),qty=num("st-qty");
+ var dims=STEEL_FIELDS[p].map(function(f){return num("st-"+f[0])});
+ if(!needPos("st-err",dims.concat([len,qty]))){$("st-out").innerHTML="";return}
+ var area,formula; /* mm2 */
+ if(p==="plat"){area=dims[0]*dims[1];formula="A = lebar × tebal"}
+ else if(p==="pipa"){
+  if(dims[1]*2>=dims[0]){$("st-err").textContent="Tebal dinding harus kurang dari setengah diameter luar.";$("st-out").innerHTML="";return}
+  var id=dims[0]-2*dims[1];area=Math.PI/4*(dims[0]*dims[0]-id*id);formula="ID = OD − 2t = "+fmt(id,2)+" mm · A = π/4·(OD² − ID²)";
+ }
+ else if(p==="bulat"){area=Math.PI/4*dims[0]*dims[0];formula="A = π/4·d²"}
+ else if(p==="kotak"){area=dims[0]*dims[0];formula="A = sisi²"}
+ else{area=(Math.sqrt(3)/2)*dims[0]*dims[0];formula="A = (√3/2)·s²  (s = jarak antar sisi datar)"}
+ var kgPerM=area*1e-6*rho,perPcs=kgPerM*len,total=perPcs*qty;
+ $("st-out").innerHTML=rows([
+  ["Luas penampang",fmt(area,2)+" mm²"],
+  ["Berat per meter",fmt(kgPerM,3)+" kg/m"],
+  ["Berat per pcs ("+fmt(len,2)+" m)",fmt(perPcs,3)+" kg"],
+  ["Total "+fmt(qty,0)+" pcs",fmt(total,3)+" kg"],
+  ["Total",fmt(total/1000,4)+" ton"]
+ ]);
+ $("st-formula").textContent=formula+" · Berat = A(m²) × panjang(m) × densitas("+fmt(rho,0)+" kg/m³)";
+}
+$("st-profile").addEventListener("change",steelFields);
+$("st-mat").addEventListener("change",steelCalc);
+$("st-go").addEventListener("click",steelCalc);
+["st-len","st-qty"].forEach(function(id){$(id).addEventListener("input",steelCalc)});
+$("st-fields").addEventListener("input",steelCalc);
+steelFields();
+
+/* ---------- 3. Hitungan Pipa ---------- */
+var PIPE_PRESETS=[
+ ["1\" Sch 40 — ID 26,64 · dinding 3,38",26.64,3.38],["1\" Sch 80 — ID 24,31 · dinding 4,55",24.31,4.55],
+ ["2\" Sch 40 — ID 52,48 · dinding 3,91",52.48,3.91],["2\" Sch 80 — ID 49,25 · dinding 5,54",49.25,5.54],
+ ["3\" Sch 40 — ID 77,93 · dinding 5,49",77.93,5.49],["3\" Sch 80 — ID 73,66 · dinding 7,62",73.66,7.62],
+ ["4\" Sch 40 — ID 102,26 · dinding 6,02",102.26,6.02],["4\" Sch 80 — ID 97,18 · dinding 8,56",97.18,8.56],
+ ["6\" Sch 40 — ID 154,05 · dinding 7,11",154.05,7.11],["6\" Sch 80 — ID 146,36 · dinding 10,97",146.36,10.97],
+ ["8\" Sch 40 — ID 202,72 · dinding 8,18",202.72,8.18],["8\" Sch 80 — ID 193,68 · dinding 12,70",193.68,12.70],
+ ["10\" Sch 40 — ID 254,51 · dinding 9,27",254.51,9.27],["12\" Sch 40 — ID 303,23 · dinding 10,31",303.23,10.31]
+];
+PIPE_PRESETS.forEach(function(p,i){var o=document.createElement("option");o.value=i;o.textContent=p[0];$("pp-preset").appendChild(o)});
+$("pp-preset").addEventListener("change",function(){
+ if(this.value==="")return;var p=PIPE_PRESETS[Number(this.value)];
+ $("pp-id").value=p[1];$("pp-wall").value=p[2];pipeCalc();
+});
+function pipeCalc(){
+ var idmm=num("pp-id"),len=num("pp-len"),flow=num("pp-flow"),rho=num("pp-rho"),muCP=num("pp-mu"),rough=num("pp-rough"),K=num("pp-k"),dz=num("pp-elev");
+ if(!needPos("pp-err",[idmm,len,flow,rho,muCP])){$("pp-out").innerHTML="";return}
+ if(!isFinite(rough)||rough<0||!isFinite(K)||K<0||!isFinite(dz)){$("pp-err").textContent="Kekasaran dan ΣK tidak boleh negatif; elevasi boleh negatif (turun).";return}
+ $("pp-err").textContent="";
+ var unit=$("pp-flowunit").value;
+ var Q=unit==="lps"?flow/1000:unit==="m3h"?flow/3600:unit==="gpm"?flow*0.003785411784/60:flow*0.158987294928/86400;
+ var D=idmm/1000,mu=muCP/1000;
+ var v=4*Q/(Math.PI*D*D),Re=rho*v*D/mu;
+ var f,regime;
+ if(Re<2300){f=64/Re;regime="Laminar"}
+ else if(Re<4000){f=0.316/Math.pow(Re,0.25);regime="Transisi (perkiraan Blasius)"}
+ else{var inv=-1.8*Math.log10(Math.pow((rough/idmm)/3.7,1.11)+6.9/Re);f=1/(inv*inv);regime="Turbulen (Haaland)"}
+ var dyn=rho*v*v/2;
+ var dP_fric=(f*len/D+K)*dyn,dP_elev=rho*9.80665*dz,dP=dP_fric+dP_elev;
+ var head=dP/(rho*9.80665);
+ $("pp-out").innerHTML=rows([
+  ["Debit",fmt(Q*1000,3)+" L/s · "+fmt(Q*3600,3)+" m³/h"],
+  ["Kecepatan aliran v",fmt(v,3)+" m/s"],
+  ["Bilangan Reynolds Re",fmt(Re,0)+" ("+regime+")"],
+  ["Faktor gesekan f",fmt(f,5)],
+  ["ΔP gesekan + fitting",fmt(dP_fric/1000,3)+" kPa"],
+  ["ΔP elevasi",fmt(dP_elev/1000,3)+" kPa"],
+  ["ΔP TOTAL",fmt(dP/1000,3)+" kPa"],
+  ["ΔP total",fmt(dP/1e5,4)+" bar · "+fmt(dP/6894.757,3)+" psi"],
+  ["Head total",fmt(head,3)+" m fluida"]
+ ])+((v>3)?"<p class='hint'><strong>Perhatian:</strong> kecepatan di atas 3 m/s — pertimbangkan diameter lebih besar (erosi &amp; water hammer).</p>":"");
+}
+$("pp-go").addEventListener("click",pipeCalc);
+["pp-id","pp-wall","pp-len","pp-flow","pp-rho","pp-mu","pp-rough","pp-k","pp-elev"].forEach(function(id){$(id).addEventListener("input",pipeCalc)});
+$("pp-flowunit").addEventListener("change",pipeCalc);
+pipeCalc();
+
+/* ---------- 4. Calc UT ---------- */
+$("ut-preset").addEventListener("change",function(){if(this.value!==""){$("ut-angle").value=this.value;utCalc()}});
+function utCalc(){
+ var T=num("ut-t"),ang=num("ut-angle"),unit=$("ut-unit").value;
+ var sRaw=String($("ut-s").value).trim(),S=sRaw===""?NaN:num("ut-s");
+ if(!isFinite(T)||T<=0){$("ut-err").textContent="Tebal material harus angka lebih besar dari 0.";$("ut-out").innerHTML="";return}
+ if(!isFinite(ang)||ang<=0||ang>=90){$("ut-err").textContent="Sudut harus di antara 0° dan 90° (umumnya 45°, 60°, atau 70°).";$("ut-out").innerHTML="";return}
+ if(sRaw!==""&&(!isFinite(S)||S<=0)){$("ut-err").textContent="Lintasan suara indikasi harus angka lebih besar dari 0, atau kosongkan.";$("ut-out").innerHTML="";return}
+ $("ut-err").textContent="";
+ var rad=ang*Math.PI/180,sin=Math.sin(rad),cos=Math.cos(rad),tan=Math.tan(rad);
+ var halfSurf=T*tan,fullSurf=2*T*tan,halfSound=T/cos,fullSound=2*T/cos;
+ var pairs=[
+  ["A–B jarak permukaan (½ lompatan)",fmt(halfSurf,2)+" "+unit],
+  ["A–B lintasan suara",fmt(halfSound,2)+" "+unit],
+  ["A–C jarak permukaan (1 lompatan penuh)",fmt(fullSurf,2)+" "+unit],
+  ["A–B–C lintasan suara",fmt(fullSound,2)+" "+unit]
+ ];
+ var ind=null;
+ if(isFinite(S)){
+  var depth,surf=S*sin,leg;
+  if(S<=halfSound){depth=S*cos;leg="kaki pertama (sebelum pantulan dasar)"}
+  else if(S<=fullSound){depth=2*T-S*cos;leg="kaki kedua (setelah pantulan dasar)"}
+  else{depth=null;leg="di luar satu lompatan penuh — periksa kembali"}
+  ind={S:S,depth:depth,surf:surf};
+  pairs.push(["Indikasi pada S = "+fmt(S,2)+" "+unit,leg]);
+  if(depth!==null){
+   pairs.push(["Kedalaman indikasi",fmt(depth,2)+" "+unit]);
+   pairs.push(["Jarak permukaan dari titik indeks probe",fmt(surf,2)+" "+unit]);
+  }
+ }
+ $("ut-out").innerHTML=rows(pairs);
+ /* diagram */
+ var W=360,H=170,top=34,bottom=140,x0=52;
+ var scale=Math.min((W-x0-24)/Math.max(fullSurf,1),(bottom-top)/T);
+ var xB=x0+halfSurf*scale,xC=x0+fullSurf*scale;
+ var svg="<rect x='0' y='"+top+"' width='"+W+"' height='"+(bottom-top)+"' fill='#eef3f8'/>";
+ svg+="<line x1='0' y1='"+top+"' x2='"+W+"' y2='"+top+"' stroke='#111' stroke-width='2'/>";
+ svg+="<line x1='0' y1='"+bottom+"' x2='"+W+"' y2='"+bottom+"' stroke='#111' stroke-width='2'/>";
+ svg+="<rect x='"+(x0-26)+"' y='"+(top-22)+"' width='34' height='22' fill='#c0c0c0' stroke='#111'/>";
+ svg+="<text x='"+(x0-9)+"' y='"+(top-7)+"' text-anchor='middle' font-size='11' font-weight='bold'>probe</text>";
+ svg+="<polyline points='"+x0+","+top+" "+xB+","+bottom+" "+xC+","+top+"' fill='none' stroke='#000080' stroke-width='2.5'/>";
+ svg+="<circle cx='"+x0+"' cy='"+top+"' r='4' fill='#a40000'/><text x='"+x0+"' y='"+(top-26)+"' text-anchor='middle' font-size='13' font-weight='bold'>A</text>";
+ svg+="<circle cx='"+xB+"' cy='"+bottom+"' r='4' fill='#a40000'/><text x='"+xB+"' y='"+(bottom+16)+"' text-anchor='middle' font-size='13' font-weight='bold'>B</text>";
+ svg+="<circle cx='"+xC+"' cy='"+top+"' r='4' fill='#a40000'/><text x='"+xC+"' y='"+(top-8)+"' text-anchor='middle' font-size='13' font-weight='bold'>C</text>";
+ svg+="<text x='8' y='"+((top+bottom)/2)+"' font-size='12'>T="+fmt(T,1)+unit+"</text>";
+ svg+="<text x='"+(x0+8)+"' y='"+(top+16)+"' font-size='12'>θ="+fmt(ang,0)+"°</text>";
+ if(ind&&ind.depth!==null){
+  var ix=x0+ind.surf*scale,iy=top+ind.depth*scale;
+  svg+="<circle cx='"+ix+"' cy='"+iy+"' r='6' fill='none' stroke='#a40000' stroke-width='2.5'/>";
+  svg+="<text x='"+(ix+10)+"' y='"+iy+"' font-size='12' fill='#a40000' font-weight='bold'>indikasi</text>";
+ }
+ $("ut-svg").innerHTML=svg;
+}
+$("ut-go").addEventListener("click",utCalc);
+["ut-t","ut-angle","ut-s"].forEach(function(id){$(id).addEventListener("input",utCalc)});
+$("ut-unit").addEventListener("change",utCalc);
+utCalc();
+
+/* ---------- 5. Geometri ---------- */
+var GEO={
+ lingkaran:{f:[["r","Jari-jari r",10]],fn:function(a){return[["Luas",Math.PI*a[0]*a[0]],["Keliling",2*Math.PI*a[0]],["Diameter",2*a[0]]]},formula:"Luas = πr² · Keliling = 2πr"},
+ persegi:{f:[["s","Sisi s",10]],fn:function(a){return[["Luas",a[0]*a[0]],["Keliling",4*a[0]],["Diagonal",a[0]*Math.SQRT2]]},formula:"Luas = s² · Keliling = 4s · Diagonal = s√2"},
+ persegipanjang:{f:[["p","Panjang p",12],["l","Lebar l",8]],fn:function(a){return[["Luas",a[0]*a[1]],["Keliling",2*(a[0]+a[1])],["Diagonal",Math.hypot(a[0],a[1])]]},formula:"Luas = p×l · Keliling = 2(p+l)"},
+ segitiga:{f:[["a","Alas a",10],["t","Tinggi t",8],["b","Sisi b (untuk keliling, opsional)",0],["c","Sisi c (untuk keliling, opsional)",0]],fn:function(a){var r=[["Luas",a[0]*a[1]/2]];if(a[2]>0&&a[3]>0)r.push(["Keliling",a[0]+a[2]+a[3]]);return r},formula:"Luas = ½·a·t · Keliling = a+b+c"},
+ trapesium:{f:[["a","Sisi sejajar a",12],["b","Sisi sejajar b",8],["t","Tinggi t",6]],fn:function(a){return[["Luas",(a[0]+a[1])/2*a[2]]]},formula:"Luas = ½·(a+b)·t"},
+ kubus:{f:[["s","Sisi s",10]],fn:function(a){return[["Volume",Math.pow(a[0],3)],["Luas permukaan",6*a[0]*a[0]]]},formula:"Volume = s³ · Luas permukaan = 6s²"},
+ balok:{f:[["p","Panjang p",12],["l","Lebar l",8],["t","Tinggi t",6]],fn:function(a){return[["Volume",a[0]*a[1]*a[2]],["Luas permukaan",2*(a[0]*a[1]+a[0]*a[2]+a[1]*a[2])]]},formula:"Volume = p·l·t · LP = 2(pl+pt+lt)"},
+ tabung:{f:[["r","Jari-jari r",7],["t","Tinggi t",15]],fn:function(a){return[["Volume",Math.PI*a[0]*a[0]*a[1]],["Luas permukaan total",2*Math.PI*a[0]*(a[0]+a[1])],["Luas selimut",2*Math.PI*a[0]*a[1]]]},formula:"Volume = πr²t · LP = 2πr(r+t)"},
+ bola:{f:[["r","Jari-jari r",10]],fn:function(a){return[["Volume",4/3*Math.PI*Math.pow(a[0],3)],["Luas permukaan",4*Math.PI*a[0]*a[0]]]},formula:"Volume = 4/3·πr³ · LP = 4πr²"},
+ kerucut:{f:[["r","Jari-jari alas r",7],["t","Tinggi t",15]],fn:function(a){var s=Math.hypot(a[0],a[1]);return[["Volume",Math.PI*a[0]*a[0]*a[1]/3],["Garis pelukis s",s],["Luas permukaan total",Math.PI*a[0]*(a[0]+s)]]},formula:"Volume = ⅓πr²t · s = √(r²+t²) · LP = πr(r+s)"},
+ jarak:{f:[["x1","x₁",0],["y1","y₁",0],["x2","x₂",3],["y2","y₂",4]],any:true,fn:function(a){return[["Jarak",Math.hypot(a[2]-a[0],a[3]-a[1])],["Δx",a[2]-a[0]],["Δy",a[3]-a[1]]]},formula:"Jarak = √[(x₂−x₁)² + (y₂−y₁)²]"}
+};
+function geoFields(){
+ var g=GEO[$("ge-shape").value],html="";
+ g.f.forEach(function(f){html+="<label for='ge-"+f[0]+"'>"+f[1]+"</label><input id='ge-"+f[0]+"' inputmode='decimal' value='"+f[2]+"'>"});
+ $("ge-fields").innerHTML=html;
+ geoCalc();
+}
+function geoCalc(){
+ var key=$("ge-shape").value,g=GEO[key];
+ var vals=g.f.map(function(f){return num("ge-"+f[0])});
+ var ok=vals.every(function(v,i){
+   if(!isFinite(v))return false;
+   if(g.any)return true;
+   if(key==="segitiga"&&i>=2)return v>=0;
+   return v>0;
+ });
+ if(!ok){$("ge-err").textContent="Periksa input: dimensi harus angka lebih besar dari 0.";$("ge-out").innerHTML="";$("ge-formula").textContent=g.formula;return}
+ $("ge-err").textContent="";
+ var res=g.fn(vals);
+ $("ge-out").innerHTML=rows(res.map(function(r){return[r[0],fmt(r[1],4)]}));
+ $("ge-formula").textContent=g.formula;
+}
+$("ge-shape").addEventListener("change",geoFields);
+$("ge-go").addEventListener("click",geoCalc);
+$("ge-fields").addEventListener("input",geoCalc);
+geoFields();
+
+/* ---------- 6. Tabel Periodik ---------- */
+/* nomor simbol nama massa golongan periode */
+var ELEMENTS_RAW="1 H Hidrogen 1.008 1 1|2 He Helium 4.003 18 1|3 Li Litium 6.94 1 2|4 Be Berilium 9.012 2 2|5 B Boron 10.81 13 2|6 C Karbon 12.011 14 2|7 N Nitrogen 14.007 15 2|8 O Oksigen 15.999 16 2|9 F Fluor 18.998 17 2|10 Ne Neon 20.180 18 2|11 Na Natrium 22.990 1 3|12 Mg Magnesium 24.305 2 3|13 Al Aluminium 26.982 13 3|14 Si Silikon 28.085 14 3|15 P Fosfor 30.974 15 3|16 S Belerang 32.06 16 3|17 Cl Klor 35.45 17 3|18 Ar Argon 39.948 18 3|19 K Kalium 39.098 1 4|20 Ca Kalsium 40.078 2 4|21 Sc Skandium 44.956 3 4|22 Ti Titanium 47.867 4 4|23 V Vanadium 50.942 5 4|24 Cr Krom 51.996 6 4|25 Mn Mangan 54.938 7 4|26 Fe Besi 55.845 8 4|27 Co Kobalt 58.933 9 4|28 Ni Nikel 58.693 10 4|29 Cu Tembaga 63.546 11 4|30 Zn Seng 65.38 12 4|31 Ga Galium 69.723 13 4|32 Ge Germanium 72.630 14 4|33 As Arsen 74.922 15 4|34 Se Selenium 78.971 16 4|35 Br Brom 79.904 17 4|36 Kr Kripton 83.798 18 4|37 Rb Rubidium 85.468 1 5|38 Sr Stronsium 87.62 2 5|39 Y Itrium 88.906 3 5|40 Zr Zirkonium 91.224 4 5|41 Nb Niobium 92.906 5 5|42 Mo Molibdenum 95.95 6 5|43 Tc Teknesium 98 7 5|44 Ru Rutenium 101.07 8 5|45 Rh Rodium 102.91 9 5|46 Pd Paladium 106.42 10 5|47 Ag Perak 107.87 11 5|48 Cd Kadmium 112.41 12 5|49 In Indium 114.82 13 5|50 Sn Timah 118.71 14 5|51 Sb Antimon 121.76 15 5|52 Te Telurium 127.60 16 5|53 I Iodium 126.90 17 5|54 Xe Xenon 131.29 18 5|55 Cs Sesium 132.91 1 6|56 Ba Barium 137.33 2 6|57 La Lantanum 138.91 3 6|72 Hf Hafnium 178.49 4 6|73 Ta Tantalum 180.95 5 6|74 W Wolfram 183.84 6 6|75 Re Renium 186.21 7 6|76 Os Osmium 190.23 8 6|77 Ir Iridium 192.22 9 6|78 Pt Platina 195.08 10 6|79 Au Emas 196.97 11 6|80 Hg Raksa 200.59 12 6|81 Tl Talium 204.38 13 6|82 Pb Timbal 207.2 14 6|83 Bi Bismut 208.98 15 6|84 Po Polonium 209 16 6|85 At Astatin 210 17 6|86 Rn Radon 222 18 6|87 Fr Fransium 223 1 7|88 Ra Radium 226 2 7|89 Ac Aktinium 227 3 7|104 Rf Rutherfordium 267 4 7|105 Db Dubnium 268 5 7|106 Sg Seaborgium 269 6 7|107 Bh Bohrium 270 7 7|108 Hs Hassium 277 8 7|109 Mt Meitnerium 278 9 7|110 Ds Darmstadtium 281 10 7|111 Rg Roentgenium 282 11 7|112 Cn Kopernisium 285 12 7|113 Nh Nihonium 286 13 7|114 Fl Flerovium 289 14 7|115 Mc Moskovium 290 15 7|116 Lv Livermorium 293 16 7|117 Ts Tennessine 294 17 7|118 Og Oganesson 294 18 7|58 Ce Serium 140.12 4 9|59 Pr Praseodimium 140.91 5 9|60 Nd Neodimium 144.24 6 9|61 Pm Prometium 145 7 9|62 Sm Samarium 150.36 8 9|63 Eu Europium 151.96 9 9|64 Gd Gadolinium 157.25 10 9|65 Tb Terbium 158.93 11 9|66 Dy Disprosium 162.50 12 9|67 Ho Holmium 164.93 13 9|68 Er Erbium 167.26 14 9|69 Tm Tulium 168.93 15 9|70 Yb Iterbium 173.05 16 9|71 Lu Lutesium 174.97 17 9|90 Th Torium 232.04 4 10|91 Pa Protaktinium 231.04 5 10|92 U Uranium 238.03 6 10|93 Np Neptunium 237 7 10|94 Pu Plutonium 244 8 10|95 Am Amerisium 243 9 10|96 Cm Kurium 247 10 10|97 Bk Berkelium 247 11 10|98 Cf Kalifornium 251 12 10|99 Es Einsteinium 252 13 10|100 Fm Fermium 257 14 10|101 Md Mendelevium 258 15 10|102 No Nobelium 259 16 10|103 Lr Lawrensium 266 17 10";
+function elCat(e){
+ var n=e.n,g=e.g;
+ if(n===1)return["c-nonmetal","Nonlogam"];
+ if(n>=58&&n<=71||n===57)return["c-lanth","Lantanida"];
+ if(n>=90&&n<=103||n===89)return["c-act","Aktinida"];
+ if(g===18)return["c-noble","Gas mulia"];
+ if(g===17)return["c-halogen","Halogen"];
+ if(g===1)return["c-alkali","Logam alkali"];
+ if(g===2)return["c-alkaline","Logam alkali tanah"];
+ if(g>=3&&g<=12)return["c-trans","Logam transisi"];
+ if([5,14,32,33,51,52].indexOf(n)>-1)return["c-metalloid","Metaloid"];
+ if([6,7,8,15,16,34].indexOf(n)>-1)return["c-nonmetal","Nonlogam"];
+ if(n>=113)return["c-unknown","Belum terkarakterisasi penuh"];
+ return["c-post","Logam pasca-transisi"];
+}
+var ELEMENTS=ELEMENTS_RAW.split("|").map(function(s){
+ var p=s.split(" ");
+ return{n:Number(p[0]),sym:p[1],name:p[2],mass:Number(p[3]),g:Number(p[4]),per:Number(p[5])};
+});
+var ptGrid=$("pt-grid");
+ELEMENTS.forEach(function(e){
+ var cat=elCat(e),b=document.createElement("button");
+ b.type="button";b.className="el "+cat[0];
+ b.style.gridColumn=e.g;b.style.gridRow=e.per;
+ b.setAttribute("aria-label",e.n+" "+e.name+" ("+e.sym+")");
+ b.innerHTML="<span>"+e.n+"</span><b>"+e.sym+"</b>";
+ b.dataset.search=(e.n+" "+e.sym+" "+e.name).toLowerCase();
+ b.addEventListener("click",function(){showElement(e,b)});
+ ptGrid.appendChild(b);
+});
+function showElement(e,btn){
+ document.querySelectorAll(".el.sel").forEach(function(x){x.classList.remove("sel")});
+ if(btn)btn.classList.add("sel");
+ var cat=elCat(e);
+ var periodLabel=e.per===9?"6 (lantanida)":e.per===10?"7 (aktinida)":String(e.per);
+ var groupLabel=(e.per>=9)?"— (blok f)":String(e.g);
+ $("pt-out").innerHTML="<div class='big'>"+e.sym+" — "+e.name+"</div>"+rows([
+  ["Nomor atom",String(e.n)],
+  ["Massa atom relatif",fmt(e.mass,3)+" u"],
+  ["Golongan",groupLabel],
+  ["Periode",periodLabel],
+  ["Kategori",cat[1]]
+ ]);
+}
+$("pt-search").addEventListener("input",function(){
+ var q=this.value.trim().toLowerCase(),first=null;
+ document.querySelectorAll(".el").forEach(function(b){
+  var hit=!q||b.dataset.search.indexOf(q)>-1;
+  b.classList.toggle("dim",!hit);
+  if(hit&&!first)first=b;
+ });
+ if(q&&first)first.click();
+});
+showElement(ELEMENTS.filter(function(e){return e.n===26})[0],null);
+
+/* ---------- 7. Luas Produk Pipa ---------- */
+function luasPipa(){
+ var od=num("lp-od"),wall=num("lp-wall"),len=num("lp-len");
+ if(!needPos("lp-err",[od,wall,len])){$("lp-out").innerHTML="";return}
+ if(wall*2>=od){$("lp-err").textContent="Tebal dinding harus kurang dari setengah diameter luar.";$("lp-out").innerHTML="";return}
+ $("lp-err").textContent="";
+ var id=od-2*wall;
+ var aMetal=Math.PI/4*(od*od-id*id),aFlow=Math.PI/4*id*id;
+ var surfOut=Math.PI*(od/1000)*len,surfIn=Math.PI*(id/1000)*len;
+ var volMetal=aMetal*1e-6*len,volIn=aFlow*1e-6*len;
+ $("lp-out").innerHTML=rows([
+  ["Diameter dalam ID",fmt(id,2)+" mm"],
+  ["Luas penampang logam",fmt(aMetal,2)+" mm² · "+fmt(aMetal/100,3)+" cm²"],
+  ["Luas penampang aliran (dalam)",fmt(aFlow,2)+" mm² · "+fmt(aFlow/100,3)+" cm²"],
+  ["Keliling luar",fmt(Math.PI*od,2)+" mm"],
+  ["Luas permukaan luar ("+fmt(len,2)+" m)",fmt(surfOut,4)+" m²"],
+  ["Luas permukaan dalam ("+fmt(len,2)+" m)",fmt(surfIn,4)+" m²"],
+  ["Volume logam",fmt(volMetal,5)+" m³"],
+  ["Kapasitas isi pipa",fmt(volIn*1000,3)+" liter · "+fmt(volIn,5)+" m³"]
+ ]);
+}
+$("lp-go").addEventListener("click",luasPipa);
+["lp-od","lp-wall","lp-len"].forEach(function(id){$(id).addEventListener("input",luasPipa)});
+luasPipa();
+
+/* ---------- 8. Kalkulator ---------- */
+var calc={cur:"0",prev:null,op:null,fresh:true,expr:""};
+function calcShow(){$("calc-val").textContent=calc.cur.replace(".",",");$("calc-expr").textContent=calc.expr}
+function calcNum(){return Number(calc.cur)}
+function calcApply(a,b,op){
+ if(op==="+")return a+b;if(op==="-")return a-b;if(op==="*")return a*b;
+ if(op==="/")return b===0?NaN:a/b;return b;
+}
+function calcSet(v){
+ if(!isFinite(v)){calc.cur="Error";calc.prev=null;calc.op=null;calc.fresh=true;return}
+ calc.cur=String(Math.round(v*1e12)/1e12);
+}
+function calcKey(k){
+ if(calc.cur==="Error"&&k!=="C")calc.cur="0";
+ if(/^[0-9]$/.test(k)){
+  if(calc.fresh||calc.cur==="0")calc.cur=k;else if(calc.cur.replace("-","").replace(".","").length<15)calc.cur+=k;
+  calc.fresh=false;
+ }else if(k==="."){
+  if(calc.fresh){calc.cur="0.";calc.fresh=false}
+  else if(calc.cur.indexOf(".")===-1)calc.cur+=".";
+ }else if(k==="C"){calc={cur:"0",prev:null,op:null,fresh:true,expr:""}}
+ else if(k==="CE"){calc.cur="0";calc.fresh=true}
+ else if(k==="back"){if(!calc.fresh){calc.cur=calc.cur.length>1?calc.cur.slice(0,-1):"0";if(calc.cur==="-")calc.cur="0"}}
+ else if(k==="neg"){if(calc.cur!=="0")calc.cur=calc.cur.charAt(0)==="-"?calc.cur.slice(1):"-"+calc.cur}
+ else if(k==="pct"){calcSet(calcNum()/100);calc.fresh=true}
+ else if(k==="sqrt"){var v=calcNum();calc.expr="√("+fmt(v)+")";calcSet(v<0?NaN:Math.sqrt(v));calc.fresh=true}
+ else if(k==="sq"){var v2=calcNum();calc.expr="("+fmt(v2)+")²";calcSet(v2*v2);calc.fresh=true}
+ else if(k==="inv"){var v3=calcNum();calc.expr="1/("+fmt(v3)+")";calcSet(v3===0?NaN:1/v3);calc.fresh=true}
+ else if(k==="+"||k==="-"||k==="*"||k==="/"){
+  var sym={"+" :"+","-":"−","*":"×","/":"÷"}[k];
+  if(calc.prev!==null&&calc.op&&!calc.fresh){
+   calcSet(calcApply(calc.prev,calcNum(),calc.op));
+   if(calc.cur==="Error"){calcShow();return}
+  }
+  calc.prev=calcNum();calc.op=k;calc.fresh=true;
+  calc.expr=fmt(calc.prev)+" "+sym;
+ }else if(k==="="){
+  if(calc.prev!==null&&calc.op){
+   var sym2={"+" :"+","-":"−","*":"×","/":"÷"}[calc.op];
+   calc.expr=fmt(calc.prev)+" "+sym2+" "+fmt(calcNum())+" =";
+   calcSet(calcApply(calc.prev,calcNum(),calc.op));
+   calc.prev=null;calc.op=null;calc.fresh=true;
+  }
+ }
+ calcShow();
+}
+$("calc-keys").addEventListener("click",function(ev){
+ var b=ev.target.closest("button");if(b)calcKey(b.getAttribute("data-k"));
+});
+document.addEventListener("keydown",function(ev){
+ if(!$("mod-kalkulator").classList.contains("active"))return;
+ if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+ var k=ev.key;
+ if(/^[0-9.+\-*\/]$/.test(k)){calcKey(k);ev.preventDefault()}
+ else if(k==="Enter"||k==="="){calcKey("=");ev.preventDefault()}
+ else if(k==="Backspace"){calcKey("back");ev.preventDefault()}
+ else if(k==="Escape"){calcKey("C")}
+ else if(k==="%"){calcKey("pct")}
+ else if(k===","){calcKey(".")}
+});
+calcShow();
+</script>
+</body>
+</html>
