@@ -32,6 +32,9 @@ button,select,input{min-height:38px}
 .bolt-table th,.bolt-table td{text-align:center}
 .bolt-table td:first-child{font-weight:700;text-align:left}
 .bolt-table tr.sel td{background:#b9c9d6;font-weight:700}
+.tool-group{font-weight:700;color:var(--navy);margin:14px 0 6px;font-size:13.5px}
+.tool-group:first-of-type{margin-top:4px}
+.custom-bolt{margin-top:10px;background:#ffffe1;border:1px solid #888;padding:10px 12px}
 .menu button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;background:var(--gray2);border:2px outset #fff;cursor:pointer;text-align:center;font-weight:700;font-size:14px}
 .menu button:active,.menu button[aria-pressed="true"]{border-style:inset;background:#b9c9d6}
 .menu .ico{font-size:28px;line-height:1;color:var(--navy)}
@@ -184,7 +187,7 @@ footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align
    <button type="button" data-mod="periodik" aria-pressed="false"><span class="ico" aria-hidden="true">⚛</span>Tabel Periodik<small>118 unsur · pencarian</small></button>
    <button type="button" data-mod="luaspipa" aria-pressed="false"><span class="ico" aria-hidden="true">◎</span>Luas Produk Pipa<small>penampang · permukaan</small></button>
    <button type="button" data-mod="kalkulator" aria-pressed="false"><span class="ico" aria-hidden="true">▦</span>Kalkulator<small>hitung umum</small></button>
-   <button type="button" data-mod="bolt" aria-pressed="false"><span class="ico" aria-hidden="true">🔩</span>GABUT'ers NGE CEK BAUT, KUNCI &amp; TORSI<small>jenis bolt · nut · washer · torsi · kunci</small></button>
+   <button type="button" data-mod="bolt" aria-pressed="false"><span class="ico" aria-hidden="true">🔩</span>GABUT'ers NGE CEK BAUT, KUNCI &amp; TORSI<small>M5–M64 + custom s.d. M100 · jenis kunci &amp; alat tukang</small></button>
    <button type="button" data-mod="cv" aria-pressed="false"><span class="ico" aria-hidden="true">📄</span>GABUT'ers BUAT CV, INGFOKAN LOKER<small>template ATS &amp; non-ATS · foto · DOC/PDF/PNG</small></button>
    <button type="button" data-mod="compress" aria-pressed="false"><span class="ico" aria-hidden="true">🗜</span>Compress File<small>kompres gambar · ZIP berkas · lokal</small></button>
   </div>
@@ -448,8 +451,16 @@ footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align
      <option value="kering" selected>Kering (tanpa pelumas) — K ≈ 0,20</option>
      <option value="oli">Terlumasi oli / anti-seize ringan — K ≈ 0,15 (torsi −25%)</option>
     </select>
+    <div class="custom-bolt" id="bt-custom-wrap" hidden>
+     <strong>Diameter custom (ekstrapolasi rumus — non-standar)</strong>
+     <div class="row">
+      <div><label for="bt-custom-d">Diameter M (mm, maks 100)</label><input id="bt-custom-d" inputmode="decimal" value="80"></div>
+      <div><label for="bt-custom-pitch">Pitch (mm, kosong = perkiraan kasar)</label><input id="bt-custom-pitch" inputmode="decimal" placeholder="otomatis"></div>
+     </div>
+     <p class="hint" style="margin-bottom:0">Baut hex standar ISO 4014/4017 terbesar adalah <strong>M64</strong>. Di atas itu (s.d. M100) nilai kunci, Allen, washer, dan torsi dihitung dari rumus ekstrapolasi — tandai sebagai <strong>non-standar</strong> dan verifikasi ke gambar/desain sebelum dipakai.</p>
+    </div>
     <div class="actions"><button class="btn primary" id="bt-go" type="button">CEK BAUT</button></div>
-    <p class="hint">Ukuran kunci pas / ring / sok mengikuti lebar kepala &amp; nut (A/F = across flats). Baut kepala socket (Allen) memakai kunci L sesuai kolom Allen di tabel.</p>
+    <p class="hint">Ukuran kunci pas / ring / sok mengikuti lebar kepala &amp; nut (A/F = across flats). Baut kepala socket (Allen) memakai kunci L sesuai kolom Allen di tabel. Tabel standar kini <strong>M5–M64</strong> (M64 = terbesar ISO 4014/4017), plus kalkulator custom sampai M100.</p>
    </fieldset>
    <fieldset><legend>Gambar Sambungan &amp; Hasil</legend>
     <svg class="diagram" id="bt-svg" viewBox="0 0 360 232" role="img" aria-label="Gambar sambungan baut, washer, plat, dan nut"></svg>
@@ -469,6 +480,15 @@ footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align
   <fieldset style="margin-top:14px"><legend>Jenis-Jenis Washer / Ring — klik untuk detail</legend>
    <div class="shape-picker" id="bt-washers" role="group" aria-label="Galeri jenis washer"></div>
   </fieldset>
+  <fieldset style="margin-top:14px"><legend>Jenis-Jenis Kunci — klik untuk detail</legend>
+   <label for="bt-tool-search" style="margin-top:0">Cari kunci / alat tukang</label>
+   <input id="bt-tool-search" type="search" placeholder="mis. torsi, tang, bor, meteran…" autocomplete="off">
+   <div class="shape-picker tool-gallery" id="bt-wrenches" role="group" aria-label="Galeri jenis kunci" style="margin-top:10px"></div>
+   <p class="hint">Drive soket: ¼″ untuk baut kecil/presisi, ⅜″ umum otomotif, ½″ bengkel &amp; struktur ringan, ¾″ dan 1″ untuk baut besar M24 ke atas. Makin besar drive, makin besar torsi yang aman ditransfer.</p>
+  </fieldset>
+  <fieldset style="margin-top:14px"><legend>Alat Tukang — klik untuk detail</legend>
+   <div id="bt-tools"></div>
+  </fieldset>
   <fieldset style="margin-top:14px"><legend>Detail Jenis Terpilih</legend>
    <div class="type-detail">
     <svg id="bt-type-svg" viewBox="-4 -4 56 44" role="img" aria-label="Gambar jenis terpilih"></svg>
@@ -476,12 +496,13 @@ footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align
    </div>
   </fieldset>
 
-  <fieldset style="margin-top:14px"><legend>Tabel Referensi M5–M24: Pitch, Kunci &amp; Torsi Kering (N·m)</legend>
+  <fieldset style="margin-top:14px"><legend>Tabel Referensi M5–M64: Pitch, Kunci &amp; Torsi Kering (N·m)</legend>
    <table class="map bolt-table">
     <thead><tr><th>Ukuran</th><th>Pitch</th><th>Kunci ISO</th><th>Kunci DIN lama</th><th>Kunci L Allen</th><th>Torsi 8.8</th><th>Torsi 10.9</th><th>Torsi 12.9</th></tr></thead>
     <tbody id="bt-table"></tbody>
    </table>
-   <p class="hint">Kunci dalam mm (lebar A/F kepala hex &amp; nut). Sebagian baut/nut standar DIN lama (DIN 931/933/934) memakai kunci lebih besar pada M10 (17), M12 (19), M14 (22) — ukur kepala baut sebelum memilih kunci. Torsi terlumasi oli ≈ torsi kering × 0,75. *M22 dihitung dari rumus T = K·d·F.</p>
+   <p class="hint">Kunci dalam mm (lebar A/F kepala hex &amp; nut). Sebagian baut/nut standar DIN lama (DIN 931/933/934) memakai kunci lebih besar pada M10 (17), M12 (19), M14 (22) — ukur kepala baut sebelum memilih kunci. Torsi terlumasi oli ≈ torsi kering × 0,75. Tanda * = torsi dihitung dari rumus T = K·d·F (preload 70% batas luluh), termasuk seluruh M27–M64. M64 adalah baut hex standar ISO 4014/4017 terbesar; kolom Allen kosong (—) berarti socket cap ukuran itu tidak umum/standar. Untuk M di atas 64 pakai pilihan <strong>Custom</strong> di kalkulator (ekstrapolasi non-standar, maks M100).</p>
+   <p class="note" style="margin:10px 0 0"><strong>Baut besar (M27 ke atas):</strong> torsi sudah ribuan N·m — gunakan <strong>hydraulic torque wrench</strong>, torque multiplier, atau <strong>bolt tensioner</strong> (menarik stud secara hidrolik, preload paling akurat untuk flange besar), bukan kunci tangan biasa. Kencangkan pola menyilang/bintang bertahap <strong>30% → 60% → 100%</strong> torsi target, lalu satu putaran cek akhir searah jarum jam. Perhatikan reaksi torsi (reaction arm), ruang bebas soket, dan pelumasan ulir sesuai prosedur.</p>
   </fieldset>
 
   <div class="grid" style="margin-top:14px">
@@ -502,6 +523,9 @@ footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align
      <tr><td><strong>Kunci sok + ratchet</strong></td><td style="text-align:left;font-weight:400">Paling kuat &amp; cepat; sok 6 titik untuk baut keras/berkarat, 12 titik untuk ruang gerak sempit.</td></tr>
      <tr><td><strong>Kunci L / Allen (hex)</strong></td><td style="text-align:left;font-weight:400">Untuk socket cap, button &amp; countersunk; ukuran mengikuti kolom Allen di tabel.</td></tr>
      <tr><td><strong>Kunci torsi</strong></td><td style="text-align:left;font-weight:400">Wajib bila preload menentukan keamanan (flange pipa, struktur, mesin) — kencangkan bertahap pola menyilang/bintang.</td></tr>
+     <tr><td><strong>Kunci inggris (adjustable)</strong></td><td style="text-align:left;font-weight:400">Praktis untuk banyak ukuran, tetapi rahangnya mudah longgar — jangan untuk torsi akhir baut kritis; pakai kunci pas/ring/sok yang pas.</td></tr>
+     <tr><td><strong>Impact wrench</strong></td><td style="text-align:left;font-weight:400">Cepat membuka/memasang baut banyak &amp; besar, tetapi torsinya tidak terkontrol — pengencangan akhir tetap dengan kunci torsi.</td></tr>
+     <tr><td><strong>Hydraulic torque / tensioner</strong></td><td style="text-align:left;font-weight:400">Untuk baut M27–M64 dan flange besar: torsi ribuan N·m terkontrol, atau stud ditarik langsung untuk preload akurat.</td></tr>
     </table></div>
    </fieldset>
   </div>
@@ -693,7 +717,7 @@ English — dasar (membaca manual teknis)</textarea>
    <tr><td>change_units.EXE</td><td>Konversi satuan lengkap (area s.d. daya)</td><td>Konversi Satuan</td></tr>
    <tr><td>Geometry.exe</td><td>Luas, volume, luas permukaan, jarak + model bentuk</td><td>Geometri (galeri bentuk 2D/3D incl. prisma, limas, torus)</td></tr>
    <tr><td>hitungan_pipa.exe</td><td>Pressure drop / ukuran jalur cairan</td><td>Hitungan Pipa</td></tr>
-   <tr><td>Riset tambahan</td><td>Jenis bolt, nut, washer, ukuran kunci &amp; torsi baut M5–M24</td><td>GABUT'ers NGE CEK BAUT, KUNCI &amp; TORSI</td></tr>
+   <tr><td>Riset tambahan</td><td>Jenis bolt, nut, washer, jenis kunci &amp; alat tukang, ukuran kunci &amp; torsi baut M5–M64 + custom s.d. M100</td><td>GABUT'ers NGE CEK BAUT, KUNCI &amp; TORSI</td></tr>
    <tr><td>Riset tambahan</td><td>CV ATS &amp; non-ATS: template, foto, preview A4, unduh DOC/PDF/PNG</td><td>GABUT'ers BUAT CV, INGFOKAN LOKER</td></tr>
    <tr><td>Riset tambahan</td><td>Kompres gambar (kualitas/target KB) &amp; ZIP file lokal di browser</td><td>Compress File</td></tr>
   </table>
@@ -1532,7 +1556,21 @@ var BOLT_DATA=[
  [18,2.5,27,0,14,192,312,431,504,19,34],
  [20,2.5,30,0,17,245,441,610,712,21,37],
  [22,2.5,32,0,17,303,0,0,0,23,39],
- [24,3.0,36,0,19,353,761,1053,1231,25,44]
+ [24,3.0,36,0,19,353,761,1053,1231,25,44],
+ /* M27–M64: torsi 0 = hitung rumus T=K·d·F (preload 70% luluh).
+    Allen 0 = socket cap ukuran itu tidak umum. M64 = terbesar ISO 4014/4017. */
+ [27,3.0,41,0,19,459,0,0,0,28,50],
+ [30,3.5,46,0,22,561,0,0,0,31,56],
+ [33,3.5,50,0,24,694,0,0,0,34,60],
+ [36,4.0,55,0,27,817,0,0,0,37,66],
+ [39,4.0,60,0,0,976,0,0,0,40,72],
+ [42,4.5,65,0,32,1121,0,0,0,43,78],
+ [45,4.5,70,0,0,1306,0,0,0,46,85],
+ [48,5.0,75,0,36,1473,0,0,0,50,92],
+ [52,5.0,80,0,0,1758,0,0,0,54,98],
+ [56,5.5,85,0,41,2030,0,0,0,58,105],
+ [60,5.5,90,0,0,2362,0,0,0,62,110],
+ [64,6.0,95,0,46,2676,0,0,0,66,120]
 ];
 var BOLT_CLASS={"4.6":{uts:400,yield:240,nut:"4"},"8.8":{uts:800,yield:640,nut:"8"},
  "10.9":{uts:1040,yield:940,nut:"10"},"12.9":{uts:1220,yield:1100,nut:"12"}};
@@ -1568,30 +1606,67 @@ function boltDraw(row){
  s+="<line x1='28' y1='"+(cy-headH/2)+"' x2='58' y2='"+(cy-headH/2)+"' stroke='#a40000' stroke-width='1.2'/>";
  s+="<line x1='28' y1='"+(cy+headH/2)+"' x2='58' y2='"+(cy+headH/2)+"' stroke='#a40000' stroke-width='1.2'/>";
  s+="<text x='30' y='"+(cy+4)+"' text-anchor='end' font-size='12' font-weight='bold' fill='#a40000' transform='rotate(-90 30 "+cy+")'>A/F "+af+" mm</text>";
- return s+svgCaption("M"+d+" × "+fmt(row[1],2)+" · kunci "+af+" mm · kunci L Allen "+row[4]+" mm");
+ return s+svgCaption("M"+fmt(d,d%1?1:0)+" × "+fmt(row[1],2)+" · kunci "+af+" mm"+(row[4]?" · kunci L Allen "+row[4]+" mm":" · Allen tidak umum"));
+}
+function boltCustomRow(){
+ var d=num("bt-custom-d");
+ if(!isFinite(d)||d<3)d=3; if(d>100)d=100;
+ var p=num("bt-custom-pitch");
+ if(!isFinite(p)||p<=0){
+  /* perkiraan pitch kasar: interpolasi tabel, mentok 6,0 di atas M64 */
+  if(d>=64)p=6;
+  else{
+   p=BOLT_DATA[BOLT_DATA.length-1][1];
+   for(var i=0;i<BOLT_DATA.length-1;i++){
+    if(d>=BOLT_DATA[i][0]&&d<=BOLT_DATA[i+1][0]){
+     var a=BOLT_DATA[i],b=BOLT_DATA[i+1];
+     p=a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0]);break;
+    }
+   }
+   if(d<BOLT_DATA[0][0])p=0.5;
+  }
+ }
+ if(p>=d)p=Math.max(0.5,d/4);
+ var as=Math.PI/4*Math.pow(d-0.9382*p,2); /* luas tegangan ulir */
+ /* A/F ≈ 1,5d, Allen ≈ 0,72d, washer luar ≈ 1,85d (ekstrapolasi) */
+ return [d,Math.round(p*100)/100,Math.round(1.5*d),0,Math.round(0.72*d),
+  Math.round(as),0,0,0,Math.round((d+2)*10)/10,Math.round(1.85*d)];
 }
 function boltCalc(){
- var row=BOLT_DATA[Number($("bt-size").value)],cls=$("bt-class").value,cond=$("bt-cond").value;
+ var custom=$("bt-size").value==="custom";
+ $("bt-custom-wrap").hidden=!custom;
+ var row=custom?boltCustomRow():BOLT_DATA[Number($("bt-size").value)];
+ var cls=$("bt-class").value,cond=$("bt-cond").value;
  var K=(cond==="oli")?0.15:0.20;
  var tDry=boltTorqueDry(row,cls),torque=(cond==="oli")?tDry*0.75:tDry;
  var preload=torque/(K*row[0]/1000); /* N */
  var yieldLoad=BOLT_CLASS[cls].yield*row[5];
  $("bt-svg").innerHTML=boltDraw(row);
- var kunci=row[2]+" mm"+(row[3]?" (standar DIN lama: "+row[3]+" mm)":"");
- $("bt-out").innerHTML=rows([
-  ["Baut","M"+row[0]+" × "+fmt(row[1],2)+" (ulir kasar) · kelas "+cls],
+ var kunci=(custom?"±":"")+row[2]+" mm"+(row[3]?" (standar DIN lama: "+row[3]+" mm)":"");
+ var dLabel="M"+fmt(row[0],row[0]%1?1:0);
+ var alat=torque>=2500?"Hydraulic torque wrench / bolt tensioner (torsi ribuan N·m)"
+  :torque>=700?"Kunci torsi drive ¾″–1″, torque multiplier, atau hydraulic torque wrench"
+  :torque>=200?"Kunci torsi drive ½″–¾″ + soket 6 titik"
+  :"Kunci pas / ring / soket + kunci torsi drive ¼″–½″";
+ var out=[
+  ["Baut",dLabel+" × "+fmt(row[1],2)+" (ulir kasar) · kelas "+cls+
+   (custom?" · <strong>CUSTOM — ekstrapolasi rumus, NON-STANDAR</strong>"+
+    (row[0]>64?" (di atas M64, baut hex standar ISO 4014/4017 terbesar)":""):"")],
   ["Kunci pas / ring / sok (A/F)",kunci],
-  ["Kunci L Allen (socket cap)",row[4]+" mm"],
+  ["Kunci L Allen (socket cap)",row[4]?((custom?"±":"")+row[4]+" mm"):"— (tidak umum untuk ukuran ini)"],
   ["Torsi pengencangan ("+(cond==="oli"?"terlumasi oli":"kering")+")",fmt(torque,torque<20?1:0)+" N·m"],
-  ["Torsi dalam satuan lain",fmt(torque*0.10197,2)+" kgf·m · "+fmt(torque*0.73756,1)+" ft·lb"],
+  ["Torsi dalam satuan lain",fmt(torque*0.10197,torque>=1000?0:2)+" kgf·m · "+fmt(torque*0.73756,torque>=1000?0:1)+" ft·lb"],
   ["Preload / gaya jepit perkiraan",fmt(preload/1000,1)+" kN (±"+fmt(preload/yieldLoad*100,0)+"% batas luluh)"],
-  ["Nut pasangan","Hex nut ISO 4032 / DIN 934 — M"+row[0]+" kelas "+BOLT_CLASS[cls].nut+", kunci "+kunci],
-  ["Washer flat pasangan","ISO 7089 / DIN 125 — M"+row[0]+" (⌀ dalam ±"+fmt(row[9],1)+" mm, ⌀ luar ±"+row[10]+" mm)"],
+  ["Alat pengencang disarankan",alat],
+  ["Nut pasangan","Hex nut ISO 4032 / DIN 934 — "+dLabel+" kelas "+BOLT_CLASS[cls].nut+", kunci "+kunci],
+  ["Washer flat pasangan","ISO 7089 / DIN 125 — "+dLabel+" (⌀ dalam ±"+fmt(row[9],1)+" mm, ⌀ luar ±"+row[10]+" mm)"],
   ["Bor tap ulir dalam (d − pitch)","⌀ "+fmt(row[0]-row[1],2)+" mm"],
   ["Kekuatan kelas "+cls,"Tarik "+fmt(BOLT_CLASS[cls].uts,0)+" MPa · luluh "+fmt(BOLT_CLASS[cls].yield,0)+" MPa"]
- ]);
+ ];
+ if(row[0]>=27)out.push(["Pengencangan baut besar","Pola menyilang/bintang bertahap 30% → 60% → 100% torsi target, lalu cek akhir; pertimbangkan hydraulic torque wrench / bolt tensioner."]);
+ $("bt-out").innerHTML=rows(out);
  document.querySelectorAll("#bt-table tr").forEach(function(tr,i){
-  tr.classList.toggle("sel",i===Number($("bt-size").value));});
+  tr.classList.toggle("sel",!custom&&i===Number($("bt-size").value));});
 }
 (function initBolt(){
  var sel=$("bt-size");
@@ -1599,13 +1674,15 @@ function boltCalc(){
   var o=document.createElement("option");o.value=i;
   o.textContent="M"+row[0]+" × "+fmt(row[1],2);sel.appendChild(o);
  });
+ var oc=document.createElement("option");oc.value="custom";
+ oc.textContent="Custom… (ekstrapolasi, s.d. M100)";sel.appendChild(oc);
  sel.value="3"; /* M10 */
  var tb=$("bt-table"),html="";
  BOLT_DATA.forEach(function(row){
   function t(cls){var v=boltTorqueDry(row,cls);
    return fmt(v,v<20?1:0)+(row[6]===0?"*":"")}
   html+="<tr><td>M"+row[0]+"</td><td>"+fmt(row[1],2)+"</td><td>"+row[2]+"</td><td>"+
-   (row[3]||"—")+"</td><td>"+row[4]+"</td><td>"+t("8.8")+"</td><td>"+t("10.9")+
+   (row[3]||"—")+"</td><td>"+(row[4]||"—")+"</td><td>"+t("8.8")+"</td><td>"+t("10.9")+
    "</td><td>"+t("12.9")+"</td></tr>";
  });
  tb.innerHTML=html;
@@ -1705,8 +1782,170 @@ var WASHER_TYPES=[
   d:"Ring logam berlapis karet di sisi dalam untuk menyegel sambungan bertekanan (hidrolik, fitting) agar tidak bocor.",
   i:"<circle cx='24' cy='18' r='14' "+IC+"/><circle cx='24' cy='18' r='8.5' fill='#444' stroke='#000080' stroke-width='1.6'/><circle cx='24' cy='18' r='5' "+ICW+"/>"}
 ];
+/* Galeri jenis kunci */
+var WRENCH_TYPES=[
+ {n:"Kunci Pas (Open-End)",s:"Kunci · rahang terbuka dua sisi",
+  d:"Masuk dari samping, cepat untuk ruang sempit dan menyetel posisi. Kontak hanya 2 sisi rahang — risiko slek lebih besar, hindari untuk torsi akhir tinggi.",
+  i:"<circle cx='13' cy='18' r='10' "+IC+"/><polygon points='13,18 24,9 24,18' fill='#fff'/><rect x='19' y='15' width='24' height='7' rx='3' "+IC+"/><circle cx='13' cy='18' r='4.5' "+ICW+"/>" },
+ {n:"Kunci Ring (Box-End)",s:"Kunci · 6-point / 12-point",
+  d:"Mengelilingi kepala baut/nut sepenuhnya sehingga jauh lebih aman untuk torsi besar. 6-point untuk baut keras/berkarat, 12-point untuk ruang gerak ayun sempit.",
+  i:"<circle cx='13' cy='18' r='10' "+IC+"/><polygon points='19,18 16,23 10,23 7,18 10,13 16,13' "+ICW+"/><rect x='20' y='15' width='23' height='7' rx='3' "+IC+"/>" },
+ {n:"Kunci Kombinasi (Combination)",s:"Kunci · pas + ring seukuran",
+  d:"Satu ujung pas, ujung lain ring dengan ukuran sama. Kunci bengkel paling serbaguna: ring untuk melonggarkan/mengencangkan, pas untuk memutar cepat.",
+  i:"<circle cx='11' cy='18' r='9' "+IC+"/><polygon points='11,18 20,10 20,18' fill='#fff'/><rect x='17' y='15' width='14' height='6' "+IC+"/><circle cx='38' cy='18' r='8' "+IC+"/><polygon points='43,18 40.5,22.5 35.5,22.5 33,18 35.5,13.5 40.5,13.5' "+ICW+"/>" },
+ {n:"Kunci Ratchet / Gear Wrench",s:"Kunci · ring ber-ratchet",
+  d:"Ring dengan mekanisme ratchet: baut diputar bolak-balik tanpa melepas kunci, sangat cepat di ruang sempit. Jangan dipakai memecah baut macet — pakai ring/soket biasa dulu.",
+  i:"<polygon points='"+starPoints(13,18,11,9,12)+"' "+IC+"/><polygon points='18,18 15.5,22.5 10.5,22.5 8,18 10.5,13.5 15.5,13.5' "+ICW+"/><rect x='21' y='15' width='22' height='7' rx='3' "+IC+"/>" },
+ {n:"Kunci Soket + Ratchet (Socket)",s:"Kunci · drive ¼″ · ⅜″ · ½″ · ¾″ · 1″",
+  d:"Soket dapat diganti-ganti ukuran pada ratchet/extension/universal joint. Drive ¼″ presisi kecil, ⅜″ otomotif, ½″ bengkel umum, ¾″–1″ baut besar M24 ke atas. Soket impact (hitam, Cr-Mo) khusus untuk impact wrench.",
+  i:"<circle cx='14' cy='14' r='9' "+IC+"/><rect x='10' y='20' width='8' height='11' "+IC+"/><rect x='20' y='11' width='23' height='7' rx='3' "+IC+"/><circle cx='14' cy='14' r='3.5' "+ICW+"/>" },
+ {n:"Kunci Inggris (Adjustable)",s:"Kunci · rahang dapat disetel",
+  d:"Satu kunci untuk banyak ukuran nut, praktis untuk pekerjaan darurat/ringan. Rahang mudah longgar dan merusak sudut nut — bukan untuk torsi akhir baut kritis.",
+  i:"<path d='M8 6h14l-3 8H11z' "+IC+"/><rect x='9' y='14' width='13' height='7' "+IC+"/><circle cx='15' cy='24' r='4' fill='#f5c542' stroke='#000080' stroke-width='2'/><rect x='20' y='16' width='23' height='7' rx='3' "+IC+"/>" },
+ {n:"Kunci L Allen (Hex Key)",s:"Kunci · segi enam, ball-end tersedia",
+  d:"Untuk socket cap, button, dan countersunk. Ujung ball-end bisa masuk miring ±25° di ruang sempit tetapi torsinya lebih kecil. Ukuran mengikuti kolom Allen pada tabel baut.",
+  i:"<path d='M14 4v20h26' fill='none' stroke='#000080' stroke-width='8'/><path d='M14 4v20h26' fill='none' stroke='#b9c9d6' stroke-width='4.5'/><polygon points='14,8 17,13 11,13' fill='#000080'/>" },
+ {n:"Kunci Torx / Bintang",s:"Kunci · Torx T & Torx socket E",
+  d:"Profil bintang 6 lobus untuk sekrup Torx (T10–T60 dst) di otomotif & elektronik; kontak lebih baik dan tidak mudah slek dibanding Phillips. Versi soket E untuk kepala baut Torx eksternal.",
+  i:"<polygon points='"+starPoints(14,18,11,6,6)+"' "+IC+"/><rect x='22' y='15' width='21' height='7' rx='3' "+IC+"/>" },
+ {n:"Kunci Torsi (Torque Wrench)",s:"Kunci · klik / beam / digital",
+  d:"Mengencangkan sampai torsi target terukur: tipe klik berbunyi 'klik', beam membaca jarum skala, digital menampilkan angka + bunyi. Simpan di setelan terendah, kalibrasi berkala, jangan dipakai membuka baut.",
+  i:"<circle cx='11' cy='18' r='8' "+IC+"/><rect x='16' y='14' width='20' height='8' rx='3' "+IC+"/><rect x='24' y='15.5' width='8' height='5' fill='#f5c542' stroke='#000080'/><rect x='36' y='13' width='8' height='10' rx='2' fill='#444' stroke='#000080' stroke-width='2'/>" },
+ {n:"Kunci Pipa (Pipe Wrench)",s:"Kunci · rahang bergerigi Stillson",
+  d:"Rahang bergerigi mencengkeram makin kuat saat ditarik — untuk pipa dan fitting bulat. Akan meninggalkan bekas gigi, jadi jangan untuk nut hex yang harus mulus.",
+  i:"<path d='M10 4h16v8H16v6H8z' "+IC+"/><path d='M12 12l2 3M17 12l2 3M22 12l2 3' stroke='#000080' stroke-width='1.6'/><rect x='18' y='17' width='25' height='7' rx='3' "+IC+"/>" },
+ {n:"Kunci Rantai / Strap",s:"Kunci · chain / strap wrench",
+  d:"Rantai atau sabuk melilit benda bulat besar (filter oli, pipa, puli) untuk memutar tanpa merusak permukaan; strap karet/kain untuk permukaan halus/berlapis.",
+  i:"<circle cx='16' cy='18' r='12' fill='none' stroke='#000080' stroke-width='4' stroke-dasharray='4 3'/><circle cx='16' cy='18' r='6' "+ICW+"/><rect x='25' y='15' width='19' height='7' rx='3' "+IC+"/>" },
+ {n:"Kunci Flare Nut (Line Wrench)",s:"Kunci · ring berbelah",
+  d:"Ring dengan celah untuk melewati pipa/selang, mencengkeram 5 sisi nut flare pada pipa rem & hidrolik agar tidak slek seperti kunci pas biasa.",
+  i:"<circle cx='13' cy='18' r='10' "+IC+"/><polygon points='19,18 16,23 10,23 7,18 10,13 16,13' "+ICW+"/><polygon points='13,18 24,12 24,18' fill='#fff'/><rect x='20' y='16' width='23' height='6' rx='3' "+IC+"/>" },
+ {n:"Crowfoot Wrench",s:"Kunci · kepala pas untuk ratchet/torsi",
+  d:"Kepala kunci pas/ring berbelah dengan lubang drive persegi untuk ratchet atau kunci torsi — menjangkau nut di tempat soket tidak muat. Perhitungkan koreksi torsi bila posisinya memanjang.",
+  i:"<path d='M22 6a12 12 0 1 0 0 24v-7a5 5 0 1 1 0-10z' "+IC+"/><rect x='24' y='13' width='10' height='10' "+IC+"/><rect x='28' y='16' width='4' height='4' "+ICW+"/>" },
+ {n:"Spud / Erection Wrench",s:"Kunci · ring + ujung runcing",
+  d:"Kunci ring dengan ujung runcing seperti linggis kecil untuk meluruskan lubang baut saat erection baja struktur, lalu mengencangkan nut-nya.",
+  i:"<circle cx='12' cy='18' r='9' "+IC+"/><polygon points='17,18 14.5,22.5 9.5,22.5 7,18 9.5,13.5 14.5,13.5' "+ICW+"/><polygon points='19,15 45,18 19,21' "+IC+"/>" },
+ {n:"Impact Wrench",s:"Kunci · angin / baterai / listrik",
+  d:"Pukulan putar (impact) membuka dan memasang baut banyak/keras dengan cepat. Torsinya tidak terkontrol: kencangkan akhir selalu dengan kunci torsi, dan pakai soket impact Cr-Mo.",
+  i:"<rect x='6' y='8' width='26' height='12' rx='3' "+IC+"/><rect x='32' y='11' width='7' height='6' fill='#444' stroke='#000080' stroke-width='2'/><polygon points='14,20 22,20 20,33 13,33' "+IC+"/><rect x='6' y='11' width='6' height='6' fill='#f5c542' stroke='#000080'/>" },
+ {n:"Hydraulic Torque Wrench",s:"Kunci · hidrolik, torsi ribuan N·m",
+  d:"Untuk baut besar M27–M64 dan flange: pompa hidrolik memutar soket dengan torsi besar terukur dan terkendali. Perhatikan reaction arm menumpu aman dan ruang bebas di sekitar nut.",
+  i:"<rect x='7' y='9' width='24' height='18' rx='3' "+IC+"/><polygon points='25,18 21,25 13,25 9,18 13,11 21,11' "+ICW+"/><path d='M31 12q12-6 13 4' fill='none' stroke='#a40000' stroke-width='3'/><rect x='31' y='20' width='12' height='5' "+IC+"/>" },
+ {n:"Bolt Tensioner",s:"Kunci · penarik stud hidrolik",
+  d:"Menarik stud secara aksial dengan hidrolik lalu nut diputar ringan sampai duduk; tekanan dilepas dan preload tertahan akurat tanpa gesekan ulir. Standar untuk flange besar/kritis dan baut sangat besar.",
+  i:"<rect x='14' y='5' width='20' height='16' rx='3' "+IC+"/><rect x='21' y='5' width='6' height='27' "+IC+"/><path d='M21 26h6M21 30h6' stroke='#000080' stroke-width='1.4'/><path d='M34 10q9-3 10 5' fill='none' stroke='#a40000' stroke-width='3'/><path d='M8 32h32' stroke='#888' stroke-width='2' stroke-dasharray='4 3'/>" }
+];
+/* Galeri alat tukang berkelompok */
+var TOOL_GROUPS=[
+ {g:"Pukul (Striking)",items:[
+  {n:"Palu Cakar (Claw Hammer)",s:"Alat tukang · pukul",
+   d:"Memaku dan mencabut paku dengan cakarnya; pekerjaan kayu & umum.",
+   i:"<path d='M8 12q10-9 22-4l-2 6q-9-3-16 2z' "+IC+"/><rect x='20' y='12' width='7' height='20' rx='2' fill='#c98f4e' stroke='#000080' stroke-width='2'/>" },
+  {n:"Palu Ball-Peen",s:"Alat tukang · pukul",
+   d:"Kepala bulat untuk membentuk/menempa logam, memukul pahat dan pen (punch); standar bengkel mekanik.",
+   i:"<rect x='8' y='7' width='20' height='10' rx='4' "+IC+"/><circle cx='33' cy='12' r='5' "+IC+"/><rect x='17' y='16' width='6' height='17' rx='2' fill='#c98f4e' stroke='#000080' stroke-width='2'/>" },
+  {n:"Martil / Godam (Sledgehammer)",s:"Alat tukang · pukul",
+   d:"Palu besar dua tangan untuk membongkar, memancang, dan pekerjaan berat; pakai kacamata pengaman.",
+   i:"<rect x='12' y='4' width='24' height='13' rx='2' fill='#666' stroke='#000080' stroke-width='2'/><rect x='21' y='16' width='6' height='17' rx='2' fill='#c98f4e' stroke='#000080' stroke-width='2'/>" },
+  {n:"Obeng Ketok (Impact Driver)",s:"Alat tukang · pukul / putar",
+   d:"Dipukul palu, pukulan diubah jadi putaran untuk membuka sekrup/baut macet tanpa merusak kepala sekrup.",
+   i:"<rect x='6' y='13' width='20' height='10' rx='3' fill='#a40000' stroke='#000080' stroke-width='2'/><rect x='26' y='15' width='12' height='6' "+IC+"/><polygon points='38,15 45,18 38,21' "+IC+"/>" }
+ ]},
+ {g:"Obeng, Bor & Ulir (Driving & Threading)",items:[
+  {n:"Obeng Minus (Flathead)",s:"Alat tukang · obeng",
+   d:"Untuk sekrup berkepala celah lurus; pilih lebar mata pas dengan celah agar tidak slek. Juga untuk mencongkel ringan.",
+   i:"<rect x='5' y='13' width='18' height='10' rx='4' fill='#a40000' stroke='#000080' stroke-width='2'/><rect x='23' y='16' width='16' height='4' "+IC+"/><polygon points='39,15 45,18 39,21' "+IC+"/>" },
+  {n:"Obeng Plus (Phillips)",s:"Alat tukang · obeng",
+   d:"Untuk sekrup Phillips PH0–PH3; ukuran mata harus pas, tekan sambil putar agar tidak cam-out/merusak kepala sekrup.",
+   i:"<rect x='5' y='13' width='18' height='10' rx='4' fill='#1d7a1d' stroke='#000080' stroke-width='2'/><rect x='23' y='16' width='14' height='4' "+IC+"/><path d='M37 13v10M34 18h10' stroke='#000080' stroke-width='3'/>" },
+  {n:"Mesin Bor (Drill)",s:"Alat tukang · bor",
+   d:"Membuat lubang dengan mata bor; atur kecepatan sesuai material (logam pelan + oli, kayu cepat) dan jepit benda kerja.",
+   i:"<rect x='8' y='8' width='24' height='12' rx='3' "+IC+"/><polygon points='32,11 45,14 32,17' "+IC+"/><polygon points='15,20 23,20 21,33 14,33' "+IC+"/>" },
+  {n:"Kunci Chuck (Chuck Key)",s:"Alat tukang · bor",
+   d:"Mengencangkan/melepas mata bor pada chuck bor; cabut kunci chuck sebelum bor dinyalakan.",
+   i:"<circle cx='14' cy='18' r='8' "+IC+"/><circle cx='14' cy='18' r='3' "+ICW+"/><rect x='20' y='16' width='20' height='5' "+IC+"/><path d='M36 21v6M41 21v6' stroke='#000080' stroke-width='3'/>" },
+  {n:"Tap & Dies / Senai (Threading)",s:"Alat tukang · ulir",
+   d:"Tap membuat ulir dalam (lubang), dies/senai membuat ulir luar (batang). Bor lubang tap ≈ d − pitch; putar maju-mundur dengan oli potong agar tidak patah.",
+   i:"<circle cx='16' cy='18' r='12' "+IC+"/><circle cx='16' cy='18' r='5' "+ICW+"/><path d='M16 6v5M16 25v5M4 18h5M23 18h5' stroke='#000080' stroke-width='2'/><rect x='30' y='8' width='6' height='20' "+IC+"/><path d='M30 13h6M30 18h6M30 23h6' stroke='#000080' stroke-width='1.4'/>" }
+ ]},
+ {g:"Potong & Kikir (Cutting)",items:[
+  {n:"Gergaji Besi (Hacksaw)",s:"Alat tukang · potong",
+   d:"Memotong logam, pipa, dan baut; mata 18–32 TPI (makin tipis bahan, makin rapat gigi). Potong saat dorongan maju.",
+   i:"<path d='M8 8h32v10' fill='none' stroke='#000080' stroke-width='4'/><path d='M8 26h34' stroke='#666' stroke-width='2'/><path d='M10 26l3 3M17 26l3 3M24 26l3 3M31 26l3 3M38 26l3 3' stroke='#666' stroke-width='1.6'/><rect x='5' y='16' width='7' height='13' rx='2' fill='#a40000' stroke='#000080' stroke-width='2'/>" },
+  {n:"Gergaji Kayu (Hand Saw)",s:"Alat tukang · potong",
+   d:"Memotong kayu dan papan; gigi kasar untuk belah (rip), gigi halus untuk potong melintang (crosscut).",
+   i:"<polygon points='6,10 40,14 38,24 8,26' "+IC+"/><path d='M10 26l3 4M17 25l3 4M24 25l3 4M31 24l3 4' stroke='#000080' stroke-width='1.6'/><rect x='38' y='10' width='7' height='15' rx='2' fill='#c98f4e' stroke='#000080' stroke-width='2'/>" },
+  {n:"Gerinda (Angle Grinder)",s:"Alat tukang · potong / listrik",
+   d:"Memotong, menggerinda, dan memoles logam/batu dengan cakram. Wajib pelindung cakram, kacamata, sarung tangan; cakram sesuai bahan & rpm.",
+   i:"<circle cx='16' cy='20' r='12' fill='#888' stroke='#000080' stroke-width='2'/><circle cx='16' cy='20' r='4' "+ICW+"/><rect x='24' y='10' width='20' height='9' rx='3' fill='#1d7a1d' stroke='#000080' stroke-width='2'/>" },
+  {n:"Cutter (Utility Knife)",s:"Alat tukang · potong",
+   d:"Memotong kertas, plastik, kabel, dan menandai bahan; potong menjauhi badan, kunci mata saat tidak dipakai.",
+   i:"<polygon points='6,24 30,10 36,15 16,28' fill='#f5c542' stroke='#000080' stroke-width='2'/><polygon points='30,10 44,6 36,15' "+IC+"/>" },
+  {n:"Pahat (Chisel)",s:"Alat tukang · potong",
+   d:"Pahat kayu untuk membentuk/melubangi kayu; pahat besi (cold chisel) untuk memotong/memecah logam dengan pukulan palu.",
+   i:"<rect x='5' y='14' width='16' height='8' rx='3' fill='#c98f4e' stroke='#000080' stroke-width='2'/><rect x='21' y='15' width='14' height='6' "+IC+"/><polygon points='35,13 45,18 35,23' "+IC+"/>" },
+  {n:"Kikir (File)",s:"Alat tukang · potong / halus",
+   d:"Menghaluskan dan membentuk logam: kikir kasar (bastard) untuk membuang bahan, halus untuk finishing. Dorong maju, angkat saat mundur.",
+   i:"<rect x='5' y='14' width='13' height='8' rx='3' fill='#a40000' stroke='#000080' stroke-width='2'/><polygon points='18,13 43,16 43,20 18,23' "+IC+"/><path d='M23 14l3 8M29 14l3 8M35 15l3 7' stroke='#000080' stroke-width='1.2'/>" }
+ ]},
+ {g:"Jepit, Tang & Tarik (Gripping)",items:[
+  {n:"Tang Kombinasi (Combination Pliers)",s:"Alat tukang · tang",
+   d:"Menjepit, memutar, dan memotong kawat ringan; rahang bergerigi + pemotong di dekat engsel.",
+   i:"<polygon points='8,10 24,16 8,22' "+IC+"/><circle cx='25' cy='16' r='3.5' fill='#f5c542' stroke='#000080' stroke-width='2'/><path d='M27 14l15-6M27 18l15 7' stroke='#a40000' stroke-width='5' stroke-linecap='round'/>" },
+  {n:"Tang Buaya / Jepit (Locking Pliers)",s:"Alat tukang · tang",
+   d:"Mengunci jepitan dengan mekanisme toggle — memegang baut slek, plat, dan benda kerja tanpa terus ditekan tangan.",
+   i:"<polygon points='7,9 25,14 9,20' "+IC+"/><path d='M12 20l14 2' stroke='#000080' stroke-width='3'/><path d='M26 13l17-4M26 19l16 7' stroke='#666' stroke-width='5' stroke-linecap='round'/>" },
+  {n:"Tang Potong (Diagonal Cutter)",s:"Alat tukang · tang",
+   d:"Memotong kawat, kabel, dan kaki komponen; jangan untuk kawat baja keras di luar kapasitasnya.",
+   i:"<polygon points='7,11 23,16 8,20' "+IC+"/><circle cx='24' cy='16' r='3.5' fill='#f5c542' stroke='#000080' stroke-width='2'/><path d='M26 14l16-7M26 18l16 8' stroke='#1d7a1d' stroke-width='5' stroke-linecap='round'/>" },
+  {n:"Tang Lancip (Needle-Nose Pliers)",s:"Alat tukang · tang",
+   d:"Menjangkau ruang sempit, membengkokkan kawat, memegang komponen kecil dan ring pengunci.",
+   i:"<polygon points='5,15 25,16 5,19' "+IC+"/><circle cx='26' cy='17' r='3.5' fill='#f5c542' stroke='#000080' stroke-width='2'/><path d='M28 15l15-6M28 19l15 7' stroke='#000080' stroke-width='5' stroke-linecap='round'/>" },
+  {n:"Clamp / Klem (G-Clamp)",s:"Alat tukang · jepit",
+   d:"Menjepit benda kerja ke meja/plat saat dibor, dilas, atau dilem; beri bantalan agar permukaan tidak rusak.",
+   i:"<path d='M34 5H16a6 6 0 0 0-6 6v14a6 6 0 0 0 6 6h18v-8H19V13h15z' "+IC+"/><rect x='30' y='19' width='5' height='12' fill='#666' stroke='#000080' stroke-width='1.6'/><path d='M25 31h15' stroke='#000080' stroke-width='3'/>" },
+  {n:"Ragum / Catok (Bench Vise)",s:"Alat tukang · jepit",
+   d:"Menjepit benda kerja kokoh di meja bengkel untuk dikikir, dibor, dipotong, dan di-tap.",
+   i:"<rect x='8' y='10' width='9' height='16' "+IC+"/><rect x='24' y='10' width='9' height='16' "+IC+"/><rect x='8' y='26' width='32' height='5' fill='#666' stroke='#000080' stroke-width='2'/><path d='M33 18h11M40 13v10' stroke='#000080' stroke-width='3'/>" },
+  {n:"Rivet Gun (Tang Rivet)",s:"Alat tukang · sambung",
+   d:"Memasang rivet pop/blind untuk menyambung plat tipis dari satu sisi; mata rivet sesuai diameter lubang.",
+   i:"<polygon points='10,8 26,14 12,20' "+IC+"/><rect x='4' y='11' width='8' height='6' fill='#666' stroke='#000080' stroke-width='2'/><path d='M24 15l18-6M22 19l18 8' stroke='#a40000' stroke-width='5' stroke-linecap='round'/>" },
+  {n:"Puller / Tracker (Bearing Puller)",s:"Alat tukang · tarik",
+   d:"Menarik bearing, puli, dan roda gigi dari poros secara lurus tanpa memukul; kaki 2/3 jaw, sekrup tengah menekan ujung poros.",
+   i:"<path d='M14 6v18M34 6v18' stroke='#000080' stroke-width='5'/><path d='M14 24h7M34 24h-7' stroke='#000080' stroke-width='5'/><rect x='12' y='4' width='24' height='6' "+IC+"/><rect x='22' y='4' width='4' height='20' fill='#666' stroke='#000080'/>" }
+ ]},
+ {g:"Ukur & Tandai (Measuring)",items:[
+  {n:"Meteran (Tape Measure)",s:"Alat tukang · ukur",
+   d:"Mengukur panjang/jarak; kait ujungnya longgar ±1 mm untuk ukur dalam/luar. Baca dari sisi yang sama agar konsisten.",
+   i:"<rect x='7' y='9' width='22' height='20' rx='5' fill='#f5c542' stroke='#000080' stroke-width='2'/><circle cx='18' cy='19' r='6' "+ICW+"/><rect x='29' y='15' width='15' height='6' "+IC+"/><path d='M33 15v4M38 15v4' stroke='#000080' stroke-width='1.4'/>" },
+  {n:"Waterpas (Spirit Level)",s:"Alat tukang · ukur",
+   d:"Memeriksa kerataan horizontal/vertikal dari gelembung di tabung; untuk memasang rangka, pipa, dan mesin.",
+   i:"<rect x='5' y='13' width='38' height='10' rx='2' fill='#f5c542' stroke='#000080' stroke-width='2'/><rect x='18' y='15' width='12' height='6' rx='3' fill='#bfe3ff' stroke='#000080'/><circle cx='24' cy='18' r='2.4' fill='#fff' stroke='#000080'/>" },
+  {n:"Siku (Try Square)",s:"Alat tukang · ukur / tandai",
+   d:"Menandai dan memeriksa sudut 90° pada kayu/plat; siku kombinasi juga bisa 45° dan mengukur kedalaman.",
+   i:"<rect x='10' y='5' width='8' height='26' fill='#c98f4e' stroke='#000080' stroke-width='2'/><rect x='18' y='5' width='25' height='6' "+IC+"/><path d='M24 5v4M30 5v4M36 5v4' stroke='#000080' stroke-width='1.3'/>" },
+  {n:"Feeler Gauge (Fuller)",s:"Alat tukang · ukur celah",
+   d:"Bilah-bilah tipis berukuran 0,05–1 mm untuk mengukur celah: klep mesin, gap busi, kerataan flange.",
+   i:"<path d='M12 30L34 8M17 31L38 11M22 32l17-18' stroke='#666' stroke-width='3'/><circle cx='12' cy='30' r='5' "+IC+"/>" },
+  {n:"Jangka Sorong (Caliper)",s:"Alat tukang · ukur presisi",
+   d:"Mengukur luar, dalam, dan kedalaman sampai 0,02–0,05 mm (analog) / 0,01 mm (digital). Nol-kan dan bersihkan rahang sebelum mengukur.",
+   i:"<rect x='6' y='15' width='37' height='6' "+IC+"/><path d='M10 15V7h6v8M22 15V9h6v6' "+IC+"/><rect x='20' y='21' width='12' height='8' fill='#f5c542' stroke='#000080' stroke-width='2'/>" },
+  {n:"Mikrometer (Micrometer)",s:"Alat tukang · ukur presisi",
+   d:"Mengukur diameter/tebal sampai 0,01 mm (digital 0,001 mm) — lebih presisi dari jangka sorong; putar ratchet stop sampai klik.",
+   i:"<path d='M14 6a14 14 0 1 0 8 24' fill='none' stroke='#000080' stroke-width='6'/><rect x='20' y='12' width='16' height='8' "+IC+"/><rect x='36' y='11' width='7' height='10' fill='#666' stroke='#000080' stroke-width='2'/>" }
+ ]},
+ {g:"Listrik & Las (Electrical & Welding)",items:[
+  {n:"Multimeter (AVO Meter)",s:"Alat tukang · listrik",
+   d:"Mengukur tegangan, arus, hambatan, dan kontinuitas. Pilih rentang di atas nilai dugaan, jangan ukur ohm pada rangkaian bertegangan.",
+   i:"<rect x='15' y='4' width='19' height='29' rx='3' fill='#f5c542' stroke='#000080' stroke-width='2'/><rect x='18' y='7' width='13' height='7' fill='#e8f5d8' stroke='#000080'/><circle cx='24' cy='22' r='6' "+ICW+"/><path d='M24 22l4-4' stroke='#a40000' stroke-width='2'/>" },
+  {n:"Mesin Las (Welding Machine)",s:"Alat tukang · las",
+   d:"Menyambung logam dengan busur listrik (SMAW/stik, MIG, TIG). Wajib helm las, sarung tangan kulit, dan area bebas bahan mudah terbakar.",
+   i:"<rect x='8' y='12' width='24' height='18' rx='2' fill='#a40000' stroke='#000080' stroke-width='2'/><circle cx='16' cy='21' r='4' "+ICW+"/><path d='M32 16l9-6M41 10l3 5M41 10l-5 2' stroke='#f5c542' stroke-width='2.4'/>" }
+ ]}
+];
 function boltTypeShow(group,item,btn){
- document.querySelectorAll("#bt-bolts button,#bt-nuts button,#bt-washers button").forEach(function(b){
+ document.querySelectorAll("#bt-bolts button,#bt-nuts button,#bt-washers button,#bt-wrenches button,#bt-tools button").forEach(function(b){
   b.setAttribute("aria-pressed","false");});
  if(btn)btn.setAttribute("aria-pressed","true");
  $("bt-type-svg").innerHTML=item.i;
@@ -1729,10 +1968,32 @@ function boltGallery(elId,group,items){
 boltGallery("bt-bolts","Bolt / Baut",BOLT_TYPES);
 boltGallery("bt-nuts","Nut / Mur",NUT_TYPES);
 boltGallery("bt-washers","Washer / Ring",WASHER_TYPES);
+boltGallery("bt-wrenches","Jenis Kunci",WRENCH_TYPES);
+(function initTools(){
+ var host=$("bt-tools"),html="";
+ TOOL_GROUPS.forEach(function(gr,i){
+  html+="<p class='tool-group'>"+gr.g+"</p>"+
+   "<div class='shape-picker tool-gallery' id='bt-tools-"+i+"' role='group' aria-label='Alat tukang: "+gr.g+"'></div>";
+ });
+ host.innerHTML=html;
+ TOOL_GROUPS.forEach(function(gr,i){boltGallery("bt-tools-"+i,"Alat Tukang",gr.items);});
+})();
+$("bt-tool-search").addEventListener("input",function(){
+ var q=this.value.trim().toLowerCase();
+ document.querySelectorAll("#bt-wrenches button,#bt-tools button").forEach(function(b){
+  b.hidden=!!q&&b.textContent.toLowerCase().indexOf(q)===-1;});
+ document.querySelectorAll("#bt-tools .tool-group").forEach(function(label){
+  var picker=label.nextElementSibling,any=false;
+  picker.querySelectorAll("button").forEach(function(b){if(!b.hidden)any=true;});
+  label.hidden=!any;picker.hidden=!any;
+ });
+});
 boltTypeShow("Bolt / Baut",BOLT_TYPES[0],document.querySelector("#bt-bolts button"));
 $("bt-go").addEventListener("click",boltCalc);
 ["bt-size","bt-class","bt-cond"].forEach(function(id){
  $(id).addEventListener("change",boltCalc);});
+["bt-custom-d","bt-custom-pitch"].forEach(function(id){
+ $(id).addEventListener("input",boltCalc);});
 boltCalc();
 
 /* ---------- 10. GABUT'ers BUAT CV, INGFOKAN LOKER ---------- */
