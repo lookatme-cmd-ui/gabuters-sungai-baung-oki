@@ -142,6 +142,33 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand);b
   padding:12px 20px;border-radius:999px;font-weight:600;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
 @media(min-width:981px){.toast{bottom:28px}}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* wozber-style additions */
+.cat-row{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 16px}
+.cat-btn{min-height:42px;padding:9px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:.92rem}
+.cat-btn[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.ats-score{font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:999px;background:#e7f4ec;color:#14663f}
+.ats-score.mid{background:#fdf0d8;color:#8a5a00}.ats-score.low{background:#fde7e0;color:#9c3a1e}
+@media(prefers-color-scheme:dark){.ats-score{background:#173a28;color:#7fd6a8}.ats-score.mid{background:#3d2c10;color:#f5c26b}.ats-score.low{background:#402015;color:#f0a58c}}
+.guide{margin:0 0 14px;border:1.5px solid var(--brand-soft);background:var(--brand-soft);border-radius:12px;padding:10px 14px}
+.guide summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--brand-d);min-height:28px}
+.guide ul{margin:8px 0 4px;padding-left:20px;line-height:1.65;font-size:.89rem}
+.guide .ex{background:var(--card);border-radius:9px;padding:8px 12px;margin:7px 0;font-size:.88rem;line-height:1.55}
+.meter-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.meter-pct{font-size:2.1rem;font-weight:800;color:var(--brand-d);line-height:1}
+.meter-bar{flex:1;min-width:160px;height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.meter-fill{height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--brand));border-radius:999px;transition:width .35s}
+.check-list{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;font-size:.9rem}
+@media(max-width:560px){.check-list{grid-template-columns:1fr}}
+.check-list li{display:flex;gap:8px;align-items:flex-start;line-height:1.45}
+.check-list .ok{color:var(--brand-d);font-weight:800}.check-list .no{color:var(--muted)}
+.scan-score{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:14px 0}
+.kw-chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 14px}
+.kw{font-size:.83rem;font-weight:600;padding:5px 11px;border-radius:999px}
+.kw.hit{background:#e7f4ec;color:#14663f}.kw.miss{background:#fde7e0;color:#9c3a1e}
+@media(prefers-color-scheme:dark){.kw.hit{background:#173a28;color:#7fd6a8}.kw.miss{background:#402015;color:#f0a58c}}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.two-col{grid-template-columns:minmax(0,1fr)}}
 footer{padding:10px 0 34px;color:var(--muted);font-size:.9rem;line-height:1.7}
 footer a{font-weight:600}
 </style>
@@ -167,7 +194,15 @@ footer a{font-weight:600}
   <section class="block" id="template">
     <h2 class="sec">1. Pilih template favoritmu 🎨</h2>
     <p class="sec-sub">Template <b>ATS</b> satu kolom dengan heading standar dan tanpa foto, aman dibaca sistem rekrutmen perusahaan. Template <b>kreatif</b> berfoto cocok buat kirim langsung ke HRD, WhatsApp, atau dicetak.</p>
+    <div class="cat-row" id="cat-row" role="group" aria-label="Kategori template">
+      <button type="button" class="cat-btn" data-cat="Semua" aria-pressed="true">Semua</button>
+      <button type="button" class="cat-btn" data-cat="Profesional" aria-pressed="false">Profesional</button>
+      <button type="button" class="cat-btn" data-cat="Modern" aria-pressed="false">Modern</button>
+      <button type="button" class="cat-btn" data-cat="Kreatif" aria-pressed="false">Kreatif</button>
+      <button type="button" class="cat-btn" data-cat="ATS" aria-pressed="false">ATS</button>
+    </div>
     <div class="tpl-grid" id="tpl-grid" role="group" aria-label="Pilihan template CV"></div>
+    <p class="note">🔁 <b>Ganti template kapan pun, datamu tidak hilang.</b> Isi form dan foto tetap sama — yang berubah hanya tampilannya. Label <b>Skor ATS</b> menunjukkan seberapa mudah template dibaca sistem rekrutmen: makin tinggi, makin aman buat lamar online.</p>
   </section>
 
   <section class="block">
@@ -175,9 +210,22 @@ footer a{font-weight:600}
     <p class="sec-sub">Data awal di bawah adalah <b>contoh fiktif</b> — ganti dengan datamu sendiri. Bagian yang kosong otomatis tidak ditampilkan di CV, jadi isi seperlunya saja.</p>
     <div class="layout">
       <div id="form-col">
+        <div class="card" aria-label="Kelengkapan CV">
+          <h3><span class="ic">📊</span>Kelengkapan CV kamu</h3>
+          <p class="hint">Makin lengkap, makin meyakinkan di mata perekrut. Kejar sampai 100% ya!</p>
+          <div class="meter-top"><span class="meter-pct" id="meter-pct">0%</span>
+            <div class="meter-bar"><div class="meter-fill" id="meter-fill"></div></div></div>
+          <ul class="check-list" id="check-list"></ul>
+        </div>
         <div class="card">
           <h3><span class="ic">👤</span>Data diri &amp; kontak</h3>
           <p class="hint">Nama dan kontak ini yang pertama dilihat perekrut, pastikan nomor HP aktif ya.</p>
+          <details class="guide"><summary>💡 Panduan &amp; contoh — Data diri</summary><ul>
+            <li><b>Langkah 1:</b> tulis nama sesuai KTP/ijazah, tanpa gelar berlebihan.</li>
+            <li><b>Langkah 2:</b> jabatan target harus spesifik, sama seperti judul loker yang kamu incar.</li>
+            <li><b>Langkah 3:</b> pakai email profesional (nama asli), bukan nama alay.</li>
+            <li><b>Ringkasan:</b> 2–4 kalimat = pengalaman + keahlian andalan + target. Sertakan angka bila bisa.</li></ul>
+            <div class="ex">✅ Contoh ringkasan: “Admin gudang berpengalaman 3 tahun, mengelola 500+ SKU dan menurunkan selisih stok dari 4% menjadi 0,5% dalam 6 bulan.”</div></details>
           <div class="grid2">
             <div class="field"><label for="f-nama">Nama lengkap</label><input type="text" id="f-nama" autocomplete="name"></div>
             <div class="field"><label for="f-jabatan">Jabatan / posisi target</label><input type="text" id="f-jabatan"></div>
@@ -193,6 +241,10 @@ footer a{font-weight:600}
         <div class="card">
           <h3><span class="ic">📸</span>Foto profil</h3>
           <p class="hint" id="photo-hint">Foto tampil di template kreatif. Geser foto untuk mengatur posisi, pakai slider untuk zoom.</p>
+          <details class="guide"><summary>💡 Panduan foto yang bagus</summary><ul>
+            <li>Wajah jelas, latar polos/terang, senyum natural, pakaian rapi sesuai industri target.</li>
+            <li>Hindari foto grup yang di-crop, filter berlebihan, dan kacamata hitam.</li>
+            <li>Untuk template ATS foto memang tidak ditampilkan — itu standar, bukan error.</li></ul></details>
           <div class="photo-row">
             <div class="crop-box" id="crop-box">
               <div class="crop-empty" id="crop-empty"><span style="font-size:2rem">🖼️</span>Belum ada foto.<br>Klik “Unggah foto” di samping.</div>
@@ -213,6 +265,14 @@ footer a{font-weight:600}
         <div class="card">
           <h3><span class="ic">💼</span>Pengalaman kerja</h3>
           <p class="hint">Tulis pencapaianmu per baris di kolom deskripsi — tiap baris jadi satu poin. Yang terbaru taruh paling atas.</p>
+          <details class="guide"><summary>💡 Panduan &amp; contoh kalimat pencapaian berangka</summary><ul>
+            <li><b>Rumusnya:</b> Kata kerja aksi + apa yang dikerjakan + hasil terukur (angka/%/waktu).</li>
+            <li>3–5 poin per pekerjaan, yang paling relevan dengan loker taruh paling atas.</li>
+            <li>Hindari “bertanggung jawab atas…” — ganti dengan hasil nyata.</li></ul>
+            <div class="ex">✅ “Menurunkan downtime mesin 25% lewat jadwal inspeksi mingguan”</div>
+            <div class="ex">✅ “Melayani 80+ pelanggan per hari dengan rating kepuasan 4,9/5”</div>
+            <div class="ex">✅ “Menghemat biaya operasional Rp12 juta/tahun dengan negosiasi ulang vendor”</div>
+            <div class="ex">❌ “Bertanggung jawab atas mesin dan pekerjaan lain-lain”</div></details>
           <div id="exp-list"></div>
           <button type="button" class="btn add" id="exp-add">＋ Tambah pengalaman</button>
         </div>
@@ -220,6 +280,11 @@ footer a{font-weight:600}
         <div class="card">
           <h3><span class="ic">🎓</span>Pendidikan</h3>
           <p class="hint">Sekolah/kampus terakhir biasanya cukup, kecuali ada yang relevan dengan posisi target.</p>
+          <details class="guide"><summary>💡 Panduan pendidikan</summary><ul>
+            <li>Fresh graduate: tonjolkan IPK (bila ≥3,0), skripsi/proyek relevan, dan organisasi.</li>
+            <li>Sudah berpengalaman: cukup pendidikan terakhir, tanpa perlu SD/SMP.</li>
+            <li>Kursus singkat yang relevan masukkan ke Sertifikasi, bukan di sini.</li></ul>
+            <div class="ex">✅ “Lulus cumlaude IPK 3,72 — skripsi tentang otomasi panel kontrol berbasis PLC.”</div></details>
           <div id="edu-list"></div>
           <button type="button" class="btn add" id="edu-add">＋ Tambah pendidikan</button>
         </div>
@@ -227,6 +292,11 @@ footer a{font-weight:600}
         <div class="card">
           <h3><span class="ic">⭐</span>Skill, sertifikasi &amp; bahasa</h3>
           <p class="hint">Skill pisahkan dengan koma. Sertifikasi dan bahasa tulis satu per baris.</p>
+          <details class="guide"><summary>💡 Panduan skill yang lolos ATS</summary><ul>
+            <li>Ambil kata kunci persis dari deskripsi loker (mis. “Microsoft Excel”, bukan cuma “komputer”).</li>
+            <li>6–12 skill paling relevan lebih baik daripada daftar panjang yang generik.</li>
+            <li>Sebut level bahasa secara jujur: dasar / menengah / aktif / native.</li></ul>
+            <div class="ex">✅ “PLC Siemens, HMI, preventive maintenance, K3, Microsoft Excel (pivot &amp; VLOOKUP)”</div></details>
           <div class="field"><label for="f-skill">Skill / keahlian</label>
             <textarea id="f-skill" placeholder="Contoh: Microsoft Excel, Las SMAW, Bahasa Inggris aktif"></textarea></div>
           <div class="grid2">
@@ -263,6 +333,55 @@ footer a{font-weight:600}
       </div>
     </div>
   </section>
+
+  <section class="block" id="ats-scanner">
+    <h2 class="sec">4. Cek skor ATS terhadap loker 🎯</h2>
+    <p class="sec-sub">Tempel deskripsi loker yang kamu incar, lalu kami cocokkan kata kuncinya dengan isi CV-mu — langsung di browser, tidak dikirim ke mana pun.</p>
+    <div class="card">
+      <div class="field"><label for="job-desc">Deskripsi loker / kualifikasi yang diminta</label>
+        <textarea id="job-desc" style="min-height:150px" placeholder="Tempel teks loker di sini… contoh: Dibutuhkan Teknisi Maintenance, menguasai PLC, preventive maintenance, K3, bersedia kerja shift…"></textarea></div>
+      <button type="button" class="btn primary" id="scan-btn">🔍 Scan kata kunci</button>
+      <div id="scan-result" hidden>
+        <div class="scan-score"><span class="meter-pct" id="scan-pct">0%</span>
+          <div class="meter-bar"><div class="meter-fill" id="scan-fill"></div></div>
+          <span id="scan-verdict" style="font-weight:700"></span></div>
+        <b>✅ Kata kunci yang sudah ada di CV-mu</b>
+        <div class="kw-chips" id="kw-hit"></div>
+        <b>⚠️ Kata kunci loker yang belum ada di CV-mu</b>
+        <div class="kw-chips" id="kw-miss"></div>
+        <p class="note" id="scan-tip"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="surat-lamaran" style="padding-bottom:40px">
+    <h2 class="sec">5. Surat lamaran otomatis ✉️</h2>
+    <p class="sec-sub">Dibuat dari data CV-mu di atas. Isi perusahaan dan posisi tujuan, buat suratnya, edit seperlunya, lalu download.</p>
+    <div class="two-col">
+      <div class="card">
+        <h3><span class="ic">🏢</span>Tujuan lamaran</h3>
+        <p class="hint">Nama, kontak, ringkasan, pengalaman terakhir, dan skill teratas diambil otomatis dari CV-mu.</p>
+        <div class="field"><label for="cl-perusahaan">Nama perusahaan</label><input type="text" id="cl-perusahaan" placeholder="Contoh: PT Sinar Abadi"></div>
+        <div class="field"><label for="cl-posisi">Posisi yang dilamar</label><input type="text" id="cl-posisi" placeholder="Kosongkan = pakai jabatan target di CV"></div>
+        <div class="grid2">
+          <div class="field"><label for="cl-penerima">Ditujukan ke <span class="opt">(opsional)</span></label><input type="text" id="cl-penerima" placeholder="Contoh: Bapak Andi, HRD Manager"></div>
+          <div class="field"><label for="cl-nada">Nada surat</label>
+            <select id="cl-nada"><option value="formal">Formal</option><option value="antusias">Antusias</option><option value="santai">Santai profesional</option></select></div>
+        </div>
+        <button type="button" class="btn primary" id="cl-make">✨ Buat surat lamaran</button>
+      </div>
+      <div class="card">
+        <h3><span class="ic">📝</span>Hasil surat <span style="font-size:.85rem;color:var(--muted);font-weight:600">(boleh diedit)</span></h3>
+        <p class="hint">Periksa lagi nama perusahaan dan posisinya sebelum dikirim ya.</p>
+        <textarea id="cl-text" style="min-height:340px" placeholder="Klik “Buat surat lamaran” dan suratmu muncul di sini…"></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="cl-pdf">⬇️ PDF</button>
+          <button type="button" class="btn" id="cl-doc">⬇️ DOC</button>
+          <button type="button" class="btn" id="cl-copy">📋 Salin teks</button>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="wrap">
@@ -284,16 +403,17 @@ const lines=s=>String(s||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
 const skillsOf=s=>String(s||"").split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);
 
 const TEMPLATES=[
- {id:"ats-klasik",name:"ATS Klasik",kind:"ats",desc:"Serif rapi ala dokumen resmi. Aman untuk semua portal.",accent:"#333333",font:"Georgia,'Times New Roman',serif",thumb:"ats"},
- {id:"ats-modern",name:"ATS Modern",kind:"ats",desc:"Sans bersih, heading biru. Segar tapi tetap lolos ATS.",accent:"#1d5fa8",thumb:"ats"},
- {id:"ats-minimal",name:"ATS Minimal",kind:"ats",desc:"Super ringkas dan lega. Fokus murni ke isi.",accent:"#6b7a72",thumb:"ats"},
- {id:"ats-profesional",name:"ATS Profesional",kind:"ats",desc:"Navy tegas, garis pembatas kuat. Kesan senior.",accent:"#16283f",thumb:"ats"},
- {id:"sidebar-biru",name:"Sidebar Biru",kind:"kreatif",desc:"Foto + kontak di sidebar navy. Favorit sejuta umat.",accent:"#1d4e7e",thumb:"side-l"},
- {id:"elegan-emas",name:"Elegan Emas",kind:"kreatif",desc:"Serif mewah aksen emas, foto bulat di tengah.",accent:"#b8860b",thumb:"emas"},
- {id:"kreatif-hijau",name:"Kreatif Hijau",kind:"kreatif",desc:"Sidebar hijau segar di kanan. Beda dari yang lain.",accent:"#0e7c66",thumb:"side-r"},
- {id:"bold-oranye",name:"Bold Oranye",kind:"kreatif",desc:"Header oranye berani, nama besar. Langsung nempel.",accent:"#e85d1f",thumb:"band"}
+ {id:"ats-klasik",cats:["ATS","Profesional"],atsScore:98,name:"ATS Klasik",kind:"ats",desc:"Serif rapi ala dokumen resmi. Aman untuk semua portal.",accent:"#333333",font:"Georgia,'Times New Roman',serif",thumb:"ats"},
+ {id:"ats-modern",cats:["ATS","Modern"],atsScore:96,name:"ATS Modern",kind:"ats",desc:"Sans bersih, heading biru. Segar tapi tetap lolos ATS.",accent:"#1d5fa8",thumb:"ats"},
+ {id:"ats-minimal",cats:["ATS","Modern"],atsScore:99,name:"ATS Minimal",kind:"ats",desc:"Super ringkas dan lega. Fokus murni ke isi.",accent:"#6b7a72",thumb:"ats"},
+ {id:"ats-profesional",cats:["ATS","Profesional"],atsScore:97,name:"ATS Profesional",kind:"ats",desc:"Navy tegas, garis pembatas kuat. Kesan senior.",accent:"#16283f",thumb:"ats"},
+ {id:"sidebar-biru",cats:["Profesional","Modern"],atsScore:72,name:"Sidebar Biru",kind:"kreatif",desc:"Foto + kontak di sidebar navy. Favorit sejuta umat.",accent:"#1d4e7e",thumb:"side-l"},
+ {id:"elegan-emas",cats:["Kreatif","Profesional"],atsScore:58,name:"Elegan Emas",kind:"kreatif",desc:"Serif mewah aksen emas, foto bulat di tengah.",accent:"#b8860b",thumb:"emas"},
+ {id:"kreatif-hijau",cats:["Kreatif","Modern"],atsScore:70,name:"Kreatif Hijau",kind:"kreatif",desc:"Sidebar hijau segar di kanan. Beda dari yang lain.",accent:"#0e7c66",thumb:"side-r"},
+ {id:"bold-oranye",cats:["Kreatif","Modern"],atsScore:62,name:"Bold Oranye",kind:"kreatif",desc:"Header oranye berani, nama besar. Langsung nempel.",accent:"#e85d1f",thumb:"band"}
 ];
 let currentTpl="sidebar-biru";
+let currentCat="Semua";
 let photoData=""; // cropped dataURL
 
 const EXAMPLE={
@@ -326,10 +446,11 @@ function thumbHTML(t){
   return '<div class="head-band" style="background:'+t.accent+'"><div class="photo-dot"></div><div><div class="bar"></div><div class="bar short"></div></div></div><div class="pad">'+bars+'</div>';
 }
 function renderGallery(){
-  $("tpl-grid").innerHTML=TEMPLATES.map(t=>
+  $("tpl-grid").innerHTML=TEMPLATES.filter(t=>currentCat==="Semua"||t.cats.includes(currentCat)).map(t=>
     '<button type="button" class="tpl-card" data-tpl="'+t.id+'" aria-pressed="'+(t.id===currentTpl)+'">'+
     '<div class="thumb" aria-hidden="true">'+thumbHTML(t)+'</div>'+
-    '<span class="tpl-name">'+esc(t.name)+' <span class="badge '+t.kind+'">'+(t.kind==="ats"?"ATS":"KREATIF")+'</span></span>'+
+    '<span class="tpl-name">'+esc(t.name)+' <span class="badge '+t.kind+'">'+(t.kind==="ats"?"ATS":"KREATIF")+'</span> <span class="ats-score '+(t.atsScore>=90?"":t.atsScore>=65?"mid":"low")+'">Skor ATS '+t.atsScore+'</span></span>'+
+    '<span class="tpl-desc" style="display:block">'+esc(t.cats.join(" · "))+'</span>'+
     '<span class="tpl-desc" style="display:block">'+esc(t.desc)+'</span></button>').join("");
   document.querySelectorAll(".tpl-card").forEach(b=>b.addEventListener("click",()=>{
     currentTpl=b.dataset.tpl;renderGallery();renderPreview();
@@ -337,6 +458,11 @@ function renderGallery(){
   }));
 }
 
+document.querySelectorAll(".cat-btn").forEach(b=>b.addEventListener("click",()=>{
+  currentCat=b.dataset.cat;
+  document.querySelectorAll(".cat-btn").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  renderGallery();
+}));
 /* ---------- dynamic form items ---------- */
 function expBox(e){
   const d=document.createElement("div");d.className="item-box exp-item";
@@ -502,6 +628,7 @@ function renderPreview(){
     ? "Template ATS tidak menampilkan foto (memang begitu standarnya). Foto tetap tersimpan kalau kamu pindah ke template kreatif."
     : "Foto tampil di template kreatif. Geser foto untuk mengatur posisi, pakai slider untuk zoom.";
   fitPaper();
+  if(typeof updateMeter==="function")updateMeter();
 }
 function fitPaper(){
   const wrap=$("paper-scale"),paper=$("paper");
@@ -743,6 +870,128 @@ function downloadPDF(){
 }
 $("dl-pdf").addEventListener("click",downloadPDF);
 $("dl-pdf-mobile").addEventListener("click",downloadPDF);
+
+
+/* ---------- meter kelengkapan ---------- */
+function cvText(d){
+  return [d.nama,d.jabatan,d.hp,d.email,d.kota,d.link,d.ringkasan,d.skill,d.sertifikasi,d.bahasa,
+    ...d.pengalaman.flatMap(e=>[e.posisi,e.perusahaan,e.periode,e.deskripsi]),
+    ...d.pendidikan.flatMap(e=>[e.institusi,e.jurusan,e.periode,e.keterangan])].join(" ");
+}
+function updateMeter(){
+  const d=getData(),t=TEMPLATES.find(x=>x.id===currentTpl);
+  const expOk=d.pengalaman.some(e=>e.posisi&&lines(e.deskripsi).length>=2);
+  const angkaOk=d.pengalaman.some(e=>/\d/.test(e.deskripsi||""));
+  const checks=[
+    ["Nama lengkap terisi",!!d.nama],
+    ["Jabatan / posisi target jelas",!!d.jabatan],
+    ["Kontak aktif (HP + email)",!!(d.hp&&d.email)],
+    ["Kota domisili terisi",!!d.kota],
+    ["Ringkasan 2–4 kalimat",d.ringkasan.length>=80],
+    ["Pengalaman + minimal 2 poin pencapaian",expOk],
+    ["Ada pencapaian berangka (%, jumlah, Rp)",angkaOk],
+    ["Pendidikan terisi",d.pendidikan.some(e=>e.institusi)],
+    ["Skill minimal 4 keahlian",skillsOf(d.skill).length>=4],
+    ["Sertifikasi atau bahasa terisi",!!(lines(d.sertifikasi).length||lines(d.bahasa).length)],
+    [t.kind==="ats"?"Template ATS dipilih (aman lamar online)":"Foto profil terpasang",t.kind==="ats"?true:!!photoData]
+  ];
+  const done=checks.filter(c=>c[1]).length,pct=Math.round(done/checks.length*100);
+  $("meter-pct").textContent=pct+"%";
+  $("meter-fill").style.width=pct+"%";
+  $("check-list").innerHTML=checks.map(c=>'<li><span class="'+(c[1]?"ok":"no")+'">'+(c[1]?"✓":"○")+'</span><span>'+esc(c[0])+'</span></li>').join("");
+}
+
+/* ---------- ATS scanner lokal ---------- */
+const STOP=new Set(("yang dan atau di ke dari untuk dengan pada adalah ini itu anda kami kita akan dapat memiliki mampu bersedia minimal maksimal tahun pengalaman kerja sebagai dalam juga tidak ada telah secara baik serta jika telah menjadi tentang oleh karena harus dapat " +
+"the and or of to in for with on a an is are be will have has you your we our as at by from this that it job work experience years team skills ability required requirements plus etc including strong good").split(/\s+/));
+function keywordsOf(text){
+  const freq={};
+  (String(text).toLowerCase().match(/[a-zà-ÿ][a-zà-ÿ0-9+#.\-]{1,}/g)||[]).forEach(w=>{
+    w=w.replace(/^[.\-]+|[.\-]+$/g,"");
+    if(w.length<3||STOP.has(w)||/^\d+$/.test(w))return;
+    freq[w]=(freq[w]||0)+1;
+  });
+  return Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,36).map(e=>e[0]);
+}
+$("scan-btn").addEventListener("click",()=>{
+  const job=$("job-desc").value.trim();
+  if(job.length<40){toast("Tempel deskripsi lokernya dulu ya, minimal beberapa kalimat 🎯");return;}
+  const kws=keywordsOf(job),cv=cvText(getData()).toLowerCase();
+  const hit=kws.filter(k=>cv.includes(k)),miss=kws.filter(k=>!cv.includes(k));
+  const pct=kws.length?Math.round(hit.length/kws.length*100):0;
+  const t=TEMPLATES.find(x=>x.id===currentTpl);
+  $("scan-result").hidden=false;
+  $("scan-pct").textContent=pct+"%";
+  $("scan-fill").style.width=pct+"%";
+  $("scan-verdict").textContent=pct>=75?"🔥 Cocok banget, gas lamar!":pct>=50?"👍 Lumayan cocok, poles sedikit lagi":"💪 Masih jauh — tambahkan kata kunci yang hilang (yang memang kamu kuasai)";
+  $("kw-hit").innerHTML=hit.length?hit.map(k=>'<span class="kw hit">'+esc(k)+'</span>').join(""):'<span class="note">Belum ada yang cocok.</span>';
+  $("kw-miss").innerHTML=miss.length?miss.map(k=>'<span class="kw miss">'+esc(k)+'</span>').join(""):'<span class="note">Semua kata kunci utama sudah ada 🎉</span>';
+  $("scan-tip").innerHTML="💡 Sisipkan kata kunci yang hilang ke bagian <b>Skill</b>, <b>Ringkasan</b>, atau poin <b>Pengalaman</b> — hanya yang benar-benar kamu kuasai, jangan mengarang. Template kamu saat ini: <b>"+esc(t.name)+"</b> (Skor ATS "+t.atsScore+")"+(t.kind==="ats"?", sudah aman buat lamar online.":", pertimbangkan template ATS bila lamar lewat portal kerja.");
+  $("scan-result").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+
+/* ---------- surat lamaran ---------- */
+function makeCoverLetter(){
+  const d=getData();
+  const perusahaan=$("cl-perusahaan").value.trim()||"[Nama Perusahaan]";
+  const posisi=$("cl-posisi").value.trim()||d.jabatan||"[Posisi]";
+  const penerima=$("cl-penerima").value.trim();
+  const nada=$("cl-nada").value;
+  const kota=(d.kota||"").split(",")[0].trim();
+  const tgl=new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+  const exp=d.pengalaman.find(e=>e.posisi);
+  const topSkills=skillsOf(d.skill).slice(0,4).join(", ");
+  const pembuka={
+    formal:"Dengan hormat,\n\nBerdasarkan informasi lowongan yang saya terima, saya bermaksud melamar posisi "+posisi+" di "+perusahaan+".",
+    antusias:"Dengan hormat,\n\nSaya sangat antusias mengajukan lamaran untuk posisi "+posisi+" di "+perusahaan+" — posisi ini sangat sejalan dengan pengalaman dan minat saya.",
+    santai:"Dengan hormat,\n\nPerkenalkan, saya "+(d.nama||"[Nama]")+". Saya ingin melamar posisi "+posisi+" di "+perusahaan+"."
+  }[nada];
+  const isi=[];
+  if(d.ringkasan)isi.push(d.ringkasan);
+  if(exp)isi.push("Pada posisi terakhir sebagai "+exp.posisi+(exp.perusahaan?" di "+exp.perusahaan:"")+(exp.periode?" ("+exp.periode+")":"")+", saya terbiasa bekerja dengan target dan tanggung jawab yang jelas."+(lines(exp.deskripsi)[0]?" Salah satu pencapaian saya: "+lines(exp.deskripsi)[0].replace(/\.$/,"").toLowerCase()+".":""));
+  if(topSkills)isi.push("Keahlian utama yang saya miliki antara lain "+topSkills+", yang saya yakini relevan dengan kebutuhan posisi ini.");
+  const penutup={
+    formal:"Besar harapan saya untuk dapat mengikuti tahap seleksi berikutnya dan menjelaskan kualifikasi saya lebih lanjut dalam sesi wawancara. Terima kasih atas waktu dan perhatian Bapak/Ibu.",
+    antusias:"Saya siap memulai dan berkontribusi secepatnya, dan sangat berharap mendapat kesempatan wawancara untuk membuktikan kemampuan saya. Terima kasih banyak atas pertimbangannya!",
+    santai:"Saya akan senang sekali bila diberi kesempatan wawancara untuk bercerita lebih banyak. Terima kasih sudah meluangkan waktu membaca lamaran saya."
+  }[nada];
+  const kontak=[d.hp,d.email].filter(Boolean).join(" | ");
+  return [(kota?kota+", ":"")+tgl,"",
+    "Kepada Yth.",(penerima||"HRD / Tim Rekrutmen"),perusahaan,"di tempat","",
+    pembuka,"",isi.join("\n\n"),"",penutup,"",
+    "Hormat saya,","",d.nama||"[Nama Kamu]",kontak].filter((x,i,a)=>x!==""||a[i-1]!=="").join("\n");
+}
+$("cl-make").addEventListener("click",()=>{
+  if(!$("cl-perusahaan").value.trim()){toast("Isi nama perusahaannya dulu ya 🏢");$("cl-perusahaan").focus();return;}
+  $("cl-text").value=makeCoverLetter();
+  toast("Surat lamaran jadi ✉️ Baca & edit seperlunya.");
+});
+function clEnsure(){if(!$("cl-text").value.trim())$("cl-text").value=makeCoverLetter();return $("cl-text").value;}
+$("cl-doc").addEventListener("click",()=>{
+  const d=getData(),txt=clEnsure();
+  const html='<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Surat Lamaran</title><style>@page{size:A4;margin:2.2cm}body{font-family:Calibri,Arial,sans-serif;font-size:11.5pt;line-height:1.65;color:#1c2622}</style></head><body>'+
+    txt.split(/\n+/).map(p=>'<p>'+esc(p)+'</p>').join("")+'</body></html>';
+  downloadBlob(new Blob(["\ufeff"+html],{type:"application/msword"}),"Surat-Lamaran-"+(d.nama||"Saya").replace(/\s+/g,"-")+".doc");
+  toast("Surat lamaran DOC terdownload 📝");
+});
+$("cl-pdf").addEventListener("click",()=>{
+  if(!window.jspdf){toast("Pustaka PDF belum termuat, cek koneksi lalu coba lagi.");return;}
+  const d=getData(),txt=clEnsure();
+  const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+  doc.setProperties({title:"Surat Lamaran "+(d.nama||""),author:d.nama||""});
+  const w=new Writer(doc,22,166,24);
+  if(d.nama){w.para(d.nama,{size:16,bold:true,after:0.5});
+    const kontak=[d.hp,d.email,d.kota].filter(Boolean).join("  |  ");
+    if(kontak)w.para(kontak,{size:9.5,color:"#4c5a52",after:4});}
+  txt.split(/\n/).forEach(p=>{if(p.trim()==="")w.y+=3;else w.para(p,{size:11,after:0.6});});
+  doc.save("Surat-Lamaran-"+(d.nama||"Saya").replace(/\s+/g,"-")+".pdf");
+  toast("Surat lamaran PDF terdownload ✉️");
+});
+$("cl-copy").addEventListener("click",()=>{
+  const txt=clEnsure();
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>toast("Teks surat tersalin 📋"),()=>toast("Gagal menyalin, seleksi manual ya."));
+  else{$("cl-text").select();toast("Teks terpilih, tekan Salin 📋");}
+});
 
 /* ---------- init ---------- */
 fillForm(EXAMPLE);
