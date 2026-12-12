@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>GABUT'ers NAIK GAJI (Shutdown x Punchlist)</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#101820;color:#eef3f6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:40px;border-radius:10px;border:1px solid #3a4a58;background:#1d2a36;color:#eef3f6;padding:8px 12px;font-weight:600}
+button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:#e8a317;border-color:#b97d0a;color:#241a02}
+button.good{background:#1e7d46;border-color:#145c33;color:#fff}
+button.danger{background:#8c2b2b;border-color:#6b1f1f;color:#fff}
+button.small{min-height:40px;padding:6px 10px;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:10px 12px 40px}
+header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:8px 0 4px}
+h1{font-size:clamp(22px,4.5vw,38px);margin:0;line-height:1.05;letter-spacing:.2px}
+h1 .sub{display:block;font-size:clamp(13px,2.4vw,18px);color:#f2b63c;font-weight:800;letter-spacing:1px}
+.tagline{color:#b9c8d3;margin:4px 0 0;font-size:14px;max-width:640px}
+a.gold{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:12px;background:linear-gradient(180deg,#ffd75e,#e8a317);color:#241a02;font-weight:900;text-decoration:none;border:1px solid #a87408;box-shadow:0 3px 0 #7a5505;white-space:nowrap}
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:12px 0}
+.stat{background:#18242f;border:1px solid #2b3d4d;border-radius:12px;padding:8px 10px}
+.stat .k{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#93a9ba;font-weight:700}
+.stat .v{font-size:19px;font-weight:900;margin-top:2px}
+.stat .s{font-size:12px;color:#a9bdcb}
+.bar{height:10px;background:#0b1219;border-radius:99px;overflow:hidden;border:1px solid #2b3d4d;margin-top:6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#37b268,#8ee06a);width:0%}
+.bar.warn>i{background:linear-gradient(90deg,#e8a317,#ffd75e)}
+.bar.bad>i{background:linear-gradient(90deg,#c0392b,#ff7a5c)}
+.mapcard{background:#0d151d;border:1px solid #2b3d4d;border-radius:16px;overflow:hidden}
+.maphead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:#16222d}
+.maphead b{font-size:15px}
+.speed{display:flex;gap:6px;flex-wrap:wrap}
+.speed button.on{background:#e8a317;color:#241a02;border-color:#b97d0a}
+canvas#map{display:block;width:100%;height:auto;background:#7fae5a}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:9px 12px;font-size:12.5px;color:#b9c8d3;background:#16222d}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#banner{display:none;margin:12px 0;padding:14px;border-radius:14px;background:linear-gradient(135deg,#7a5505,#e8a317);color:#241a02;font-weight:800}
+#banner.show{display:block}
+#banner .big{font-size:clamp(20px,4vw,30px);font-weight:1000}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:#101820;padding:10px 0 8px}
+.tabs button{flex:1 1 auto}
+.tabs button.on{background:#f2b63c;color:#241a02;border-color:#b97d0a}
+.panel{display:none}.panel.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:#18242f;border:1px solid #2b3d4d;border-radius:14px;padding:14px}
+.card h2,.card h3{margin:0 0 8px;font-size:17px}
+.card p{color:#b9c8d3;font-size:14px;line-height:1.45}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #243646}
+.row:last-child{border-bottom:0}
+.row .info{min-width:0}.row .name{font-weight:800}.row .desc{font-size:12.5px;color:#93a9ba}
+.ctl{display:flex;align-items:center;gap:6px;flex:none}
+.ctl .n{min-width:34px;text-align:center;font-weight:900;font-size:17px}
+.ctl button{width:40px;padding:6px 0;font-size:18px}
+.task{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #243646}
+.task:last-child{border-bottom:0}
+.task .ic{flex:none;width:38px;height:38px;border-radius:10px;background:#223443;display:flex;align-items:center;justify-content:center;font-size:19px}
+.task.done .ic{background:#1e7d46}.task.now .ic{background:#e8a317}
+.task .body{flex:1;min-width:0}.task .t{font-weight:800}.task .d{font-size:12.5px;color:#93a9ba;margin-top:2px;line-height:1.4}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;background:#223443;color:#cfe0ec;vertical-align:1px}
+.pill.a{background:#8c2b2b;color:#fff}.pill.b{background:#a86a08;color:#fff}.pill.c{background:#2b5d8c;color:#fff}
+.pill.ok{background:#1e7d46;color:#fff}
+.log{background:#0d151d;border:1px solid #2b3d4d;border-radius:14px;padding:12px 14px;max-height:240px;overflow:auto;font-size:13.5px;line-height:1.55}
+.log div{padding:3px 0;border-bottom:1px dashed #1e2e3d}.log div:last-child{border-bottom:0}
+.log .d{color:#f2b63c;font-weight:800}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.btnrow button{flex:1 1 150px}
+input[type=range]{width:100%;min-height:40px;accent-color:#e8a317}
+select{min-height:44px;border-radius:10px;background:#1d2a36;color:#eef3f6;border:1px solid #3a4a58;padding:8px;font:inherit;width:100%}
+.note{font-size:13px;color:#a9bdcb;line-height:1.5}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:700}
+.flow span{background:#223443;border:1px solid #31485e;padding:6px 9px;border-radius:99px}
+.flow em{color:#f2b63c;font-style:normal}
+footer{color:#7e96a8;font-size:13px;text-align:center;padding:22px 0 6px;line-height:1.6}
+@media(max-width:560px){.hud{grid-template-columns:repeat(2,1fr)}.stat .v{font-size:17px}header.top{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>GABUT'ers NAIK GAJI <span class="sub">SHUTDOWN × PUNCHLIST</span></h1>
+    <p class="tagline">Bangun chipping line 10 unit, tutup semua punchlist, lewati shutdown dengan selamat — capai target kontrak dan seluruh kru <b>NAIK GAJI!</b></p>
+  </div>
+  <a class="gold" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/">🏆 KEMBALI KE MENU FIGHTING</a>
+</header>
+
+<div class="hud" id="hud"></div>
+<div id="banner"></div>
+
+<section class="mapcard">
+  <div class="maphead">
+    <b>🗺️ Peta Plant — Alur Kayu</b>
+    <div class="speed" id="speed">
+      <button data-sp="0">⏸ Jeda</button><button data-sp="1" class="on">▶ 1×</button><button data-sp="3">⏩ 3×</button>
+    </div>
+  </div>
+  <canvas id="map" width="1080" height="640" aria-label="Peta chipping line: truk, log yard, 10 unit chipping, conveyor bark 4011 sampai 4016 ke bark storage, conveyor chip 3111 dan 31114 ke transfer tower lalu chip pile 4, 5, 6"></canvas>
+  <div class="legend">
+    <span><i style="background:#8a5a2b"></i>Jalur 1 · Bark (kulit kayu) 4011→4016</span>
+    <span><i style="background:#e8c15a"></i>Jalur 2 · Chip 3111→31114→Transfer Tower</span>
+    <span><i style="background:#5b8c3e"></i>Chip Pile 4 · 5 · 6</span>
+    <span id="weatherTag"></span>
+  </div>
+</section>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="konstruksi" class="on">🏗️ Konstruksi</button>
+  <button data-tab="pekerja">👷 Pekerja</button>
+  <button data-tab="material">🧱 Material</button>
+  <button data-tab="operasi">🏭 Operasi</button>
+  <button data-tab="punchlist">📋 Punchlist <span id="plBadge"></span></button>
+</nav>
+
+<section class="panel on" id="panel-konstruksi">
+  <div class="grid">
+    <div class="card">
+      <h2>🏗️ Tahapan Pembangunan</h2>
+      <p id="buildHint"></p>
+      <div id="tasks"></div>
+      <div class="btnrow">
+        <button class="primary" id="btnBuild">▶ Mulai / Lanjut Bangun</button>
+        <button id="btnOvertime">🌙 Lembur Hari Ini (Rp 6 jt)</button>
+      </div>
+      <p class="note">Material terpakai otomatis saat tahapan dimulai. Kecepatan ditentukan tukang, helper, mandor &amp; engineer — dan cuaca. Deadline konstruksi: <b>Hari 35</b>. Selesai lebih awal = bonus; terlambat = denda harian.</p>
+    </div>
+    <div>
+      <div class="card">
+        <h3>🔀 Alur Proses (sesuai layout plant)</h3>
+        <div class="flow">
+          <span>🚚 Truk Pembawa Kayu</span><em>→</em><span>🪵 Log Kayu</span><em>→</em><span>⚙️ 10 Unit Chipping Line</span>
+        </div>
+        <p class="note" style="margin-top:10px"><b>Jalur 1 — Sisa kulit kayu (bark):</b></p>
+        <div class="flow"><span>4011</span><em>→</em><span>4012</span><em>→</em><span>4013</span><em>→</em><span>4014</span><em>→</em><span>4015</span><em>→</em><span>4016</span><em>→</em><span>🟤 Bark Storage</span></div>
+        <p class="note" style="margin-top:10px"><b>Jalur 2 — Potongan kayu (chip):</b></p>
+        <div class="flow"><span>3111</span><em>→</em><span>31114 (conveyor panjang)</span><em>→</em><span>🗼 Transfer Tower</span><em>→</em><span>Chip Pile 4</span><span>Chip Pile 5</span><span>Chip Pile 6</span></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>📰 Log Proyek</h3>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="panel-pekerja">
+  <div class="grid">
+    <div class="card">
+      <h2>👷 Rekrut &amp; Atur Kru</h2>
+      <div id="crew"></div>
+      <p class="note">Gaji dibayar tiap hari. Rasio Safety ideal: 1 petugas per 12 pekerja lapangan — kurang dari itu risiko insiden naik. Manager menaikkan efisiensi semua tim; Admin menekan biaya material &amp; menaikkan harga jual.</p>
+    </div>
+    <div class="card">
+      <h2>💸 Gaji, Morale &amp; Naik Gaji</h2>
+      <div id="moraleBox"></div>
+      <div class="btnrow">
+        <button class="good" id="btnRaise">📈 Naikkan Gaji +10% (morale penuh)</button>
+        <button id="btnBonus">🎁 Bonus Kru (Rp 15 jt)</button>
+      </div>
+      <p class="note">Morale tinggi = produktivitas naik. Target kontrak tercapai = perusahaan menaikkan gaji seluruh kru <b>otomatis</b> dan morale meledak. Itulah tujuan akhir kita: <b>NAIK GAJI!</b></p>
+      <h3 style="margin-top:16px">🦺 Keselamatan</h3>
+      <div id="safetyBox"></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="panel-material">
+  <div class="grid">
+    <div class="card"><h2>🧱 Gudang Material</h2><div id="materials"></div>
+    <p class="note">Harga berubah tiap hari mengikuti pasar. Admin yang cukup memberi diskon pembelian.</p></div>
+    <div class="card"><h2>📦 Kebutuhan Tahapan Berikutnya</h2><div id="needs"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="panel-operasi">
+  <div class="grid">
+    <div class="card">
+      <h2>🏭 Operasi Chipping Line</h2>
+      <div id="opBox"></div>
+      <label class="note" for="unitsRange"><b>Unit aktif:</b> <span id="unitsVal"></span> dari 10 unit</label>
+      <input type="range" id="unitsRange" min="0" max="10" step="1" value="0">
+      <label class="note" for="pileMode"><b>Distribusi Transfer Tower:</b></label>
+      <select id="pileMode">
+        <option value="auto">Otomatis seimbang (4 · 5 · 6)</option>
+        <option value="0">Fokus Chip Pile 4</option>
+        <option value="1">Fokus Chip Pile 5</option>
+        <option value="2">Fokus Chip Pile 6</option>
+      </select>
+      <div class="btnrow">
+        <button class="primary" id="btnOperate">▶ Mulai Operasi</button>
+        <button id="btnTruck">🚚 Pesan 5 Truk Log</button>
+      </div>
+      <div class="btnrow">
+        <button class="good" id="btnSellChip">💰 Jual Semua Chip</button>
+        <button class="good" id="btnSellBark">💰 Jual Bark (Bahan Bakar)</button>
+      </div>
+      <p class="note">Tiap unit aktif mengolah ±18 ton log/hari menjadi ±14 ton chip + ±3 ton bark. Truk log datang otomatis bila stok menipis dan kas cukup (bisa dimatikan lewat tombol operasi).</p>
+    </div>
+    <div>
+      <div class="card">
+        <h2>🛑 Shutdown &amp; Maintenance</h2>
+        <div id="shutdownBox"></div>
+        <div class="btnrow">
+          <button class="danger" id="btnShutdown">🛑 Jadwalkan Shutdown (1 hari)</button>
+          <button id="btnRepair">🔧 Perbaiki Kerusakan</button>
+        </div>
+        <p class="note">Shutdown terjadwal tiap ±14 hari operasi: plant berhenti 1 hari, kondisi mesin dipulihkan, dan punchlist bisa ditutup lebih murah. Melewatkan shutdown membuat kerusakan makin sering.</p>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h2>🎯 Kontrak &amp; Upgrade</h2>
+        <div id="contractBox"></div>
+        <div class="btnrow">
+          <button id="btnUpSpeed">⚡ Upgrade Kecepatan Line</button>
+          <button id="btnUpCap">🏔️ Perluas Chip Pile &amp; Bark Storage</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="panel-punchlist">
+  <div class="grid">
+    <div class="card">
+      <h2>📋 Daftar Punchlist</h2>
+      <p>Item perbaikan/penyelesaian yang <b>harus ditutup sebelum serah terima</b>. Kategori <span class="pill a">A</span> wajib tuntas untuk operasi penuh &amp; bonus serah terima. Menutup item butuh engineer/tukang dan biaya material kecil — lebih murah saat shutdown.</p>
+      <div id="punch"></div>
+    </div>
+    <div class="card">
+      <h2>🤝 Serah Terima</h2>
+      <div id="handoverBox"></div>
+      <div class="btnrow"><button class="primary" id="btnHandover">🤝 Serah Terima Plant</button></div>
+      <p class="note">Syarat: seluruh tahapan konstruksi selesai + punchlist kategori A tertutup. Bonus serah terima makin besar bila B &amp; C juga bersih dan selesai sebelum deadline.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  GABUT'ers NAIK GAJI (Shutdown × Punchlist) — progres tersimpan otomatis di perangkat ini.<br>
+  <button class="small" id="btnReset">🔄 Mulai Proyek Baru</button>
+</footer>
+</div>
+
+<script>
+"use strict";
+var KEY="gabutersChipping.v1";
+var ROLES=[
+ {id:"manager",icon:"🧑‍💼",name:"Manager Proyek",desc:"Efisiensi semua tim +8% per orang",salary:1.20,max:3},
+ {id:"engineer",icon:"🧑‍🔧",name:"Staff Engineer",desc:"Percepat konstruksi & tutup punchlist",salary:0.80,max:6},
+ {id:"safety",icon:"🦺",name:"Staff Safety (K3)",desc:"Cegah insiden di lapangan",salary:0.60,max:6},
+ {id:"admin",icon:"🗂️",name:"Staff Admin",desc:"Diskon material, harga jual lebih baik",salary:0.45,max:4},
+ {id:"mandor",icon:"📣",name:"Mandor",desc:"Koordinasi tukang & helper",salary:0.55,max:6},
+ {id:"tukang",icon:"🔨",name:"Tukang",desc:"Tenaga utama konstruksi",salary:0.35,max:30},
+ {id:"helper",icon:"🧤",name:"Helper",desc:"Bantu tukang, angkut material",salary:0.22,max:30}
+];
+var MATS=[
+ {id:"baja",icon:"🏗️",name:"Baja Struktur",unit:"ton",base:0.90,pack:10},
+ {id:"beton",icon:"🧱",name:"Beton / Semen",unit:"ton",base:0.28,pack:20},
+ {id:"belt",icon:"🎞️",name:"Belt Conveyor",unit:"roll",base:3.20,pack:2},
+ {id:"motor",icon:"⚙️",name:"Motor & Gearbox",unit:"unit",base:4.50,pack:2}
+];
+var TASKS=[
+ {icon:"🕳️",name:"Fondasi & Pekerjaan Sipil",desc:"Galian, pondasi mesin, jalan truk & log yard.",work:90,mat:{beton:120,baja:15}},
+ {icon:"🏗️",name:"Struktur Baja Utama",desc:"Rangka gedung chipping & platform operator.",work:110,mat:{baja:70,beton:30}},
+ {icon:"⚙️",name:"Unit Chipping Line 1–5",desc:"Debarker + chipper unit 1 sampai 5.",work:130,mat:{baja:40,motor:10,beton:20}},
+ {icon:"⚙️",name:"Unit Chipping Line 6–10",desc:"Debarker + chipper unit 6 sampai 10.",work:130,mat:{baja:40,motor:10,beton:20}},
+ {icon:"🟤",name:"Conveyor Bark 4011–4016",desc:"Jalur kulit kayu: 4011 → 4012 → 4013 → 4014 → 4015 → 4016.",work:100,mat:{baja:25,belt:6,motor:6}},
+ {icon:"🟡",name:"Conveyor Chip 3111 & 31114",desc:"3111 dari chipper, lalu 31114 conveyor panjang ke tower.",work:100,mat:{baja:30,belt:8,motor:4}},
+ {icon:"🗼",name:"Transfer Tower",desc:"Menara transfer pembagi chip ke 3 lokasi pile.",work:80,mat:{baja:35,beton:25,motor:3}},
+ {icon:"🟤",name:"Bark Storage",desc:"Area penampungan kulit kayu untuk bahan bakar boiler.",work:60,mat:{beton:40,baja:10}},
+ {icon:"🏔️",name:"Chip Pile 4 · 5 · 6",desc:"Tiga area tumpukan chip + jalan reclaim.",work:70,mat:{beton:50,baja:10}},
+ {icon:"✅",name:"Commissioning & Uji Coba",desc:"Uji beban 10 unit, kalibrasi conveyor, training operator.",work:60,mat:{motor:2,belt:2}}
+];
+var PUNCH_POOL=[
+ ["A","Guarding pisau chipper unit 7 belum terpasang"],["A","Emergency stop conveyor 31114 tidak berfungsi"],
+ ["A","Baut anchor Transfer Tower kurang torsi"],["A","Sensor belt misalignment 4013 belum dikalibrasi"],
+ ["A","Rel pengaman platform operator belum lengkap"],["B","Cat struktur conveyor 4015 belang, perlu touch-up"],
+ ["B","Label nomor conveyor 4011–4016 belum terpasang"],["B","Lampu area Bark Storage mati 2 titik"],
+ ["B","Drainase Chip Pile 5 tersumbat"],["B","Kebocoran oli gearbox unit 3"],
+ ["C","Papan nama Chip Pile 4/5/6 belum dicat"],["C","Rumput liar di sekitar log yard"],
+ ["C","Marka jalan truk perlu dicat ulang"],["C","Gembok gudang material rusak"]
+];
+function fresh(){
+ return {money:1250,day:1,dayFrac:0,speed:1,weather:"Cerah",
+  crew:{manager:1,engineer:2,safety:1,admin:1,mandor:2,tukang:8,helper:6},
+  salaryMul:1,morale:72,raises:0,
+  mat:{baja:60,beton:140,belt:4,motor:4},prices:{baja:.9,beton:.28,belt:3.2,motor:4.5},
+  taskIdx:0,taskProg:0,building:false,matPaid:false,overtimeDay:0,handedOver:false,
+  punch:[],punchSeq:0,log:[],incidents:0,
+  operating:false,unitsOn:0,pileMode:"auto",logStock:120,bark:0,piles:[0,0,0],
+  pileCap:800,barkCap:600,condition:100,broken:null,shutdownIn:14,shutdownLeft:0,opDays:0,
+  chipPrice:.55,barkPrice:.16,logPrice:.18,soldChip:0,soldBark:0,produced:0,
+  contractTarget:2500,contractDone:0,contracts:0,speedLv:0,capLv:0,autoTruck:true,
+  deadlineBonusPaid:false,lateDays:0};
+}
+var S=fresh();
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);var f=fresh();for(var k in f)if(p[k]!==undefined)f[k]=p[k];S=f;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function fmt(n){return "Rp "+Math.round(n).toLocaleString("id-ID")+" jt";}
+function num(n){return Math.round(n).toLocaleString("id-ID");}
+function $(id){return document.getElementById(id);}
+function logMsg(t){S.log.unshift({d:Math.floor(S.day),t:t});if(S.log.length>40)S.log.length=40;}
+function crewTotal(){var n=0;ROLES.forEach(function(r){n+=S.crew[r.id];});return n;}
+function fieldCrew(){return S.crew.tukang+S.crew.helper+S.crew.mandor;}
+function payroll(){var n=0;ROLES.forEach(function(r){n+=S.crew[r.id]*r.salary;});return n*S.salaryMul;}
+function safetyRatio(){var f=Math.max(1,fieldCrew());return S.crew.safety/(f/12);}
+function unitsBuilt(){if(S.taskIdx>=4)return 10;if(S.taskIdx>=3)return 5;return 0;}
+function plantReady(){return S.taskIdx>=9;}
+function punchOpen(cat){return S.punch.filter(function(p){return !p.done&&(!cat||p.cat===cat);}).length;}
+function addPunch(n){
+ for(var i=0;i<n;i++){
+  var used=S.punch.map(function(p){return p.text;});
+  var cand=PUNCH_POOL.filter(function(p){return used.indexOf(p[1])<0;});
+  if(!cand.length)return;
+  var pick=cand[Math.floor(Math.random()*cand.length)];
+  S.punch.push({id:++S.punchSeq,cat:pick[0],text:pick[1],done:false,cost:pick[0]==="A"?9:pick[0]==="B"?5:2.5});
+ }
+}
+if(!S.log.length)logMsg("Proyek dimulai! Bangun 10 unit chipping line sebelum Hari 35. Target akhir: semua NAIK GAJI 💸");
+
+/* ---------- ekonomi & simulasi ---------- */
+function productivity(){
+ var base=S.crew.tukang*3+S.crew.helper*1.5+S.crew.mandor*2.2+S.crew.engineer*2.5;
+ var mgr=1+S.crew.manager*0.08;
+ var mor=0.65+S.morale/100*0.6;
+ var wth=S.weather==="Hujan"?0.55:S.weather==="Panas Terik"?0.85:S.weather==="Berangin"?0.9:1;
+ var ot=S.overtimeDay===Math.floor(S.day)?1.45:1;
+ return base*mgr*mor*wth*ot;
+}
+function tryStartTask(){
+ if(S.taskIdx>=TASKS.length)return;
+ var t=TASKS[S.taskIdx];
+ if(!S.matPaid){
+  for(var m in t.mat){if(S.mat[m]<t.mat[m]){logMsg("⚠️ Material kurang untuk "+t.name+". Beli dulu di tab Material.");render();return;}}
+  for(var m2 in t.mat)S.mat[m2]-=t.mat[m2];
+  S.matPaid=true;logMsg("🏗️ Material dikeluarkan, mulai: "+t.name);
+ }
+ S.building=true;render();
+}
+function completeTask(){
+ var t=TASKS[S.taskIdx];S.taskIdx++;S.taskProg=0;S.matPaid=false;S.building=false;
+ logMsg("✅ Selesai: "+t.name);
+ if(S.taskIdx===3)logMsg("⚙️ Unit 1–5 berdiri! Selesaikan conveyor agar bisa operasi awal.");
+ if(S.taskIdx===9){addPunch(4);logMsg("📋 Punchlist awal diterbitkan (4 item). Tutup kategori A sebelum serah terima!");}
+ else if(S.taskIdx>2&&Math.random()<0.7)addPunch(1);
+ if(S.taskIdx>=TASKS.length){addPunch(3);logMsg("🎉 Konstruksi tuntas! Tutup punchlist A lalu Serah Terima, dan mulai operasi penuh.");}
+ S.morale=Math.min(100,S.morale+3);
+}
+function dailyTick(){
+ var d=Math.floor(S.day);
+ /* gaji */
+ var pay=payroll();S.money-=pay;
+ /* cuaca & harga */
+ var w=["Cerah","Cerah","Cerah","Hujan","Panas Terik","Berangin"];S.weather=w[Math.floor(Math.random()*w.length)];
+ MATS.forEach(function(m){S.prices[m.id]=Math.max(m.base*0.7,Math.min(m.base*1.45,S.prices[m.id]*(0.94+Math.random()*0.12)));});
+ S.chipPrice=Math.max(.38,Math.min(.78,S.chipPrice*(0.95+Math.random()*0.1)));
+ S.barkPrice=Math.max(.09,Math.min(.26,S.barkPrice*(0.94+Math.random()*0.12)));
+ S.logPrice=Math.max(.12,Math.min(.27,S.logPrice*(0.95+Math.random()*0.1)));
+ /* morale drift */
+ S.morale=Math.max(25,Math.min(100,S.morale+(S.salaryMul>=1.2?0.6:-0.4)+(Math.random()*2-1)));
+ /* insiden */
+ var sr=safetyRatio();
+ if(fieldCrew()>0&&Math.random()<(sr>=1?0.012:0.012+(1-sr)*0.14)){
+   S.incidents++;var cost=8+Math.random()*14;S.money-=cost;S.morale=Math.max(20,S.morale-9);
+   if(S.building)S.taskProg=Math.max(0,S.taskProg-6);
+   logMsg("🚨 INSIDEN kerja! Biaya penanganan "+fmt(cost)+", morale turun. Tambah Staff Safety!");
+ }
+ /* deadline */
+ if(S.taskIdx<TASKS.length&&d>35){S.lateDays++;S.money-=7;logMsg("⏰ Lewat deadline! Denda keterlambatan Rp 7 jt hari ini.");}
+ /* shutdown countdown operasi */
+ if(S.shutdownLeft>0){S.shutdownLeft--;S.condition=Math.min(100,S.condition+45);S.broken=null;
+   logMsg("🛑 Shutdown selesai: mesin dirawat, kondisi plant "+Math.round(S.condition)+"%. Punchlist kini harga normal lagi.");}
+ if(S.money<0)logMsg("🔴 Kas minus! Jual chip/bark atau kurangi kru sebelum bangkrut.");
+}
+function operateDay(frac){
+ if(!S.operating||S.unitsOn<=0||S.shutdownLeft>0||S.broken)return;
+ var units=Math.min(S.unitsOn,unitsBuilt());if(units<=0)return;
+ var rate=1+S.speedLv*0.18;
+ var need=units*18*rate*frac;
+ if(S.logStock<need&&S.autoTruck){
+   var trucks=Math.ceil((need-S.logStock)/30);
+   var cost=trucks*30*S.logPrice;
+   if(S.money>cost){S.money-=cost;S.logStock+=trucks*30;}
+ }
+ var use=Math.min(need,S.logStock);if(use<=0)return;
+ S.logStock-=use;
+ var chip=use*14/18,bark=use*3/18;
+ S.produced+=chip;
+ /* distribusi tower */
+ var idx=[0,1,2];
+ if(S.pileMode!=="auto")idx=[parseInt(S.pileMode,10),0,1,2].filter(function(v,i,a){return a.indexOf(v)===i;});
+ var left=chip;
+ for(var i=0;i<idx.length&&left>0;i++){
+   var room=S.pileCap-S.piles[idx[i]];
+   var put=S.pileMode==="auto"?Math.min(room,left/(idx.length-i)):Math.min(room,left);
+   S.piles[idx[i]]+=put;left-=put;
+ }
+ if(left>0.5)logMsg("🏔️ Chip pile penuh! "+num(left)+" ton chip terbuang — jual chip atau perluas pile.");
+ S.bark=Math.min(S.barkCap,S.bark+bark);
+ S.money-=units*0.55*frac; /* listrik & bahan bakar */
+ S.condition=Math.max(0,S.condition-units*0.35*frac);
+ S.opDays+=frac;S.shutdownIn-=frac;
+ if(S.shutdownIn<=0&&S.shutdownLeft<=0){
+   S.shutdownLeft=1;S.shutdownIn=14;S.money-=18;
+   logMsg("🛑 SHUTDOWN terjadwal dimulai (1 hari, biaya Rp 18 jt). Waktunya maintenance + tutup punchlist lebih murah!");
+   addPunch(1);
+ }
+ if(Math.random()<frac*(0.05+(100-S.condition)/100*0.22)){
+   var spots=["Conveyor 4013","Conveyor 4016","Conveyor 3111","Conveyor 31114","Transfer Tower","Chipper Unit "+(1+Math.floor(Math.random()*10))];
+   S.broken=spots[Math.floor(Math.random()*spots.length)];
+   logMsg("🔧 KERUSAKAN: "+S.broken+" berhenti! Perbaiki di tab Operasi.");
+ }
+}
+var lastDay=Math.floor(S.day);
+function simulate(dtDays){
+ S.day+=dtDays;
+ if(S.building&&S.taskIdx<TASKS.length){
+   S.taskProg+=productivity()*dtDays;
+   if(S.taskProg>=TASKS[S.taskIdx].work)completeTask();
+ }
+ operateDay(dtDays);
+ var d=Math.floor(S.day);
+ if(d>lastDay){lastDay=d;dailyTick();}
+}
+
+/* ---------- aksi pemain ---------- */
+function raiseSalary(auto){
+ S.salaryMul*=1.10;S.raises++;S.morale=100;
+ var b=$("banner");
+ b.innerHTML='<div class="big">🎉 NAIK GAJI! 🎉</div>'+(auto?"Target kontrak tercapai — ":"")+"Gaji seluruh kru naik 10% (total kenaikan ×"+S.salaryMul.toFixed(2)+"). Morale penuh, produktivitas meledak!";
+ b.className="show";setTimeout(function(){b.className="";},9000);
+ logMsg("💸 NAIK GAJI ke-"+S.raises+"! Pengali gaji kini ×"+S.salaryMul.toFixed(2)+".");
+}
+function sellChip(){
+ var total=S.piles[0]+S.piles[1]+S.piles[2];if(total<1)return;
+ var price=S.chipPrice*(1+S.crew.admin*0.02);
+ var gain=total*price;S.money+=gain;S.soldChip+=total;S.contractDone+=total;
+ S.piles=[0,0,0];
+ logMsg("💰 Terjual "+num(total)+" ton chip = "+fmt(gain)+" (Rp "+price.toFixed(2)+" jt/ton).");
+ checkContract();render();
+}
+function sellBark(){
+ if(S.bark<1)return;
+ var price=S.barkPrice*(1+S.crew.admin*0.02);
+ var gain=S.bark*price;S.money+=gain;S.soldBark+=S.bark;
+ logMsg("💰 Terjual "+num(S.bark)+" ton bark fuel = "+fmt(gain)+".");
+ S.bark=0;render();
+}
+function checkContract(){
+ if(S.contractDone>=S.contractTarget){
+   var reward=140+S.contracts*40;S.money+=reward;S.contracts++;
+   S.contractDone=0;S.contractTarget=Math.round(S.contractTarget*1.5);
+   logMsg("🎯 KONTRAK TERCAPAI! Bonus "+fmt(reward)+". Kontrak baru: "+num(S.contractTarget)+" ton chip.");
+   raiseSalary(true);
+ }
+}
+
+/* ---------- render UI ---------- */
+function stat(k,v,s,barPct,barCls){
+ return '<div class="stat"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div>'+
+  (barPct!==undefined?'<div class="bar '+(barCls||"")+'"><i style="width:'+Math.max(0,Math.min(100,barPct))+'%"></i></div>':"")+'</div>';
+}
+function render(){
+ var d=Math.floor(S.day);
+ var totalWork=TASKS.reduce(function(a,t){return a+t.work;},0);
+ var doneWork=TASKS.slice(0,S.taskIdx).reduce(function(a,t){return a+t.work;},0)+Math.min(S.taskProg,S.taskIdx<TASKS.length?TASKS[S.taskIdx].work:0);
+ var pct=doneWork/totalWork*100;
+ var phase=S.shutdownLeft>0?"🛑 SHUTDOWN":S.broken?"🔧 RUSAK: "+S.broken:S.operating&&S.unitsOn>0?"🏭 OPERASI":S.taskIdx>=TASKS.length?"✅ Siap Serah Terima":"🏗️ KONSTRUKSI";
+ $("hud").innerHTML=
+  stat("💰 Kas",fmt(S.money),"Gaji/hari "+fmt(payroll()))+
+  stat("📅 Hari ke-",d,S.taskIdx<TASKS.length?"Deadline konstruksi Hari 35":"Operasi hari ke-"+Math.floor(S.opDays))+
+  stat("🏗️ Progres Plant",pct.toFixed(0)+"%",phase,pct)+
+  stat("👷 Kru",crewTotal()+" orang","Morale "+Math.round(S.morale)+"% · Gaji ×"+S.salaryMul.toFixed(2),S.morale,S.morale<45?"bad":S.morale<65?"warn":"")+
+  stat("📋 Punchlist Terbuka",punchOpen()+" item","Kategori A: "+punchOpen("A"),punchOpen("A")?100:0,punchOpen("A")?"bad":"")+
+  stat("🎯 Kontrak Chip",num(S.contractDone)+" / "+num(S.contractTarget)+" t","Terjual total "+num(S.soldChip)+" t",S.contractDone/S.contractTarget*100);
+ $("weatherTag").textContent="Cuaca: "+({Cerah:"☀️","Hujan":"🌧️","Panas Terik":"🥵","Berangin":"💨"}[S.weather]||"")+" "+S.weather;
+ $("plBadge").textContent=punchOpen()?"("+punchOpen()+")":"";
+ /* tasks */
+ $("buildHint").innerHTML=S.taskIdx>=TASKS.length?"Semua tahapan selesai. Fokus: tutup punchlist, serah terima, dan operasi!":
+   "Tahapan saat ini: <b>"+TASKS[S.taskIdx].name+"</b> — produktivitas tim ±<b>"+Math.round(productivity())+" poin/hari</b>"+(S.weather==="Hujan"?" (hujan memperlambat!)":"")+".";
+ $("tasks").innerHTML=TASKS.map(function(t,i){
+   var st=i<S.taskIdx?"done":i===S.taskIdx?"now":"";
+   var mats=Object.keys(t.mat).map(function(m){var mm=MATS.filter(function(x){return x.id===m;})[0];return mm.icon+" "+t.mat[m]+" "+mm.unit;}).join(" · ");
+   var bar=i<S.taskIdx?100:i===S.taskIdx?Math.min(100,S.taskProg/t.work*100):0;
+   return '<div class="task '+st+'"><div class="ic">'+(i<S.taskIdx?"✅":t.icon)+'</div><div class="body"><div class="t">'+(i+1)+'. '+t.name+(i===S.taskIdx&&S.building?' <span class="pill ok">BERJALAN</span>':"")+'</div><div class="d">'+t.desc+'<br>Material: '+mats+(S.matPaid&&i===S.taskIdx?" (sudah dikeluarkan)":"")+'</div><div class="bar"><i style="width:'+bar+'%"></i></div></div></div>';
+ }).join("");
+ $("btnBuild").disabled=S.taskIdx>=TASKS.length||S.building;
+ $("btnBuild").textContent=S.building?"🏗️ Sedang Membangun…":S.taskIdx>=TASKS.length?"✅ Konstruksi Selesai":"▶ Mulai / Lanjut Bangun";
+ /* crew */
+ $("crew").innerHTML=ROLES.map(function(r){
+   return '<div class="row"><div class="info"><div class="name">'+r.icon+" "+r.name+'</div><div class="desc">'+r.desc+' · Gaji '+fmt(r.salary*S.salaryMul)+'/hari</div></div>'+
+   '<div class="ctl"><button data-hire="'+r.id+':-1" aria-label="Kurangi '+r.name+'">−</button><span class="n">'+S.crew[r.id]+'</span><button data-hire="'+r.id+':1" aria-label="Tambah '+r.name+'">+</button></div></div>';
+ }).join("");
+ var sr=safetyRatio();
+ $("moraleBox").innerHTML='<div class="row"><div class="info"><div class="name">Morale Kru</div><div class="desc">Produktivitas ×'+(0.65+S.morale/100*0.6).toFixed(2)+' · Sudah naik gaji '+S.raises+'×</div></div><b>'+Math.round(S.morale)+'%</b></div><div class="bar '+(S.morale<45?"bad":"")+'"><i style="width:'+S.morale+'%"></i></div>'+
+  '<div class="row"><div class="info"><div class="name">Total Gaji Harian</div><div class="desc">'+crewTotal()+' orang · pengali gaji ×'+S.salaryMul.toFixed(2)+'</div></div><b>'+fmt(payroll())+'</b></div>';
+ $("safetyBox").innerHTML='<div class="row"><div class="info"><div class="name">Rasio Safety</div><div class="desc">'+S.crew.safety+' petugas untuk '+fieldCrew()+' pekerja lapangan (ideal 1 : 12)</div></div><span class="pill '+(sr>=1?"ok":"a")+'">'+(sr>=1?"AMAN":"KURANG")+'</span></div>'+
+  '<div class="row"><div class="info"><div class="name">Insiden Tercatat</div></div><b>'+S.incidents+'×</b></div>';
+ /* materials */
+ $("materials").innerHTML=MATS.map(function(m){
+   var disc=1-Math.min(.2,S.crew.admin*0.04);
+   var price=S.prices[m.id]*disc;
+   return '<div class="row"><div class="info"><div class="name">'+m.icon+" "+m.name+'</div><div class="desc">Stok <b>'+num(S.mat[m.id])+" "+m.unit+'</b> · Harga Rp '+price.toFixed(2)+' jt/'+m.unit+(disc<1?" (diskon admin)":"")+'</div></div>'+
+   '<button class="small" data-buy="'+m.id+'">Beli '+m.pack+" "+m.unit+"<br>"+fmt(price*m.pack)+'</button></div>';
+ }).join("");
+ if(S.taskIdx<TASKS.length){
+   var t=TASKS[S.taskIdx];
+   $("needs").innerHTML="<p>Untuk <b>"+t.name+"</b>:</p>"+Object.keys(t.mat).map(function(m){
+     var mm=MATS.filter(function(x){return x.id===m;})[0];var ok=S.mat[m]>=t.mat[m]||S.matPaid;
+     return '<div class="row"><div class="info"><div class="name">'+mm.icon+" "+mm.name+'</div></div><span class="pill '+(ok?"ok":"a")+'">'+num(S.mat[m])+" / "+t.mat[m]+" "+mm.unit+'</span></div>';
+   }).join("")+(S.matPaid?'<p class="note">Material tahapan ini sudah dikeluarkan ke lapangan.</p>':"");
+ }else $("needs").innerHTML="<p>Konstruksi selesai — material hanya untuk punchlist &amp; perbaikan.</p>";
+ /* operasi */
+ var chipTotal=S.piles[0]+S.piles[1]+S.piles[2];
+ $("opBox").innerHTML=
+  '<div class="row"><div class="info"><div class="name">Status Plant</div><div class="desc">Unit terpasang: '+unitsBuilt()+'/10 · Kondisi mesin '+Math.round(S.condition)+'%</div></div><span class="pill '+(S.broken?"a":S.operating?"ok":"")+'">'+phase+'</span></div>'+
+  '<div class="row"><div class="info"><div class="name">🪵 Stok Log</div><div class="desc">Harga log Rp '+S.logPrice.toFixed(2)+' jt/ton · truk otomatis '+(S.autoTruck?"AKTIF":"MATI")+'</div></div><b>'+num(S.logStock)+' t</b></div>'+
+  '<div class="row"><div class="info"><div class="name">🟤 Bark Storage</div><div class="desc">Kapasitas '+num(S.barkCap)+' t · harga bark Rp '+S.barkPrice.toFixed(2)+' jt/ton</div></div><b>'+num(S.bark)+' t</b></div>'+
+  S.piles.map(function(p,i){return '<div class="row"><div class="info"><div class="name">🏔️ Chip Pile '+(i+4)+'</div><div class="desc">Kapasitas '+num(S.pileCap)+' t</div></div><b>'+num(p)+' t</b></div><div class="bar '+(p/S.pileCap>.85?"warn":"")+'"><i style="width:'+(p/S.pileCap*100)+'%"></i></div>';}).join("")+
+  '<div class="row"><div class="info"><div class="name">💰 Harga Chip Hari Ini</div><div class="desc">Total chip tersimpan '+num(chipTotal)+' ton</div></div><b>Rp '+S.chipPrice.toFixed(2)+' jt/t</b></div>';
+ $("unitsRange").max=unitsBuilt();if(S.unitsOn>unitsBuilt())S.unitsOn=unitsBuilt();
+ $("unitsRange").value=S.unitsOn;$("unitsVal").textContent=S.unitsOn;
+ $("pileMode").value=S.pileMode;
+ $("btnOperate").textContent=S.operating?"⏸ Hentikan Operasi":"▶ Mulai Operasi";
+ $("btnOperate").disabled=unitsBuilt()===0||!plantReady();
+ if(!plantReady())$("btnOperate").textContent="🔒 Operasi (selesaikan conveyor 4011–4016, 3111/31114, tower & pile)";
+ $("shutdownBox").innerHTML=
+  '<div class="row"><div class="info"><div class="name">Shutdown Terjadwal Berikutnya</div><div class="desc">Setiap ±14 hari operasi · biaya Rp 18 jt · 1 hari berhenti</div></div><b>'+(S.shutdownLeft>0?"SEDANG SHUTDOWN":"±"+Math.max(0,Math.ceil(S.shutdownIn))+" hari lagi")+'</b></div>'+
+  '<div class="row"><div class="info"><div class="name">Kondisi Mesin & Conveyor</div><div class="desc">'+(S.broken?"Rusak: "+S.broken:"Tidak ada kerusakan")+'</div></div><b>'+Math.round(S.condition)+'%</b></div><div class="bar '+(S.condition<40?"bad":S.condition<65?"warn":"")+'"><i style="width:'+S.condition+'%"></i></div>';
+ $("btnRepair").disabled=!S.broken;
+ $("btnRepair").textContent=S.broken?"🔧 Perbaiki "+S.broken+" (Rp 14 jt)":"🔧 Tidak Ada Kerusakan";
+ $("contractBox").innerHTML=
+  '<div class="row"><div class="info"><div class="name">Kontrak #'+(S.contracts+1)+': Jual '+num(S.contractTarget)+' ton chip</div><div class="desc">Bonus '+fmt(140+S.contracts*40)+' + NAIK GAJI otomatis untuk semua kru!</div></div><b>'+num(S.contractDone)+' t</b></div><div class="bar"><i style="width:'+(S.contractDone/S.contractTarget*100)+'%"></i></div>'+
+  '<div class="row"><div class="info"><div class="name">Produksi Total</div><div class="desc">Chip terjual '+num(S.soldChip)+' t · Bark terjual '+num(S.soldBark)+' t</div></div><b>'+num(S.produced)+' t</b></div>';
+ $("btnUpSpeed").textContent="⚡ Upgrade Kecepatan Lv."+S.speedLv+" ("+fmt(90+S.speedLv*70)+")";
+ $("btnUpCap").textContent="🏔️ Perluas Pile Lv."+S.capLv+" ("+fmt(70+S.capLv*60)+")";
+ /* punchlist */
+ var open=S.punch.filter(function(p){return !p.done;}),done=S.punch.filter(function(p){return p.done;});
+ $("punch").innerHTML=(open.length?open.map(function(p){
+   var cost=p.cost*(S.shutdownLeft>0?0.6:1);
+   return '<div class="row"><div class="info"><div class="name"><span class="pill '+p.cat.toLowerCase()+'">'+p.cat+'</span> '+p.text+'</div><div class="desc">Biaya tutup '+fmt(cost)+(S.shutdownLeft>0?" (diskon shutdown!)":"")+'</div></div><button class="small good" data-punch="'+p.id+'">✔ Tutup</button></div>';
+ }).join(""):'<p>🎉 Punchlist bersih! Tidak ada item terbuka.</p>')+
+  (done.length?'<p class="note">Sudah ditutup: '+done.length+' item ✔</p>':"");
+ $("handoverBox").innerHTML=
+  '<div class="row"><div class="info"><div class="name">Konstruksi</div></div><span class="pill '+(S.taskIdx>=TASKS.length?"ok":"b")+'">'+Math.min(S.taskIdx,TASKS.length)+"/"+TASKS.length+" tahapan</span></div>"+
+  '<div class="row"><div class="info"><div class="name">Punchlist Kategori A</div></div><span class="pill '+(punchOpen("A")?"a":"ok")+'">'+punchOpen("A")+" terbuka</span></div>"+
+  '<div class="row"><div class="info"><div class="name">Status Serah Terima</div></div><b>'+(S.handedOver?"SUDAH SERAH TERIMA 🤝":"Belum")+'</b></div>';
+ $("btnHandover").disabled=S.handedOver||S.taskIdx<TASKS.length||punchOpen("A")>0;
+ $("log").innerHTML=S.log.map(function(l){return '<div><span class="d">Hari '+l.d+'</span> · '+l.t+'</div>';}).join("");
+ save();
+}
+
+/* ---------- peta canvas ---------- */
+var cv=$("map"),ctx=cv.getContext("2d"),T=0;
+var barkSegs=[4011,4012,4013,4014,4015,4016];
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function label(x,y,text,bg){ctx.font="700 13px system-ui";var w=ctx.measureText(text).width+14;ctx.fillStyle=bg||"rgba(13,21,29,.85)";rr(x-w/2,y-11,w,22,11);ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,x,y+1);}
+function conveyor(x1,y1,x2,y2,color,active,offset){
+ ctx.strokeStyle="#26333f";ctx.lineWidth=16;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+ ctx.strokeStyle="#46586a";ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+ var len=Math.hypot(x2-x1,y2-y1),n=Math.floor(len/26);
+ for(var i=0;i<n;i++){var f=((i*26+(active?T*70:0))%len)/len;var x=x1+(x2-x1)*f,y=y1+(y2-y1)*f;
+   ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fill();}
+}
+function pile(x,y,w,h,frac,color,labelText,tons){
+ ctx.fillStyle="#5d7a45";ctx.beginPath();ctx.ellipse(x,y,w/2+8,14,0,0,7);ctx.fill();
+ var hh=14+h*Math.max(0.06,Math.min(1,frac));
+ ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x,y-hh);ctx.lineTo(x+w/2,y);ctx.closePath();ctx.fill();
+ ctx.fillStyle="rgba(0,0,0,.18)";ctx.beginPath();ctx.moveTo(x,y-hh);ctx.lineTo(x+w/2,y);ctx.lineTo(x,y);ctx.closePath();ctx.fill();
+ label(x,y+24,labelText);label(x,y-hh-16,num(tons)+" t","rgba(90,60,10,.9)");
+}
+function drawMap(){
+ T+=1/60;
+ var W=1080,H=640;
+ ctx.clearRect(0,0,W,H);
+ /* tanah */
+ ctx.fillStyle="#7fae5a";ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#74a251";for(var i=0;i<14;i++)ctx.fillRect(0,i*48,W,22);
+ ctx.fillStyle="#c9b98a";rr(18,60,1020,520,26);ctx.fill();
+ ctx.fillStyle="#bfae7e";rr(34,76,988,488,20);ctx.fill();
+ /* jalan truk */
+ ctx.fillStyle="#4a4a4a";ctx.fillRect(0,268,210,64);
+ ctx.strokeStyle="#f5d76e";ctx.lineWidth=4;ctx.setLineDash([18,14]);ctx.beginPath();ctx.moveTo(0,300);ctx.lineTo(210,300);ctx.stroke();ctx.setLineDash([]);
+ /* truk bergerak */
+ for(var ti=0;ti<2;ti++){
+   var tx=((T*46+ti*260)%300)-90,ty=282+ti*26;
+   ctx.fillStyle="#c0392b";rr(tx,ty,34,20,4);ctx.fill();
+   ctx.fillStyle="#8a5a2b";for(var li=0;li<3;li++){ctx.beginPath();ctx.arc(tx-8,ty+5+li*6,5,0,7);ctx.fill();ctx.fillStyle="#d9b380";ctx.beginPath();ctx.arc(tx-8,ty+5+li*6,2.4,0,7);ctx.fill();ctx.fillStyle="#8a5a2b";}
+   ctx.fillStyle="#222";[tx+4,tx+24].forEach(function(wx){ctx.beginPath();ctx.arc(wx,ty+21,5,0,7);ctx.fill();});
+ }
+ label(100,250,"🚚 TRUK KAYU");
+ /* log yard */
+ ctx.fillStyle="#9c7a4a";rr(196,238,118,124,10);ctx.fill();
+ for(var r=0;r<4;r++)for(var c=0;c<4;c++){var lx=222+c*24,ly=330-r*22;ctx.fillStyle="#8a5a2b";ctx.beginPath();ctx.arc(lx,ly,11,0,7);ctx.fill();ctx.fillStyle="#e0bc85";ctx.beginPath();ctx.arc(lx,ly,6.5,0,7);ctx.fill();}
+ label(255,224,"🪵 LOG KAYU");
+ label(255,382,num(S.logStock)+" ton","rgba(90,60,10,.9)");
+ /* 10 unit chipping: 2 kolom x 5 */
+ var built=unitsBuilt(),buildingIdx=S.taskIdx===2?5:S.taskIdx===3?10:0;
+ label(430,86,"⚙️ 10 UNIT CHIPPING LINE");
+ for(var u=0;u<10;u++){
+   var col=u<5?0:1,row=u%5;
+   var ux=352+col*92,uy=104+row*92;
+   var isBuilt=u<built,isBuilding=!isBuilt&&u<buildingIdx&&S.building;
+   ctx.fillStyle=isBuilt?"#2e6da4":isBuilding?"#a86a08":"rgba(70,88,106,.45)";
+   rr(ux,uy,80,76,10);ctx.fill();
+   ctx.strokeStyle="#16222d";ctx.lineWidth=2;rr(ux,uy,80,76,10);ctx.stroke();
+   /* disc chipper berputar */
+   var spinning=isBuilt&&S.operating&&u<S.unitsOn&&!S.broken&&S.shutdownLeft<=0;
+   ctx.save();ctx.translate(ux+40,uy+32);ctx.rotate(spinning?T*9:0.6);
+   ctx.fillStyle=isBuilt?"#d7e3ec":"#8fa5b5";ctx.beginPath();ctx.arc(0,0,17,0,7);ctx.fill();
+   ctx.strokeStyle="#33475c";ctx.lineWidth=3;for(var b=0;b<4;b++){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(b*Math.PI/2)*16,Math.sin(b*Math.PI/2)*16);ctx.stroke();}
+   ctx.restore();
+   ctx.fillStyle="#fff";ctx.font="800 13px system-ui";ctx.textAlign="center";
+   ctx.fillText("UNIT "+(u+1),ux+40,uy+66);
+   if(isBuilding)label(ux+40,uy-8,"🏗️","rgba(168,106,8,.95)");
+ }
+ var barkActive=S.operating&&S.unitsOn>0&&!S.broken&&S.shutdownLeft<=0;
+ var chipActive=barkActive;
+ /* jalur 1 bark: 4011-4016 rantai atas */
+ var bx0=540,bx1=880,by=118,segW=(bx1-bx0)/6;
+ for(var s2=0;s2<6;s2++){
+   var sx=bx0+s2*segW;
+   conveyor(sx,by,sx+segW,by,"#8a5a2b",barkActive);
+   ctx.fillStyle="#26333f";ctx.fillRect(sx+segW/2-3,by+8,6,26);
+   label(sx+segW/2,by-24,""+barkSegs[s2],S.taskIdx>=5?"rgba(110,66,20,.95)":"rgba(70,88,106,.8)");
+ }
+ label(710,58,"JALUR 1 · KULIT KAYU (BARK)","rgba(110,66,20,.95)");
+ /* bark storage */
+ pile(958,196,168,86,S.bark/S.barkCap,"#7a4a21","🟤 BARK STORAGE",S.bark);
+ conveyor(880,by,928,150,"#8a5a2b",barkActive);
+ /* jalur 2 chip: 3111 pendek lalu 31114 panjang */
+ label(660,452,"JALUR 2 · POTONGAN KAYU (CHIP)","rgba(140,100,10,.95)");
+ conveyor(540,408,640,408,"#e8c15a",chipActive);
+ label(590,378,"3111",S.taskIdx>=6?"rgba(140,100,10,.95)":"rgba(70,88,106,.8)");
+ conveyor(640,408,880,408,"#e8c15a",chipActive);
+ for(var px=680;px<880;px+=56){ctx.fillStyle="#26333f";ctx.fillRect(px,414,6,30);}
+ label(760,378,"31114 · CONVEYOR PANJANG",S.taskIdx>=6?"rgba(140,100,10,.95)":"rgba(70,88,106,.8)");
+ /* transfer tower */
+ ctx.fillStyle=S.taskIdx>=7?"#5b4a8c":"rgba(70,88,106,.6)";
+ rr(884,318,64,120,8);ctx.fill();ctx.strokeStyle="#16222d";ctx.lineWidth=2;rr(884,318,64,120,8);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(876,318);ctx.lineTo(916,282);ctx.lineTo(956,318);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#ffd75e";ctx.beginPath();ctx.arc(916,352,13,0,7);ctx.fill();
+ ctx.fillStyle="#241a02";ctx.font="900 15px system-ui";ctx.textAlign="center";ctx.fillText("⇅",916,358);
+ label(916,258,"🗼 TRANSFER TOWER");
+ /* chip pile 4,5,6 */
+ var pilePos=[[700,566],[852,566],[992,566]];
+ for(var pi=0;pi<3;pi++){
+   conveyor(916,438,pilePos[pi][0],512,"#e8c15a",chipActive&&(S.pileMode==="auto"||parseInt(S.pileMode,10)===pi));
+   pile(pilePos[pi][0],pilePos[pi][1],128,74,S.piles[pi]/S.pileCap,"#e3c878","CHIP PILE "+(pi+4),S.piles[pi]);
+ }
+ /* pekerja kecil bergerak */
+ var nw=Math.min(14,crewTotal());
+ for(var wi=0;wi<nw;wi++){
+   var wx=240+((T*(14+wi*3)+wi*97)%640),wy=500+((wi*37)%70);
+   ctx.fillStyle=["#e8a317","#2e6da4","#c0392b","#1e7d46"][wi%4];
+   ctx.beginPath();ctx.arc(wx,wy,6,0,7);ctx.fill();
+   ctx.fillStyle="#f2c894";ctx.beginPath();ctx.arc(wx,wy-8,4.5,0,7);ctx.fill();
+   ctx.fillStyle="#ffd75e";ctx.beginPath();ctx.arc(wx,wy-10,5,Math.PI,0);ctx.fill();
+ }
+ /* cuaca */
+ if(S.weather==="Hujan"){ctx.strokeStyle="rgba(90,140,220,.65)";ctx.lineWidth=2;for(var ri=0;ri<70;ri++){var rx=(ri*53+T*260)%W,ry=(ri*97+T*420)%H;ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-5,ry+14);ctx.stroke();}}
+ if(S.shutdownLeft>0){ctx.fillStyle="rgba(20,10,10,.45)";ctx.fillRect(0,0,W,H);label(540,300,"🛑 SHUTDOWN — MAINTENANCE & PUNCHLIST","rgba(140,43,43,.97)");}
+ if(S.broken){label(540,300,"🔧 RUSAK: "+S.broken.toUpperCase(),"rgba(140,43,43,.97)");}
+ requestAnimationFrame(drawMap);
+}
+
+/* ---------- event ---------- */
+$("tabs").addEventListener("click",function(e){
+ var b=e.target.closest("button[data-tab]");if(!b)return;
+ document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("on",x===b);});
+ document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.id==="panel-"+b.dataset.tab);});
+});
+$("speed").addEventListener("click",function(e){
+ var b=e.target.closest("button[data-sp]");if(!b)return;S.speed=parseInt(b.dataset.sp,10);
+ document.querySelectorAll("#speed button").forEach(function(x){x.classList.toggle("on",x===b);});save();
+});
+document.addEventListener("click",function(e){
+ var h=e.target.closest("[data-hire]");
+ if(h){var parts=h.dataset.hire.split(":");var role=ROLES.filter(function(r){return r.id===parts[0];})[0];
+   var nv=S.crew[role.id]+parseInt(parts[1],10);
+   if(nv>=0&&nv<=role.max){S.crew[role.id]=nv;if(parseInt(parts[1],10)>0)S.money-=2;}
+   render();return;}
+ var buy=e.target.closest("[data-buy]");
+ if(buy){var m=MATS.filter(function(x){return x.id===buy.dataset.buy;})[0];
+   var price=S.prices[m.id]*(1-Math.min(.2,S.crew.admin*0.04))*m.pack;
+   if(S.money>=price){S.money-=price;S.mat[m.id]+=m.pack;logMsg("🧱 Beli "+m.pack+" "+m.unit+" "+m.name+" = "+fmt(price)+".");}
+   else logMsg("⚠️ Kas tidak cukup untuk membeli "+m.name+".");
+   render();return;}
+ var pu=e.target.closest("[data-punch]");
+ if(pu){var item=S.punch.filter(function(p){return p.id===parseInt(pu.dataset.punch,10);})[0];
+   if(item&&!item.done){
+     if(S.crew.engineer+S.crew.tukang<2){logMsg("⚠️ Butuh engineer/tukang untuk menutup punchlist.");render();return;}
+     var cost=item.cost*(S.shutdownLeft>0?0.6:1);
+     if(S.money<cost){logMsg("⚠️ Kas tidak cukup menutup punchlist.");render();return;}
+     S.money-=cost;item.done=true;S.morale=Math.min(100,S.morale+1);
+     logMsg("📋✔ Punchlist ["+item.cat+"] ditutup: "+item.text+" ("+fmt(cost)+"). Sisa terbuka: "+punchOpen()+".");
+     if(punchOpen()===0)logMsg("🎉 Semua punchlist tertutup! Plant bersih untuk serah terima.");
+   }
+   render();return;}
+});
+$("btnBuild").onclick=function(){tryStartTask();};
+$("btnOvertime").onclick=function(){
+ if(S.overtimeDay===Math.floor(S.day))return;
+ if(S.money<6){logMsg("⚠️ Kas tidak cukup untuk lembur.");render();return;}
+ S.money-=6;S.overtimeDay=Math.floor(S.day);S.morale=Math.max(20,S.morale-3);
+ logMsg("🌙 Lembur hari ini: produktivitas +45%, morale sedikit turun.");render();
+};
+$("btnRaise").onclick=function(){raiseSalary(false);render();};
+$("btnBonus").onclick=function(){
+ if(S.money<15){logMsg("⚠️ Kas tidak cukup untuk bonus.");render();return;}
+ S.money-=15;S.morale=Math.min(100,S.morale+18);logMsg("🎁 Bonus kru dibagikan! Morale naik.");render();
+};
+$("btnOperate").onclick=function(){
+ if(!plantReady())return;
+ S.operating=!S.operating;
+ if(S.operating&&S.unitsOn===0)S.unitsOn=unitsBuilt();
+ logMsg(S.operating?"🏭 Operasi dimulai: "+S.unitsOn+" unit aktif. Bark → 4011–4016 → Bark Storage. Chip → 3111 → 31114 → Transfer Tower → Pile 4/5/6.":"⏸ Operasi dihentikan.");
+ render();
+};
+$("unitsRange").addEventListener("input",function(e){S.unitsOn=parseInt(e.target.value,10);$("unitsVal").textContent=S.unitsOn;save();});
+$("pileMode").addEventListener("change",function(e){S.pileMode=e.target.value;save();});
+$("btnTruck").onclick=function(){
+ var cost=5*30*S.logPrice;
+ if(S.money<cost){logMsg("⚠️ Kas tidak cukup pesan truk log.");render();return;}
+ S.money-=cost;S.logStock+=150;logMsg("🚚 5 truk log tiba (+150 ton) = "+fmt(cost)+".");render();
+};
+$("btnSellChip").onclick=sellChip;
+$("btnSellBark").onclick=sellBark;
+$("btnShutdown").onclick=function(){
+ if(S.shutdownLeft>0)return;
+ if(S.money<18){logMsg("⚠️ Kas tidak cukup untuk shutdown.");render();return;}
+ S.money-=18;S.shutdownLeft=1;S.shutdownIn=14;addPunch(1);
+ logMsg("🛑 SHUTDOWN dijadwalkan (1 hari, Rp 18 jt). Maintenance berjalan — tutup punchlist sekarang, lebih murah 40%!");
+ render();
+};
+$("btnRepair").onclick=function(){
+ if(!S.broken)return;
+ if(S.money<14){logMsg("⚠️ Kas tidak cukup untuk perbaikan.");render();return;}
+ S.money-=14;logMsg("🔧 "+S.broken+" diperbaiki (Rp 14 jt). Line jalan lagi!");S.broken=null;S.condition=Math.min(100,S.condition+12);render();
+};
+$("btnUpSpeed").onclick=function(){
+ var cost=90+S.speedLv*70;if(S.money<cost){logMsg("⚠️ Kas tidak cukup upgrade kecepatan.");render();return;}
+ S.money-=cost;S.speedLv++;logMsg("⚡ Kecepatan line naik ke Lv."+S.speedLv+" (+18% throughput).");render();
+};
+$("btnUpCap").onclick=function(){
+ var cost=70+S.capLv*60;if(S.money<cost){logMsg("⚠️ Kas tidak cukup perluas pile.");render();return;}
+ S.money-=cost;S.capLv++;S.pileCap+=500;S.barkCap+=400;logMsg("🏔️ Chip Pile & Bark Storage diperluas!");render();
+};
+$("btnHandover").onclick=function(){
+ if(S.handedOver||S.taskIdx<TASKS.length||punchOpen("A")>0)return;
+ S.handedOver=true;
+ var bonus=120+(punchOpen()===0?80:0)+(Math.floor(S.day)<=35?60:0);
+ S.money+=bonus;
+ logMsg("🤝 SERAH TERIMA PLANT selesai! Bonus "+fmt(bonus)+(punchOpen()===0?" (punchlist bersih!)":"")+".");
+ raiseSalary(false);render();
+};
+var resetArm=false;
+$("btnReset").onclick=function(){
+ if(!resetArm){resetArm=true;$("btnReset").textContent="⚠️ Yakin? Klik lagi untuk hapus progres & mulai baru";setTimeout(function(){resetArm=false;$("btnReset").textContent="🔄 Mulai Proyek Baru";},4000);return;}
+ resetArm=false;$("btnReset").textContent="🔄 Mulai Proyek Baru";
+ S=fresh();lastDay=1;logMsg("Proyek baru dimulai! Bangun 10 unit chipping line sebelum Hari 35.");
+ render();
+};
+/* loop: 1 hari = 8 detik pada 1x */
+var lastTs=performance.now(),uiAcc=0;
+function loop(ts){
+ var dt=Math.min(0.25,(ts-lastTs)/1000);lastTs=ts;
+ if(S.speed>0)simulate(dt*S.speed/8);
+ uiAcc+=dt;if(uiAcc>0.4){uiAcc=0;render();}
+ requestAnimationFrame(loop);
+}
+document.querySelectorAll("#speed button").forEach(function(x){x.classList.toggle("on",parseInt(x.dataset.sp,10)===S.speed);});
+render();requestAnimationFrame(drawMap);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
