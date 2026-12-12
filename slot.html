@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>gabut'ers Judol Pinjol MADESU — Slot Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+  --gold:#e8c15a;--gold2:#fff0b8;--gold-dim:#9a7b2d;--red:#7a0f1d;--red2:#b3122e;
+  --ink:#f7ead0;--muted:#cbb27f;
+}
+html{background:#0a0507}
+body{
+  margin:0;color:#f7ead0;font-family:Outfit,system-ui,sans-serif;
+  background:
+    radial-gradient(1100px 500px at 50% -10%,rgba(179,18,46,.45),transparent 60%),
+    radial-gradient(800px 600px at 90% 110%,rgba(232,193,90,.14),transparent 60%),
+    linear-gradient(180deg,#160409,#0a0507 45%,#12060a);
+  min-height:100vh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button{font:inherit;cursor:pointer;min-height:40px}
+.wrap{max-width:1120px;margin:0 auto;padding:14px 14px 40px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{color:var(--gold2);text-decoration:none;font-weight:700;border:1px solid var(--gold-dim);border-radius:999px;padding:9px 16px;background:rgba(0,0,0,.35);display:inline-flex;align-items:center;min-height:40px}
+.iconbtn{background:rgba(0,0,0,.4);color:var(--gold2);border:1px solid var(--gold-dim);border-radius:999px;padding:8px 16px;font-weight:700}
+.banner{
+  margin:14px 0 0;text-align:center;font-weight:800;letter-spacing:.02em;
+  background:linear-gradient(90deg,#3d0710,#7a0f1d,#3d0710);
+  border:1px solid var(--gold);border-radius:14px;padding:11px 14px;color:#ffe9a8;
+  box-shadow:0 0 24px rgba(232,193,90,.18) inset;
+}
+h1{
+  font-family:Cinzel,serif;text-align:center;margin:16px 0 2px;line-height:1.05;
+  font-size:clamp(30px,6.5vw,58px);font-weight:900;letter-spacing:.03em;
+  background:linear-gradient(180deg,#fff6cf,#e8c15a 55%,#a87e22);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 10px rgba(0,0,0,.7));
+}
+.sub{text-align:center;color:#d8c49a;margin:4px 0 16px;font-size:15px}
+.jackpots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.jp{border:1px solid var(--gold-dim);border-radius:14px;padding:10px 8px;text-align:center;background:linear-gradient(180deg,rgba(60,10,18,.85),rgba(15,5,8,.92))}
+.jp .lab{font-family:Cinzel,serif;font-weight:800;letter-spacing:.14em;font-size:12px;color:#e8c15a}
+.jp .val{font-size:clamp(16px,3.4vw,26px);font-weight:800;color:#fff3c4;font-variant-numeric:tabular-nums}
+.jp.grand{border-color:var(--gold);box-shadow:0 0 22px rgba(232,193,90,.35)}
+.jp.grand .lab{color:#ffd76a}
+.layout{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:960px){.layout{grid-template-columns:minmax(0,1fr) 300px;align-items:start}}
+.machine{
+  position:relative;border-radius:26px;padding:16px 14px 18px;
+  background:linear-gradient(180deg,#2a0a12,#150409 60%,#1d060c);
+  border:2px solid var(--gold-dim);
+  box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 6px rgba(0,0,0,.35),0 0 44px rgba(179,18,46,.25);
+}
+.lights{display:flex;justify-content:space-between;padding:0 4px;margin-bottom:10px}
+.lights i{width:11px;height:11px;border-radius:50%;background:#5c4310;flex:none}
+.lights i.on{background:#ffd76a;box-shadow:0 0 12px 3px rgba(255,215,106,.75)}
+.featurebar{
+  min-height:42px;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-weight:800;color:#ffe9a8;font-size:clamp(14px,2.6vw,18px);padding:6px 10px;
+}
+.featurebar .combo{color:#ff9db1}
+.reels{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
+  background:linear-gradient(180deg,#050203,#1a050a);
+  border:1px solid rgba(232,193,90,.55);border-radius:18px;padding:10px;
+  box-shadow:inset 0 0 34px rgba(0,0,0,.9);
+}
+.cell{
+  aspect-ratio:.92;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:radial-gradient(120% 120% at 50% 0%,#3a1220,#17060c 70%);
+  border:1px solid rgba(232,193,90,.28);overflow:hidden;position:relative;text-align:center;padding:2px;
+}
+.cell .ico{font-size:clamp(30px,7.2vw,56px);line-height:1.05;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.cell .tag{font-size:clamp(9px,1.8vw,12px);font-weight:800;letter-spacing:.08em;color:#ffe9a8}
+.cell.spinning .ico{filter:blur(2.5px) drop-shadow(0 4px 6px rgba(0,0,0,.6));animation:jitter .12s infinite alternate}
+@keyframes jitter{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+.cell.win{border-color:#ffd76a;box-shadow:0 0 0 2px rgba(255,215,106,.7),0 0 22px rgba(255,215,106,.55);animation:pulse .55s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.045)}}
+.cell.anticip{border-color:#ff5d7e;box-shadow:0 0 20px rgba(255,60,100,.8)}
+.cell.dim{opacity:.32}
+.cell.locked{border-color:#ffd76a;background:radial-gradient(120% 120% at 50% 0%,#6b4d08,#241a02 75%);box-shadow:0 0 18px rgba(255,215,106,.5)}
+.cell.flash{animation:flash .5s 3 alternate}
+@keyframes flash{from{filter:brightness(1)}to{filter:brightness(2.1)}}
+.sym-bar .ico{font-family:Cinzel,serif;font-weight:900;font-size:clamp(20px,4.6vw,38px);color:#fff;background:#111;border:2px solid #e8c15a;border-radius:8px;padding:2px 8px;letter-spacing:.06em}
+.sym-seven .ico{font-family:Cinzel,serif;font-weight:900;font-size:clamp(42px,9vw,72px);color:#ff2e4d;text-shadow:0 0 18px rgba(255,46,77,.75),0 3px 0 #5c0716}
+.sym-wild .ico{font-family:Cinzel,serif;font-weight:900;font-size:clamp(17px,4vw,32px);color:#1d1202;background:linear-gradient(180deg,#fff0b8,#e8c15a);border-radius:9px;padding:5px 9px;box-shadow:0 0 18px rgba(255,215,106,.65)}
+.sym-scatter{border-color:rgba(120,220,255,.7)}
+.sym-scatter .tag{color:#aee9ff}
+.sym-bonus .tag{color:#ffd76a;font-size:clamp(11px,2.4vw,15px)}
+.sym-mystery .ico{font-family:Cinzel,serif;font-weight:900;font-size:clamp(40px,8vw,64px);color:#d9a7ff;text-shadow:0 0 20px rgba(180,90,255,.9)}
+.windetail{min-height:30px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.windetail span{background:rgba(232,193,90,.14);border:1px solid rgba(232,193,90,.5);color:#ffe9a8;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700}
+.displays{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.disp{background:#0b0306;border:1px solid rgba(232,193,90,.45);border-radius:14px;padding:9px 10px;text-align:center}
+.disp .lab{font-size:11px;letter-spacing:.16em;color:#c9a95e;font-weight:800}
+.disp .val{font-size:clamp(19px,4vw,28px);font-weight:800;color:#fff3c4;font-variant-numeric:tabular-nums}
+.disp.win .val{color:#8dffb0}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:14px}
+.betbox{display:flex;align-items:center;gap:6px}
+.ctl{background:linear-gradient(180deg,#3a0d18,#1c050b);color:#ffe9a8;border:1px solid var(--gold-dim);border-radius:12px;padding:9px 15px;font-weight:800}
+.ctl:disabled{opacity:.45;cursor:not-allowed}
+.ctl[aria-pressed="true"]{background:linear-gradient(180deg,#e8c15a,#a87e22);color:#241a02}
+.betchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.chip{background:rgba(0,0,0,.4);color:#d8c49a;border:1px solid rgba(232,193,90,.4);border-radius:999px;padding:7px 14px;font-weight:700;min-height:38px}
+.chip.sel{background:linear-gradient(180deg,#fff0b8,#e8c15a);color:#241a02;border-color:#fff0b8}
+.chip:disabled{opacity:.45}
+#spinBtn{
+  width:118px;height:118px;border-radius:50%;border:4px solid #fff0b8;flex:none;
+  background:radial-gradient(circle at 35% 28%,#ff7d92,#b3122e 55%,#5c0716);
+  color:#fff;font-family:Cinzel,serif;font-weight:900;font-size:23px;letter-spacing:.06em;
+  box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 34px rgba(255,46,77,.45);
+}
+#spinBtn:active{transform:scale(.96)}
+#spinBtn:disabled{opacity:.55;box-shadow:none}
+select{background:#1c050b;color:#ffe9a8;border:1px solid var(--gold-dim);border-radius:12px;padding:10px;font-weight:700;min-height:44px}
+.refill{display:none;margin:12px auto 0;background:linear-gradient(180deg,#8dffb0,#2e9e57);color:#06280f;border:none;border-radius:999px;padding:12px 22px;font-weight:900}
+.refill.show{display:block}
+.panel{border:1px solid rgba(232,193,90,.4);border-radius:18px;padding:16px;background:linear-gradient(180deg,rgba(42,10,18,.8),rgba(12,4,7,.92));margin-bottom:14px}
+.panel h2{font-family:Cinzel,serif;margin:0 0 10px;font-size:18px;color:#ffd76a;letter-spacing:.04em}
+.panel p,.panel li{color:#e6d5ae;font-size:14px;line-height:1.55}
+.panel ul{margin:0;padding-left:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:rgba(0,0,0,.35);border-radius:12px;padding:9px 11px}
+.stat .lab{font-size:11px;letter-spacing:.1em;color:#c9a95e;font-weight:800}
+.stat .val{font-size:18px;font-weight:800;color:#fff3c4}
+.history{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;max-height:320px;overflow:auto}
+.history li{background:rgba(0,0,0,.35);border-radius:11px;padding:8px 11px;font-size:13px;color:#e6d5ae}
+.history b{color:#8dffb0}
+.history .tags{color:#ffcf7d;font-weight:700}
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,140%);transition:transform .35s;z-index:60;max-width:min(92vw,560px);
+  background:linear-gradient(180deg,#3d0710,#1c050b);border:1px solid var(--gold);color:#ffe9a8;
+  border-radius:16px;padding:13px 18px;font-weight:700;text-align:center;box-shadow:0 16px 44px rgba(0,0,0,.7);
+}
+.toast.show{transform:translate(-50%,0)}
+.overlay{
+  position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(5,1,3,.82);backdrop-filter:blur(3px);
+}
+.overlay.show{display:flex}
+.celebrate{text-align:center;cursor:pointer;max-width:92vw}
+.celebrate .big{
+  font-family:Cinzel,serif;font-weight:900;line-height:1.02;font-size:clamp(44px,11vw,104px);
+  background:linear-gradient(180deg,#fffbe0,#ffd76a 55%,#a87e22);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 22px rgba(255,190,60,.45));animation:zoom .45s cubic-bezier(.2,1.6,.4,1);
+}
+.celebrate .amount{font-size:clamp(30px,7vw,58px);font-weight:900;color:#8dffb0;text-shadow:0 0 26px rgba(80,255,140,.55);margin-top:8px;font-variant-numeric:tabular-nums}
+.celebrate .hint{color:#d8c49a;margin-top:14px;font-size:14px}
+@keyframes zoom{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.coinrain{position:fixed;inset:0;pointer-events:none;z-index:71;overflow:hidden;display:none}
+.coinrain.show{display:block}
+.coinrain i{position:absolute;top:-50px;font-size:30px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+.modalcard{
+  background:linear-gradient(180deg,#2a0a12,#120409);border:2px solid var(--gold-dim);border-radius:22px;
+  max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.8);
+}
+.modalcard h2{font-family:Cinzel,serif;color:#ffd76a;margin:0 0 12px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:7px 8px;border-bottom:1px solid rgba(232,193,90,.22);text-align:center;color:#f0dfb2}
+th{color:#ffd76a}
+td:first-child{text-align:left;font-weight:700}
+.fschoices{display:grid;gap:11px;margin-top:8px}
+.fschoice{text-align:left;background:rgba(0,0,0,.4);border:1px solid var(--gold-dim);border-radius:16px;padding:15px 17px;color:#f7ead0}
+.fschoice b{color:#ffd76a;font-size:17px;display:block;margin-bottom:3px}
+.fschoice span{color:#d8c49a;font-size:14px;line-height:1.45}
+.fschoice:hover{border-color:#ffd76a;background:rgba(232,193,90,.12)}
+.orb{
+  position:absolute;z-index:5;width:96px;height:96px;border-radius:50%;display:none;
+  align-items:center;justify-content:center;flex-direction:column;font-weight:900;color:#fff;
+  background:radial-gradient(circle at 32% 28%,#c9f7ff,#2e9be6 45%,#123a8f 80%);
+  box-shadow:0 0 38px rgba(80,190,255,.85),inset 0 -10px 22px rgba(0,0,0,.35);
+  animation:orbfloat 1.1s ease-in-out infinite alternate;
+}
+.orb.show{display:flex}
+.orb .x{font-size:30px;line-height:1}
+.orb small{font-size:10px;letter-spacing:.14em}
+@keyframes orbfloat{from{transform:translateY(-8px) scale(1)}to{transform:translateY(10px) scale(1.06)}}
+footer{text-align:center;color:#a98f5f;font-size:13px;margin-top:22px;line-height:1.6}
+@media(max-width:560px){
+  .jackpots{grid-template-columns:repeat(2,1fr)}
+  #spinBtn{width:104px;height:104px;font-size:20px}
+  .reels{gap:5px;padding:7px}
+  .cell{border-radius:10px}
+}
+#fxCanvas{position:fixed;inset:0;pointer-events:none;z-index:71;display:none}
+#fxCanvas.show{display:block}
+#paySvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
+#paySvg polyline{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14 9;animation:dashmove .5s linear infinite;filter:drop-shadow(0 0 7px rgba(255,215,106,.95))}
+@keyframes dashmove{to{stroke-dashoffset:-23}}
+.rays{
+  position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;pointer-events:none;
+  transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(from 0deg,rgba(255,215,106,.20) 0deg 7deg,transparent 7deg 16deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0%,transparent 62%);
+  mask-image:radial-gradient(circle,#000 0%,transparent 62%);
+  animation:spinrays 14s linear infinite;
+}
+@keyframes spinrays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.celebrate{position:relative;z-index:2}
+.celebrate .big{animation:zoomshake .5s cubic-bezier(.2,1.6,.4,1),textshake .14s .5s infinite alternate}
+@keyframes zoomshake{from{transform:scale(.35) rotate(-4deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes textshake{from{transform:translate(-1.5px,0) rotate(-.4deg)}to{transform:translate(1.5px,-1px) rotate(.4deg)}}
+.machine.shake{animation:machineshake .09s infinite alternate}
+@keyframes machineshake{from{transform:translate(-3px,1px)}to{transform:translate(3px,-2px)}}
+@media(prefers-reduced-motion:reduce){
+  .rays,.celebrate .big,.machine.shake,#paySvg polyline{animation:none}
+  .cell.spinning .ico,.cell.win,.orb{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/">← Menu Fighting</a>
+    <div>
+      <button class="iconbtn" id="payBtn" type="button">📜 Paytable</button>
+      <button class="iconbtn" id="soundBtn" type="button" aria-pressed="true">🔊 Suara</button>
+    </div>
+  </div>
+
+  <div class="banner">🎰 DEMO — koin virtual, bukan judi uang asli. Judol &amp; pinjol bikin MADESU! (masa depan suram)</div>
+
+  <h1>gabut'ers<br>Judol Pinjol MADESU</h1>
+  <p class="sub">Mesin bar elegan ala casino — semua kemenangan cuma koin virtual gratis. Yang asli cuma serunya. ✨</p>
+
+  <div class="jackpots" aria-label="Jackpot progresif">
+    <div class="jp"><div class="lab">MINI</div><div class="val" id="jpMini">1.000</div></div>
+    <div class="jp"><div class="lab">MINOR</div><div class="val" id="jpMinor">5.000</div></div>
+    <div class="jp"><div class="lab">MAJOR</div><div class="val" id="jpMajor">25.000</div></div>
+    <div class="jp grand"><div class="lab">👑 GRAND</div><div class="val" id="jpGrand">100.000</div></div>
+  </div>
+
+  <div class="layout">
+    <section class="machine" aria-label="Mesin slot">
+      <div class="lights" id="lightsTop" aria-hidden="true"></div>
+      <div class="featurebar" id="featureBar">20 paylines • Scatter ⭐ = Free Spins • 6 koin 🪙 = Hold &amp; Win</div>
+      <div style="position:relative" id="reelWrap">
+        <div class="reels" id="reels" aria-label="Reel 5 kali 3"></div>
+        <svg id="paySvg" aria-hidden="true"></svg>
+        <div class="orb" id="orb"><small>MULTIPLIER</small><span class="x" id="orbX">x5</span></div>
+      </div>
+      <div class="windetail" id="winDetail" aria-live="polite"></div>
+
+      <div class="displays">
+        <div class="disp"><div class="lab">SALDO KOIN</div><div class="val" id="balanceVal">10.000</div></div>
+        <div class="disp win"><div class="lab">MENANG</div><div class="val" id="winVal">0</div></div>
+        <div class="disp"><div class="lab">TOTAL BET</div><div class="val" id="betVal">50</div></div>
+      </div>
+
+      <div class="betchips" id="betChips" aria-label="Pilihan bet"></div>
+
+      <div class="controls">
+        <div class="betbox">
+          <button class="ctl" id="betMinus" type="button" aria-label="Kurangi bet">− BET</button>
+          <button class="ctl" id="betPlus" type="button" aria-label="Tambah bet">+ BET</button>
+          <button class="ctl" id="maxBet" type="button">MAX BET</button>
+        </div>
+        <button id="spinBtn" type="button">SPIN</button>
+        <div class="betbox">
+          <label for="autoSel" style="font-weight:800;color:#c9a95e">AUTO</label>
+          <select id="autoSel">
+            <option value="10">10x</option>
+            <option value="25">25x</option>
+            <option value="50">50x</option>
+            <option value="inf">∞</option>
+          </select>
+          <button class="ctl" id="autoBtn" type="button">▶ Autoplay</button>
+          <button class="ctl" id="turboBtn" type="button" aria-pressed="false">⚡ Turbo</button>
+        </div>
+      </div>
+      <button class="refill" id="refillBtn" type="button">🪙 Isi ulang gratis +10.000 koin virtual</button>
+      <div class="lights" id="lightsBottom" aria-hidden="true" style="margin:14px 0 0"></div>
+    </section>
+
+    <aside>
+      <div class="panel">
+        <h2>📊 Statistik Sesi</h2>
+        <div class="stats">
+          <div class="stat"><div class="lab">TOTAL SPIN</div><div class="val" id="stSpins">0</div></div>
+          <div class="stat"><div class="lab">MENANG TERBESAR</div><div class="val" id="stBig">0</div></div>
+          <div class="stat"><div class="lab">RTP SESI</div><div class="val" id="stRtp">—</div></div>
+          <div class="stat"><div class="lab">COMBO</div><div class="val" id="stCombo">x1</div></div>
+          <div class="stat"><div class="lab">REKOR MENANG</div><div class="val" id="stRecord">0</div></div>
+          <div class="stat"><div class="lab">FITUR KENA</div><div class="val" id="stFeatures">0</div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>🎁 Fitur Mesin</h2>
+        <ul>
+          <li><b>⭐ Scatter:</b> 3=10, 4=15, 5=25 Free Spins + pilih mode: Multiplier Naik, Wild Lengket, atau Simbol Premium Saja. Retrigger +5.</li>
+          <li><b>🪙 Hold &amp; Win:</b> 6+ koin BONUS → 3 respin, koin terkunci. Penuh 15 = GRAND Jackpot!</li>
+          <li><b>WILD</b> menggantikan simbol biasa + multiplier acak x2/x3/x5. Kadang satu reel jadi <b>Expanding Wild</b>.</li>
+          <li><b>❓ Mystery Symbol</b> berubah jadi satu simbol sama. <b>🔵 Multiplier Orb</b> x2–x100 bisa jatuh saat menang.</li>
+          <li><b>🍀 Lucky Spin</b> acak: reel wild / scatter boost. <b>Combo Win:</b> menang beruntun menaikkan multiplier.</li>
+          <li><b>BIG WIN</b> ≥15x bet • <b>MEGA</b> ≥35x • <b>SUPER</b> ≥75x • <b>EPIC</b> ≥150x.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>🧾 Riwayat Spin</h2>
+        <ul class="history" id="history"><li>Belum ada spin. Tekan SPIN, koinnya gratis kok. 😄</li></ul>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    Game hiburan satir edukatif. Tidak ada uang asli, deposit, penarikan, atau pembelian koin di sini.<br>
+    Di dunia nyata: judol &amp; pinjol ilegal bikin masa depan suram — yang ini cukup dimainkan, jangan ditiru pakai uang beneran. 🙏
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<div class="overlay" id="celeOverlay">
+  <div class="rays" aria-hidden="true"></div>
+  <div class="celebrate" id="celeBox" role="button" aria-label="Lewati perayaan">
+    <div class="big" id="celeTitle">BIG WIN!</div>
+    <div class="amount" id="celeAmount">0</div>
+    <div class="hint">Klik untuk lanjut</div>
+  </div>
+</div>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+<div class="overlay" id="fsOverlay">
+  <div class="modalcard" role="dialog" aria-label="Pilih mode free spins">
+    <h2 id="fsTitle">⭐ FREE SPINS!</h2>
+    <p style="text-align:center;color:#d8c49a;margin:0">Pilih gaya free spins kamu:</p>
+    <div class="fschoices">
+      <button class="fschoice" type="button" data-mode="mult"><b>📈 Multiplier Naik</b><span>Mulai x1, setiap free spin yang menang menaikkan multiplier +1 untuk spin berikutnya.</span></button>
+      <button class="fschoice" type="button" data-mode="sticky"><b>🧲 Wild Lengket</b><span>Setiap WILD yang mendarat menempel di posisinya sampai free spins selesai.</span></button>
+      <button class="fschoice" type="button" data-mode="premium"><b>👑 Simbol Premium Saja</b><span>Reel hanya berisi BAR, 7, berlian, mahkota, WILD, scatter &amp; koin bonus.</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="payOverlay">
+  <div class="modalcard" role="dialog" aria-label="Paytable">
+    <h2>📜 Paytable</h2>
+    <p style="color:#d8c49a;text-align:center;margin-top:0">Bayaran per payline (bet per line = total bet ÷ 20). Menang dari kiri ke kanan.</p>
+    <table>
+      <thead><tr><th>Simbol</th><th>x3</th><th>x4</th><th>x5</th></tr></thead>
+      <tbody id="payBody"></tbody>
+    </table>
+    <ul style="color:#e6d5ae;line-height:1.6;font-size:14px;padding-left:18px">
+      <li><b>WILD</b> menggantikan semua simbol biasa; garis menang berisi WILD dapat multiplier acak x2/x3/x5. Lima WILD sebaris = WILD LINE.</li>
+      <li><b>⭐ SCATTER</b> di mana saja: 3=10 FS +2x bet, 4=15 FS +5x bet, 5=25 FS +20x bet + MAJOR Jackpot.</li>
+      <li><b>🪙 Koin BONUS</b> 6+ memicu Hold &amp; Win. Koin bisa bernilai MINI/MINOR Jackpot; layar penuh 15 koin = GRAND.</li>
+      <li><b>❓ Mystery</b> semua berubah jadi simbol sama acak. Layar penuh simbol premium = bonus 100x bet (FULL SCREEN).</li>
+      <li><b>🔵 Multiplier Orb</b> x2–x100 kadang jatuh saat menang dan mengalikan kemenangan spin itu.</li>
+      <li><b>Combo:</b> menang beruntun → multiplier x1,5 / x2 / x2,5 … sampai x5.</li>
+      <li>Mode demo dibuat royal: fitur lebih sering muncul daripada mesin sungguhan. Di judol asli, bandar yang menang — makanya MADESU. 😅</li>
+    </ul>
+    <button class="ctl" id="payClose" type="button" style="width:100%">Tutup</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function fmt(n){return Math.round(n).toLocaleString("id-ID")}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function rand(a,b){return a+Math.random()*(b-a)}
+function pickWeighted(list){ // [[value,weight],...]
+  var total=0,i;for(i=0;i<list.length;i++)total+=list[i][1];
+  var r=Math.random()*total;
+  for(i=0;i<list.length;i++){r-=list[i][1];if(r<=0)return list[i][0]}
+  return list[list.length-1][0];
+}
+
+var SYMS={
+  cherry:{ico:"🍒",name:"Ceri",pay:[5,20,50],w:17},
+  lemon:{ico:"🍋",name:"Lemon",pay:[5,15,40],w:17},
+  grapes:{ico:"🍇",name:"Anggur",pay:[8,25,60],w:14},
+  bell:{ico:"🔔",name:"Lonceng",pay:[10,30,80],w:12},
+  bar:{ico:"BAR",name:"BAR",pay:[15,50,150],w:10,premium:true},
+  diamond:{ico:"💎",name:"Berlian",pay:[20,75,200],w:8,premium:true},
+  seven:{ico:"7",name:"Tujuh",pay:[25,100,300],w:7,premium:true},
+  crown:{ico:"👑",name:"Mahkota",pay:[30,120,400],w:6,premium:true},
+  wild:{ico:"WILD",name:"Wild",pay:[50,200,1000],w:4},
+  scatter:{ico:"⭐",name:"Scatter",w:2.2},
+  bonus:{ico:"🪙",name:"Koin Bonus",w:3},
+  mystery:{ico:"?",name:"Mystery",w:2.5}
+};
+var REGULAR=["cherry","lemon","grapes","bell","bar","diamond","seven","crown"];
+var BETS=[10,25,50,100,250,500,1000];
+var LINES=[
+ [1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],
+ [0,0,1,0,0],[2,2,1,2,2],[1,0,0,0,1],[1,2,2,2,1],[0,1,0,1,0],
+ [2,1,2,1,2],[1,0,1,0,1],[1,2,1,2,1],[0,1,1,1,0],[2,1,1,1,2],
+ [1,1,0,1,1],[1,1,2,1,1],[0,2,0,2,0],[2,0,2,0,2],[1,0,2,0,1]
+];
+var JP_SEED={mini:1000,minor:5000,major:25000,grand:100000};
+
+var S={
+  balance:10000,betIdx:2,spinning:false,turbo:false,sound:true,
+  autoLeft:0,autoStop:false,comboStreak:0,
+  jp:{mini:JP_SEED.mini,minor:JP_SEED.minor,major:JP_SEED.major,grand:JP_SEED.grand},
+  stats:{spins:0,wagered:0,returned:0,biggest:0,features:0},
+  record:{biggest:0,spins:0},
+  inFS:false,fsLeft:0,fsMode:null,fsMult:1,fsTotal:0,fsBet:50,sticky:{},
+  lastWin:0
+};
+try{
+  var saved=JSON.parse(localStorage.getItem("madesu-slot-record")||"null");
+  if(saved&&typeof saved.biggest==="number")S.record=saved;
+}catch(e){}
+function saveRecord(){
+  try{localStorage.setItem("madesu-slot-record",JSON.stringify(S.record))}catch(e){}
+}
+
+/* ---------- audio synth ---------- */
+var AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(f,dur,type,vol,delay){
+  if(!S.sound)return;var c=ac();if(!c)return;
+  var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+(delay||0);
+  o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(vol||0.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+0.02);
+}
+function sSpin(){tone(220,.18,"sawtooth",.05);tone(330,.18,"sawtooth",.05,.07);tone(440,.2,"sawtooth",.05,.14)}
+function sStop(){tone(160,.09,"square",.09)}
+function sCoin(){[880,1174,1568].forEach(function(f,i){tone(f,.16,"triangle",.12,i*.07)})}
+function sFanfare(big){var n=big?[523,659,784,1046,784,1046,1318]:[523,659,784,1046];n.forEach(function(f,i){tone(f,.32,"triangle",.14,i*.13)})}
+function sScatter(){tone(1046,.25,"sine",.14);tone(1568,.35,"sine",.14,.12)}
+
+/* ---------- board ---------- */
+var cells=[]; // cells[row][col]
+(function build(){
+  var reels=$("reels");
+  for(var r=0;r<3;r++){cells.push([]);
+    for(var c=0;c<5;c++){
+      var d=document.createElement("div");d.className="cell";
+      d.innerHTML='<div class="ico"></div><div class="tag"></div>';
+      reels.appendChild(d);cells[r].push(d);
+    }
+  }
+  ["lightsTop","lightsBottom"].forEach(function(id){
+    var box=$(id);
+    for(var i=0;i<18;i++){var s=document.createElement("i");if(i%2===0)s.className="on";box.appendChild(s)}
+  });
+  setInterval(function(){
+    document.querySelectorAll(".lights i").forEach(function(el,i){
+      el.classList.toggle("on",(i+Math.floor(Date.now()/450))%2===0);
+    });
+  },450);
+})();
+
+function coinValue(){
+  return pickWeighted([[1,34],[2,26],[3,18],[5,12],[10,6],["MINI",3],["MINOR",1]]);
+}
+function makeCell(t){return{t:t,v:t==="bonus"?coinValue():null}}
+function renderCell(r,c,cell,extraClass){
+  var el=cells[r][c],sym=SYMS[cell.t];
+  el.className="cell sym-"+cell.t+(extraClass?" "+extraClass:"");
+  el.querySelector(".ico").textContent=sym.ico;
+  var tag="";
+  if(cell.t==="scatter")tag="SCATTER";
+  else if(cell.t==="bonus")tag=(typeof cell.v==="number"?cell.v+"x":cell.v);
+  else if(cell.t==="mystery")tag="MYSTERY";
+  el.querySelector(".tag").textContent=tag;
+}
+function renderGrid(grid){
+  for(var r=0;r<3;r++)for(var c=0;c<5;c++)renderCell(r,c,grid[r][c]);
+}
+var startGrid=[["crown","seven","bar","diamond","crown"],["cherry","wild","scatter","bonus","bell"],["grapes","lemon","mystery","seven","cherry"]]
+  .map(function(row){return row.map(makeCell)});
+renderGrid(startGrid);
+
+/* ---------- UI helpers ---------- */
+function bet(){return BETS[S.betIdx]}
+function updateUI(){
+  $("balanceVal").textContent=fmt(S.balance);
+  $("betVal").textContent=fmt(S.inFS?S.fsBet:bet());
+  $("winVal").textContent=fmt(S.lastWin);
+  $("jpMini").textContent=fmt(S.jp.mini);$("jpMinor").textContent=fmt(S.jp.minor);
+  $("jpMajor").textContent=fmt(S.jp.major);$("jpGrand").textContent=fmt(S.jp.grand);
+  $("stSpins").textContent=fmt(S.stats.spins);
+  $("stBig").textContent=fmt(S.stats.biggest);
+  $("stRtp").textContent=S.stats.wagered>0?Math.round(S.stats.returned/S.stats.wagered*100)+"%":"—";
+  $("stCombo").textContent="x"+comboMult().toString().replace(".",",");
+  $("stRecord").textContent=fmt(S.record.biggest);
+  $("stFeatures").textContent=fmt(S.stats.features);
+  $("refillBtn").classList.toggle("show",S.balance<bet()&&!S.spinning);
+  document.querySelectorAll("#betChips .chip").forEach(function(ch,i){
+    ch.classList.toggle("sel",i===S.betIdx);ch.disabled=S.spinning||S.inFS;
+  });
+  ["betMinus","betPlus","maxBet"].forEach(function(id){$(id).disabled=S.spinning||S.inFS});
+  $("spinBtn").disabled=S.spinning||S.inFS;
+  $("autoBtn").textContent=S.autoLeft>0||S.autoRunning?"⏹ Stop Auto":"▶ Autoplay";
+}
+function comboMult(){return Math.min(1+S.comboStreak*0.5,5)}
+var toastTimer=null;
+function toast(msg,ms){
+  var t=$("toast");t.innerHTML=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},ms||3600);
+}
+function featureBar(html){$("featureBar").innerHTML=html}
+function addHistory(betAmt,win,tags){
+  var ul=$("history");
+  if(S.stats.spins===1)ul.innerHTML="";
+  var li=document.createElement("li");
+  li.innerHTML="Spin #"+S.stats.spins+" • bet "+fmt(betAmt)+" → "+(win>0?"<b>+"+fmt(win)+"</b>":"0")+
+    (tags.length?' <span class="tags">'+tags.join(" • ")+"</span>":"");
+  ul.insertBefore(li,ul.firstChild);
+  while(ul.children.length>14)ul.removeChild(ul.lastChild);
+}
+
+/* ---------- canvas FX: coin rain, confetti, fireworks ---------- */
+var FX={parts:[],raf:null,fireTimer:null};
+function fxResize(){
+  var cv=$("fxCanvas");cv.width=window.innerWidth;cv.height=window.innerHeight;
+}
+function fxBurst(x,y){
+  var colors=["#ffd76a","#ff5d7e","#7ee2ff","#8dffb0","#d9a7ff","#ffffff"];
+  for(var i=0;i<70;i++){
+    var a=Math.random()*Math.PI*2,sp=rand(1.5,7);
+    FX.parts.push({type:"spark",x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+      life:rand(45,85),max:85,color:colors[i%colors.length],size:rand(2,4.5)});
+  }
+  tone(rand(300,520),.25,"sawtooth",.05);
+}
+function launchFx(big,jackpot){
+  var cv=$("fxCanvas");fxResize();cv.classList.add("show");
+  var W=cv.width,colors=["#e8c15a","#b3122e","#fff0b8","#2e9be6","#8dffb0","#ff5d7e"];
+  var nCoins=big?90:50,nConf=big?130:70,i;
+  for(i=0;i<nCoins;i++)FX.parts.push({type:"coin",x:rand(0,W),y:rand(-cv.height*0.7,-20),
+    vy:rand(2.6,6),vx:rand(-0.7,0.7),r:rand(8,17),rot:rand(0,6.28),vr:rand(0.08,0.24)});
+  for(i=0;i<nConf;i++)FX.parts.push({type:"conf",x:rand(0,W),y:rand(-cv.height*0.7,-10),
+    vy:rand(1.8,4.4),vx:rand(-1.4,1.4),w:rand(6,12),h:rand(4,8),rot:rand(0,6.28),vr:rand(-0.2,0.2),
+    color:colors[i%colors.length]});
+  if(jackpot||big){
+    fxBurst(W*rand(0.2,0.8),cv.height*rand(0.15,0.4));
+    FX.fireTimer=setInterval(function(){
+      fxBurst(W*rand(0.12,0.88),cv.height*rand(0.1,0.45));
+    },520);
+  }
+  if(!FX.raf)fxLoop();
+}
+function fxLoop(){
+  var cv=$("fxCanvas"),ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,cv.width,cv.height);
+  FX.parts=FX.parts.filter(function(p){
+    if(p.type==="spark")return p.life>0;
+    return p.y<cv.height+40;
+  });
+  FX.parts.forEach(function(p){
+    if(p.type==="coin"){
+      p.y+=p.vy;p.x+=p.vx;p.rot+=p.vr;
+      ctx.save();ctx.translate(p.x,p.y);ctx.scale(Math.abs(Math.cos(p.rot))*0.85+0.15,1);
+      ctx.beginPath();ctx.arc(0,0,p.r,0,6.29);
+      ctx.fillStyle="#f2c94c";ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#a87e22";ctx.stroke();
+      ctx.beginPath();ctx.arc(0,0,p.r*0.62,0,6.29);ctx.strokeStyle="#ffe9a8";ctx.lineWidth=2;ctx.stroke();
+      ctx.restore();
+    }else if(p.type==="conf"){
+      p.y+=p.vy;p.x+=p.vx+Math.sin(p.rot*2)*0.8;p.rot+=p.vr;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+      ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+    }else{
+      p.life--;p.x+=p.vx;p.y+=p.vy;p.vy+=0.055;p.vx*=0.985;
+      ctx.save();ctx.globalAlpha=Math.max(0,p.life/p.max);
+      ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,6.29);ctx.fillStyle=p.color;
+      ctx.shadowColor=p.color;ctx.shadowBlur=12;ctx.fill();ctx.restore();
+    }
+  });
+  if(FX.parts.length){FX.raf=requestAnimationFrame(fxLoop)}
+  else{FX.raf=null;cv.classList.remove("show");ctx.clearRect(0,0,cv.width,cv.height)}
+}
+function stopFx(){
+  clearInterval(FX.fireTimer);FX.fireTimer=null;
+  FX.parts=FX.parts.filter(function(p){return p.type==="spark"});
+}
+
+/* ---------- glowing paylines ---------- */
+var LINE_COLORS=["#ffd76a","#ff5d7e","#7ee2ff","#8dffb0","#d9a7ff","#ffb35c"];
+function drawPaylines(ev){
+  var svg=$("paySvg"),wrap=$("reelWrap");
+  var wr=wrap.getBoundingClientRect();
+  svg.setAttribute("viewBox","0 0 "+wr.width+" "+wr.height);
+  var html="";
+  ev.lines.forEach(function(l,idx){
+    var pts=[];
+    for(var c=0;c<l.count;c++){
+      var cell=cells[LINES[l.line-1][c]][c],r=cell.getBoundingClientRect();
+      pts.push((r.left-wr.left+r.width/2)+","+(r.top-wr.top+r.height/2));
+    }
+    html+='<polyline points="'+pts.join(" ")+'" stroke="'+LINE_COLORS[idx%LINE_COLORS.length]+'"/>';
+  });
+  svg.innerHTML=html;
+}
+function clearPaylines(){$("paySvg").innerHTML=""}
+
+/* ---------- celebration (skip-able) ---------- */
+function celebrate(title,amount,big){
+  return new Promise(function(resolve){
+    var ov=$("celeOverlay"),amt=$("celeAmount");
+    $("celeTitle").textContent=title;
+    ov.classList.add("show");
+    var jackpot=/JACKPOT|GRAND|EPIC/.test(title);
+    launchFx(big,jackpot);
+    var machine=document.querySelector(".machine");
+    if(big)machine.classList.add("shake");
+    sFanfare(big);setTimeout(sCoin,350);
+    var clink=setInterval(function(){tone(rand(1750,2650),.09,"triangle",.045)},150);
+    var done=false,start=performance.now(),dur=S.turbo?950:2200;
+    function finish(){
+      if(done)return;done=true;
+      clearInterval(clink);stopFx();machine.classList.remove("shake");
+      amt.textContent=fmt(amount);
+      setTimeout(function(){ov.classList.remove("show");resolve()},280);
+    }
+    ov.onclick=finish;
+    (function tick(now){
+      if(done)return;
+      var p=Math.min(1,(now-start)/dur);
+      amt.textContent=fmt(amount*(1-Math.pow(1-p,3)));
+      if(p<1)requestAnimationFrame(tick);else setTimeout(finish,700);
+    })(start);
+  });
+}
+function winTierTitle(total,betAmt,special){
+  var x=total/betAmt;
+  if(special)return special;
+  if(x>=150)return "EPIC WIN!";
+  if(x>=75)return "SUPER WIN!";
+  if(x>=35)return "MEGA WIN!";
+  if(x>=15)return "BIG WIN!";
+  return null;
+}
+
+/* ---------- grid generation ---------- */
+function randSym(premium){
+  var pool=[];
+  Object.keys(SYMS).forEach(function(k){
+    if(premium&&!(SYMS[k].premium||k==="wild"||k==="scatter"||k==="bonus"))return;
+    pool.push([k,SYMS[k].w]);
+  });
+  return pickWeighted(pool);
+}
+function freePositions(grid,avoid){
+  var pos=[];
+  for(var r=0;r<3;r++)for(var c=0;c<5;c++){
+    if(avoid&&avoid[r+","+c])continue;
+    pos.push([r,c]);
+  }
+  for(var i=pos.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=pos[i];pos[i]=pos[j];pos[j]=t}
+  return pos;
+}
+function generateGrid(opts){
+  var premium=opts.premium,grid=[],r,c;
+  for(r=0;r<3;r++){grid.push([]);for(c=0;c<5;c++)grid[r].push(makeCell(randSym(premium)))}
+  // sticky wilds first so forced placements avoid them
+  if(opts.sticky){
+    Object.keys(opts.sticky).forEach(function(k){
+      var p=k.split(",");grid[+p[0]][+p[1]]=makeCell("wild");
+    });
+  }
+  var avoid=opts.sticky||null;
+  // Lucky Spin
+  var lucky=null;
+  if(opts.allowLucky&&Math.random()<0.05){
+    if(Math.random()<0.5){
+      var col=Math.floor(Math.random()*5);
+      for(r=0;r<3;r++)grid[r][col]=makeCell("wild");
+      lucky="🍀 LUCKY SPIN! Reel "+(col+1)+" jadi WILD semua!";
+    }else{
+      var pos=freePositions(grid,avoid);
+      grid[pos[0][0]][pos[0][1]]=makeCell("scatter");
+      grid[pos[1][0]][pos[1][1]]=makeCell("scatter");
+      lucky="🍀 LUCKY SPIN! Scatter Boost — 2 scatter gratis, cari satu lagi!";
+    }
+  }
+  // Demo generosity: features show up regularly
+  var roll=Math.random();
+  if(roll<0.028){
+    var nScatter=pickWeighted([[3,68],[4,26],[5,6]]);
+    var pos2=freePositions(grid,avoid),placed=0;
+    for(var i=0;i<pos2.length&&placed<nScatter;i++){
+      var cell=grid[pos2[i][0]][pos2[i][1]];
+      if(cell.t==="scatter"){placed++;continue}
+      grid[pos2[i][0]][pos2[i][1]]=makeCell("scatter");placed++;
+    }
+  }else if(roll<0.056){
+    var nBonus=pickWeighted([[6,55],[7,30],[8,15]]);
+    var pos3=freePositions(grid,avoid),placedB=0;
+    for(var j=0;j<pos3.length&&placedB<nBonus;j++){
+      var cellB=grid[pos3[j][0]][pos3[j][1]];
+      if(cellB.t==="bonus"){placedB++;continue}
+      if(cellB.t==="scatter")continue;
+      grid[pos3[j][0]][pos3[j][1]]=makeCell("bonus");placedB++;
+    }
+  }
+  return{grid:grid,lucky:lucky};
+}
+function countType(grid,t){
+  var n=0;grid.forEach(function(row){row.forEach(function(cell){if(cell.t===t)n++})});return n;
+}
+
+/* ---------- reel animation with scatter anticipation ---------- */
+async function animateReels(grid){
+  var intervals=[];
+  for(var c=0;c<5;c++){
+    (function(col){
+      for(var r=0;r<3;r++)cells[r][col].classList.add("spinning");
+      intervals[col]=setInterval(function(){
+        for(var r2=0;r2<3;r2++){
+          var t=randSym(false);
+          cells[r2][col].querySelector(".ico").textContent=SYMS[t].ico;
+          cells[r2][col].querySelector(".tag").textContent="";
+        }
+      },70);
+    })(c);
+  }
+  sSpin();
+  var stoppedScatter=0;
+  for(var col=0;col<5;col++){
+    var wait=S.turbo?130:430+col*60;
+    if(stoppedScatter>=2&&col<5){
+      for(var r3=0;r3<3;r3++)cells[r3][col].classList.add("anticip");
+      featureBar("⭐⭐ Dua scatter! Reel berikutnya… deg-degan ala judol, tapi ini gratis 😄");
+      tone(700+col*160,.3,"sine",.12);
+      wait+=S.turbo?260:820;
+    }
+    await sleep(wait);
+    clearInterval(intervals[col]);
+    for(var r4=0;r4<3;r4++){
+      renderCell(r4,col,grid[r4][col]);
+      if(grid[r4][col].t==="scatter"){stoppedScatter++;sScatter()}
+      if(grid[r4][col].t==="bonus")tone(990,.15,"triangle",.1);
+    }
+    sStop();
+  }
+  await sleep(S.turbo?60:220);
+}
+
+/* ---------- line evaluation ---------- */
+function evaluate(grid,betAmt){
+  var lineBet=betAmt/20,lines=[],winCells={},total=0,tags=[];
+  var hasFive=false,hasWildLine=false;
+  LINES.forEach(function(line,li){
+    var seq=line.map(function(row,col){return grid[row][col].t});
+    if(seq[0]==="scatter"||seq[0]==="bonus")return;
+    // first non-wild symbol
+    var sym=null;
+    for(var i=0;i<5;i++){if(seq[i]!=="wild"){sym=seq[i];break}}
+    var best=null;
+    if(sym&&REGULAR.indexOf(sym)>=0){
+      var cnt=0,wilds=0;
+      for(var j=0;j<5;j++){
+        if(seq[j]===sym)cnt++;
+        else if(seq[j]==="wild"){cnt++;wilds++}
+        else break;
+      }
+      if(cnt>=3)best={sym:sym,count:cnt,wilds:wilds,pay:SYMS[sym].pay[cnt-3]*lineBet};
+    }
+    // pure wild prefix
+    var wcnt=0;while(wcnt<5&&seq[wcnt]==="wild")wcnt++;
+    if(wcnt>=3){
+      var wpay=SYMS.wild.pay[wcnt-3]*lineBet;
+      if(!best||wpay>best.pay)best={sym:"wild",count:wcnt,wilds:wcnt,pay:wpay};
+    }
+    if(!best)return;
+    var mult=1;
+    if(best.wilds>0&&best.sym!=="wild")mult=pickWeighted([[2,55],[3,30],[5,15]]);
+    best.pay*=mult;best.mult=mult;best.line=li+1;
+    best.kind=best.count===5?"FIVE OF A KIND":best.count===4?"FOUR OF A KIND":"THREE OF A KIND";
+    if(best.count===5){hasFive=true;tags.push("FIVE OF A KIND")}
+    else if(best.count===4)tags.push("FOUR OF A KIND");
+    if(best.wilds>0){tags.push("WILD LINE");if(best.sym==="wild"&&best.count===5)hasWildLine=true}
+    for(var k=0;k<best.count;k++)winCells[line[k]+","+k]=true;
+    total+=best.pay;lines.push(best);
+  });
+  // full screen premium
+  var first=grid[0][0].t,fullScreen=SYMS[first]&&SYMS[first].premium&&
+    grid.every(function(row){return row.every(function(cell){return cell.t===first})});
+  return{lines:lines,total:total,winCells:winCells,tags:tags,hasFive:hasFive,
+         hasWildLine:hasWildLine,fullScreen:fullScreen?first:null};
+}
+function showWinDetail(ev,extra){
+  var box=$("winDetail");box.innerHTML="";
+  ev.lines.slice(0,8).forEach(function(l){
+    var s=document.createElement("span");
+    s.textContent="Line "+l.line+" • "+SYMS[l.sym].ico+" x"+l.count+" "+l.kind+
+      (l.mult>1?" • WILD x"+l.mult:"")+" • +"+fmt(l.pay);
+    box.appendChild(s);
+  });
+  (extra||[]).forEach(function(t){
+    var s=document.createElement("span");s.textContent=t;box.appendChild(s);
+  });
+  Object.keys(ev.winCells).forEach(function(k){
+    var p=k.split(",");cells[+p[0]][+p[1]].classList.add("win");
+  });
+  drawPaylines(ev);
+}
+
+/* ---------- Hold & Win bonus ---------- */
+async function holdAndWin(grid,betAmt){
+  S.stats.features++;
+  var locked={};
+  grid.forEach(function(row,r){row.forEach(function(cell,c){
+    if(cell.t==="bonus")locked[r+","+c]=cell;
+  })});
+  function renderHW(newKeys){
+    for(var r=0;r<3;r++)for(var c=0;c<5;c++){
+      var k=r+","+c;
+      if(locked[k])renderCell(r,c,locked[k],"locked"+(newKeys&&newKeys[k]?" flash":""));
+      else renderCell(r,c,{t:"bonus",v:""},"dim");
+    }
+  }
+  var respins=3;
+  featureBar("🪙 HOLD &amp; WIN! Koin terkunci: "+Object.keys(locked).length+"/15 • Respin: "+respins);
+  renderHW(null);sFanfare(false);
+  await sleep(S.turbo?500:1100);
+  while(respins>0&&Object.keys(locked).length<15){
+    respins--;
+    var newKeys={};
+    for(var r=0;r<3;r++)for(var c=0;c<5;c++){
+      var k=r+","+c;
+      if(!locked[k]&&Math.random()<0.13){locked[k]=makeCell("bonus");newKeys[k]=true}
+    }
+    if(Object.keys(newKeys).length>0){respins=3;sCoin()}
+    else tone(240,.15,"square",.06);
+    renderHW(newKeys);
+    featureBar("🪙 HOLD &amp; WIN! Koin terkunci: "+Object.keys(locked).length+"/15 • Respin: "+respins+
+      (Object.keys(newKeys).length?" • Koin baru! Respin reset 🔥":""));
+    updateUI();
+    await sleep(S.turbo?450:1150);
+  }
+  var total=0,jackpotLabel=null;
+  Object.keys(locked).forEach(function(k){
+    var v=locked[k].v;
+    if(typeof v==="number")total+=v*betAmt;
+    else{
+      var key=v.toLowerCase();total+=S.jp[key];jackpotLabel=v+" JACKPOT!";
+      S.jp[key]=JP_SEED[key];
+    }
+  });
+  var full=Object.keys(locked).length>=15;
+  if(full){total+=S.jp.grand;jackpotLabel="👑 GRAND JACKPOT!";S.jp.grand=JP_SEED.grand}
+  featureBar("🪙 Hold &amp; Win selesai: "+Object.keys(locked).length+" koin = <b>"+fmt(total)+"</b>");
+  var title=jackpotLabel||winTierTitle(total,betAmt,null)||"HOLD & WIN!";
+  await celebrate(title,total,!!jackpotLabel||total>=35*betAmt);
+  return total;
+}
+
+/* ---------- Free Spins ---------- */
+function chooseFSMode(count){
+  return new Promise(function(resolve){
+    $("fsTitle").textContent="⭐ "+count+" FREE SPINS!";
+    var ov=$("fsOverlay");ov.classList.add("show");sFanfare(false);
+    ov.querySelectorAll(".fschoice").forEach(function(btn){
+      btn.onclick=function(){ov.classList.remove("show");resolve(btn.getAttribute("data-mode"))};
+    });
+  });
+}
+var FS_MODE_NAME={mult:"📈 Multiplier Naik",sticky:"🧲 Wild Lengket",premium:"👑 Simbol Premium"};
+async function startFreeSpins(scatterCount,betAmt){
+  S.stats.features++;
+  var count=scatterCount===3?10:scatterCount===4?15:25;
+  var mode=await chooseFSMode(count);
+  S.inFS=true;S.fsLeft=count;S.fsMode=mode;S.fsMult=1;S.fsTotal=0;S.fsBet=betAmt;S.sticky={};
+  featureBar("⭐ FREE SPINS mulai! Mode "+FS_MODE_NAME[mode]+" • "+count+" spin gratis");
+  updateUI();
+  await sleep(S.turbo?350:900);
+  while(S.fsLeft>0){
+    S.fsLeft--;
+    featureBar("⭐ FREE SPINS sisa "+S.fsLeft+" • "+FS_MODE_NAME[mode]+
+      (mode==="mult"?" • Multiplier x"+S.fsMult:"")+
+      (mode==="sticky"?" • Wild lengket: "+Object.keys(S.sticky).length:"")+
+      " • Total menang FS: "+fmt(S.fsTotal));
+    updateUI();
+    var win=await spinOnce(true);
+    S.fsTotal+=win;
+    if(mode==="mult"&&win>0)S.fsMult=Math.min(S.fsMult+1,15);
+    await sleep(S.turbo?180:520);
+  }
+  var total=S.fsTotal;
+  S.inFS=false;S.fsMode=null;S.sticky={};
+  featureBar("⭐ Free Spins selesai! Total menang: <b>"+fmt(total)+"</b> koin virtual");
+  if(total>0)await celebrate(winTierTitle(total,betAmt,null)||"FREE SPINS MENANG!",total,total>=35*betAmt);
+  updateUI();
+  return total;
+}
+
+/* ---------- core spin ---------- */
+async function spinOnce(free){
+  var betAmt=free?S.fsBet:bet();
+  S.stats.spins++;S.record.spins++;
+  var comboApplied=free?1:comboMult();
+  if(!free){
+    S.balance-=betAmt;S.stats.wagered+=betAmt;
+    S.jp.mini+=betAmt*0.005;S.jp.minor+=betAmt*0.01;
+    S.jp.major+=betAmt*0.02;S.jp.grand+=betAmt*0.05;
+  }
+  S.lastWin=0;$("winDetail").innerHTML="";clearPaylines();$("orb").classList.remove("show");
+  updateUI();
+
+  var gen=generateGrid({
+    premium:free&&S.fsMode==="premium",
+    sticky:free&&S.fsMode==="sticky"?S.sticky:null,
+    allowLucky:true
+  });
+  var grid=gen.grid;
+  if(gen.lucky){featureBar(gen.lucky);toast(gen.lucky,2600);sScatter();await sleep(S.turbo?250:750)}
+  else if(!free)featureBar("🎰 Berputar… semoga scatter ⭐ &amp; koin 🪙 mampir!");
+  await animateReels(grid);
+
+  // Mystery symbol reveal
+  if(countType(grid,"mystery")>0){
+    var reveal=pickWeighted([["cherry",14],["lemon",14],["grapes",13],["bell",13],["bar",12],["diamond",12],["seven",11],["crown",11]]);
+    grid.forEach(function(row,r){row.forEach(function(cell,c){
+      if(cell.t==="mystery"){grid[r][c]=makeCell(reveal);renderCell(r,c,grid[r][c],"flash")}
+    })});
+    toast("❓ Mystery Symbol berubah jadi "+SYMS[reveal].ico+" "+SYMS[reveal].name+"!",2400);
+    sScatter();await sleep(S.turbo?300:800);
+  }
+  // Expanding wild (random)
+  var expanded=false;
+  if(Math.random()<0.022){
+    var cols=[0,1,2,3,4].filter(function(col){
+      return grid.every(function(row){return row[col].t!=="scatter"&&row[col].t!=="bonus"});
+    });
+    if(cols.length){
+      var ecol=cols[Math.floor(Math.random()*cols.length)];
+      for(var r=0;r<3;r++){grid[r][ecol]=makeCell("wild");renderCell(r,ecol,grid[r][ecol],"flash")}
+      expanded=true;
+      toast("🌟 EXPANDING WILD! Reel "+(ecol+1)+" jadi WILD semua!",2800);
+      sFanfare(false);await sleep(S.turbo?300:850);
+    }
+  }
+  // Sticky wilds collect
+  if(free&&S.fsMode==="sticky"){
+    grid.forEach(function(row,r){row.forEach(function(cell,c){
+      if(cell.t==="wild")S.sticky[r+","+c]=true;
+    })});
+  }
+
+  var ev=evaluate(grid,betAmt);
+  var nScatter=countType(grid,"scatter"),nBonus=countType(grid,"bonus");
+  var tags=ev.tags.slice();
+  if(expanded)tags.push("EXPANDING WILD");
+  if(gen.lucky)tags.push("LUCKY SPIN");
+  var extras=[];
+
+  var scatterPay=0,majorWin=0;
+  if(nScatter>=3){
+    scatterPay=betAmt*(nScatter===3?2:nScatter===4?5:20);
+    extras.push("⭐ Scatter x"+nScatter+" +"+fmt(scatterPay));
+    tags.push("SCATTER x"+nScatter);
+    if(nScatter>=5){majorWin=S.jp.major;S.jp.major=JP_SEED.major;tags.push("MAJOR JACKPOT")}
+  }
+  var fullPay=0;
+  if(ev.fullScreen){
+    fullPay=betAmt*100;tags.push("FULL SCREEN");
+    extras.push("👑 FULL SCREEN "+SYMS[ev.fullScreen].ico+" +"+fmt(fullPay));
+  }
+  var subtotal=ev.total+scatterPay+fullPay;
+
+  var fsMultApplied=(free&&S.fsMode==="mult")?S.fsMult:1;
+  if(fsMultApplied>1&&subtotal>0)extras.push("📈 FS Multiplier x"+fsMultApplied);
+  if(comboApplied>1&&subtotal>0){extras.push("🔥 Combo x"+comboApplied.toString().replace(".",","));tags.push("COMBO x"+comboApplied)}
+
+  // Multiplier orb (gates-style)
+  var orbMult=1;
+  if(subtotal>0&&Math.random()<0.20){
+    orbMult=pickWeighted([[2,30],[3,24],[4,16],[5,12],[6,7],[8,5],[10,3],[15,1.6],[25,0.9],[50,0.35],[100,0.15]]);
+    var orb=$("orb");$("orbX").textContent="x"+orbMult;
+    orb.style.left=rand(8,72)+"%";orb.style.top=rand(6,55)+"%";
+    orb.classList.add("show");
+    tone(520,.3,"sine",.13);tone(780,.35,"sine",.13,.14);tone(1040,.4,"sine",.13,.28);
+    toast("🔵 MULTIPLIER ORB jatuh: x"+orbMult+"!",2400);
+    tags.push("ORB x"+orbMult);extras.push("🔵 Orb x"+orbMult);
+    await sleep(S.turbo?450:1050);
+  }
+
+  var total=Math.round(subtotal*fsMultApplied*comboApplied*orbMult)+majorWin;
+  showWinDetail(ev,extras);
+  if(total>0){S.balance+=total;S.stats.returned+=total}
+  S.lastWin=total;
+  updateUI();
+
+  // celebration tiers & specials
+  var special=null;
+  if(majorWin>0)special="🏆 MAJOR JACKPOT!";
+  else if(ev.fullScreen)special="👑 FULL SCREEN!";
+  else if(ev.hasWildLine)special="🌟 WILD LINE!";
+  var title=winTierTitle(total,betAmt,special)||(ev.hasFive&&total>0?"FIVE OF A KIND!":null);
+  if(title&&total>0)await celebrate(title,total,total>=35*betAmt||!!majorWin);
+  else if(total>0)sCoin();
+  $("orb").classList.remove("show");
+
+  // combo streak (base game)
+  if(!free){
+    if(total>0)S.comboStreak++;else S.comboStreak=0;
+  }
+
+  var grandTotal=total;
+  // Hold & Win
+  if(nBonus>=6){
+    tags.push("HOLD & WIN");
+    var hw=await holdAndWin(grid,betAmt);
+    S.balance+=hw;S.stats.returned+=hw;S.lastWin+=hw;grandTotal+=hw;
+    updateUI();
+  }
+  // Scatter -> free spins / retrigger
+  if(nScatter>=3){
+    if(free){
+      S.fsLeft+=5;tags.push("RETRIGGER +5");
+      toast("⭐⭐⭐ RETRIGGER! +5 Free Spins!",3000);sFanfare(false);
+      featureBar("⭐ RETRIGGER +5! Sisa Free Spins: "+S.fsLeft);
+      await sleep(S.turbo?350:900);
+    }else{
+      var fsTotal=await startFreeSpins(nScatter,betAmt);
+      grandTotal+=fsTotal;
+    }
+  }
+  // Near-miss satire
+  if(nBonus===5){
+    toast("😱 Hampir Hold &amp; Win — kurang 1 koin! <i>“Hampir…”</i> kata judol. Di uang asli, “hampir” tetap rugi. Untung ini demo gratis.",4600);
+    tags.push("NEAR JACKPOT");
+  }else if(nScatter===2&&!gen.lucky){
+    toast("⭐⭐ Hampir scatter! Mesin asli sengaja bikin “hampir” biar nagih — di sini cukup ketawa saja. 😄",4200);
+    tags.push("NEAR SCATTER");
+  }
+
+  if(grandTotal>S.stats.biggest)S.stats.biggest=grandTotal;
+  if(grandTotal>S.record.biggest){S.record.biggest=grandTotal;saveRecord()}
+  addHistory(betAmt,grandTotal,(free?["FREE SPIN"]:[]).concat(tags.filter(function(t,i){return tags.indexOf(t)===i})));
+  if(!free&&nScatter<3&&nBonus<6){
+    featureBar(total>0?"🎉 Menang <b>"+fmt(total)+"</b> koin virtual!"+(S.comboStreak>=2?' <span class="combo">🔥 Combo x'+comboMult().toString().replace(".",",")+" untuk spin berikutnya!</span>":"")
+      :"Belum kena. Koin virtual, jadi santai saja — spin lagi? 😄");
+  }
+  updateUI();
+  return grandTotal;
+}
+
+async function doSpin(){
+  if(S.spinning||S.inFS)return false;
+  if(S.balance<bet()){
+    toast("Saldo koin habis! Di demo tinggal isi ulang gratis — di judol asli, yang habis uang beneran. 😅",4200);
+    updateUI();return false;
+  }
+  S.spinning=true;updateUI();
+  try{await spinOnce(false)}finally{S.spinning=false;updateUI()}
+  return true;
+}
+
+/* ---------- controls ---------- */
+(function initControls(){
+  var chips=$("betChips");
+  BETS.forEach(function(b,i){
+    var btn=document.createElement("button");
+    btn.type="button";btn.className="chip";btn.textContent=fmt(b);
+    btn.onclick=function(){S.betIdx=i;tone(660,.08,"triangle",.08);updateUI()};
+    chips.appendChild(btn);
+  });
+  $("betMinus").onclick=function(){S.betIdx=Math.max(0,S.betIdx-1);updateUI()};
+  $("betPlus").onclick=function(){S.betIdx=Math.min(BETS.length-1,S.betIdx+1);updateUI()};
+  $("maxBet").onclick=function(){S.betIdx=BETS.length-1;toast("MAX BET "+fmt(bet())+" koin virtual. Gaya sultan, risiko nol. 👑",2400);updateUI()};
+  $("spinBtn").onclick=function(){ac();doSpin()};
+  $("turboBtn").onclick=function(){
+    S.turbo=!S.turbo;this.setAttribute("aria-pressed",S.turbo?"true":"false");
+    toast(S.turbo?"⚡ Turbo ON — reel ngebut!":"Turbo OFF",1800);
+  };
+  $("soundBtn").onclick=function(){
+    S.sound=!S.sound;this.setAttribute("aria-pressed",S.sound?"true":"false");
+    this.textContent=S.sound?"🔊 Suara":"🔇 Mute";
+    if(S.sound)sCoin();
+  };
+  $("refillBtn").onclick=function(){
+    S.balance+=10000;sCoin();
+    toast("🪙 +10.000 koin virtual gratis! Coba di pinjol: yang datang tagihan, bukan koin. 😄",3600);
+    updateUI();
+  };
+  $("autoBtn").onclick=async function(){
+    if(S.autoRunning){S.autoStop=true;toast("⏹ Autoplay berhenti setelah spin ini.",2000);return}
+    ac();
+    var v=$("autoSel").value;
+    var left=v==="inf"?Infinity:parseInt(v,10);
+    S.autoRunning=true;S.autoStop=false;S.autoLeft=left;updateUI();
+    while(!S.autoStop&&left>0){
+      var ok=await doSpin();
+      if(!ok)break;
+      left--;S.autoLeft=left;
+      if(left>0&&!S.autoStop)await sleep(S.turbo?120:420);
+    }
+    S.autoRunning=false;S.autoLeft=0;updateUI();
+  };
+  $("payBtn").onclick=function(){$("payOverlay").classList.add("show")};
+  $("payClose").onclick=function(){$("payOverlay").classList.remove("show")};
+  $("payOverlay").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show")});
+  document.addEventListener("keydown",function(e){
+    if(e.code==="Space"&&!$("payOverlay").classList.contains("show")&&!$("fsOverlay").classList.contains("show")){
+      e.preventDefault();ac();doSpin();
+    }
+  });
+  // paytable rows
+  var order=["crown","seven","diamond","bar","bell","grapes","lemon","cherry","wild"];
+  $("payBody").innerHTML=order.map(function(k){
+    var s=SYMS[k];
+    var label=(k==="bar"||k==="wild")?s.name:s.ico+" "+s.name;
+    return "<tr><td>"+label+"</td><td>"+s.pay[0]+"</td><td>"+s.pay[1]+"</td><td>"+s.pay[2]+"</td></tr>";
+  }).join("");
+  updateUI();
+})();
+</script>
+</body>
+</html>
