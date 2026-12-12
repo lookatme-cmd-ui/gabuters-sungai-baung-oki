@@ -81,6 +81,11 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px dotted
 .keys .op{color:var(--navy)}
 .keys .eq{background:#ffe27a}
 svg.diagram{width:100%;height:auto;background:#fff;border:2px inset #eee}
+.shape-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:7px;margin:4px 0 6px}
+.shape-picker button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 3px 5px;background:var(--gray2);border:2px outset #fff;cursor:pointer;font-size:11.5px;font-weight:700;line-height:1.15;color:#111;min-height:64px}
+.shape-picker button:active,.shape-picker button[aria-pressed="true"]{border-style:inset;background:#b9c9d6;outline:1px solid var(--navy);outline-offset:-4px}
+.shape-picker svg{width:46px;height:34px;flex:0 0 auto}
+.model-cap{font-size:12.5px;color:#333;margin:6px 0 0}
 footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align:center;padding:4px 8px}
 [hidden]{display:none!important}
 @media(max-width:760px){
@@ -99,7 +104,7 @@ footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align
 <body>
 <div class="wrap">
 <header class="top">
- <div class="brand"><h1>GABUT'ers Tool</h1><p>8 kalkulator teknik dalam satu jendela — konversi, baja, pipa, UT, geometri, dan lainnya.</p></div>
+ <div class="brand"><h1>GABUT'ers Tool</h1><p>8 kalkulator teknik dalam satu jendela — konversi, baja & galeri bentuk pipa/profil, hitungan pipa, UT, geometri, dan lainnya.</p></div>
  <a class="gold" href="https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/">🏠 KEMBALI KE MENU FIGHTING</a>
 </header>
 
@@ -108,10 +113,10 @@ footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align
  <div class="body">
   <div class="menu" id="menu">
    <button type="button" data-mod="konversi" aria-pressed="true"><span class="ico" aria-hidden="true">⇄</span>Konversi Satuan<small>panjang · tekanan · suhu · dll</small></button>
-   <button type="button" data-mod="baja" aria-pressed="false"><span class="ico" aria-hidden="true">⚖</span>Berat Baja<small>plat · pipa · batang</small></button>
+   <button type="button" data-mod="baja" aria-pressed="false"><span class="ico" aria-hidden="true">⚖</span>Berat Baja<small>galeri bentuk · pipa · profil · flange</small></button>
    <button type="button" data-mod="pipa" aria-pressed="false"><span class="ico" aria-hidden="true">≋</span>Hitungan Pipa<small>pressure drop · line sizing</small></button>
    <button type="button" data-mod="ut" aria-pressed="false"><span class="ico" aria-hidden="true">∠</span>Calc UT<small>sound path · surface travel</small></button>
-   <button type="button" data-mod="geometri" aria-pressed="false"><span class="ico" aria-hidden="true">△</span>Geometri<small>luas · volume · jarak</small></button>
+   <button type="button" data-mod="geometri" aria-pressed="false"><span class="ico" aria-hidden="true">△</span>Geometri<small>galeri bentuk 2D/3D · volume · berat</small></button>
    <button type="button" data-mod="periodik" aria-pressed="false"><span class="ico" aria-hidden="true">⚛</span>Tabel Periodik<small>118 unsur · pencarian</small></button>
    <button type="button" data-mod="luaspipa" aria-pressed="false"><span class="ico" aria-hidden="true">◎</span>Luas Produk Pipa<small>penampang · permukaan</small></button>
    <button type="button" data-mod="kalkulator" aria-pressed="false"><span class="ico" aria-hidden="true">▦</span>Kalkulator<small>hitung umum</small></button>
@@ -149,15 +154,11 @@ footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align
  <div class="titlebar"><span aria-hidden="true">⚖</span><span class="t">Berat Baja — Steel Weight Calculator</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
  <div class="body">
   <div class="grid">
-   <fieldset><legend>Profil &amp; Dimensi</legend>
+   <fieldset><legend>Bentuk / Model &amp; Dimensi</legend>
+    <label id="st-picker-label">Pilih bentuk (galeri model penampang)</label>
+    <div class="shape-picker" id="st-picker" role="group" aria-labelledby="st-picker-label"></div>
     <label for="st-profile">Bentuk profil</label>
-    <select id="st-profile">
-     <option value="plat">Plat / Lembaran</option>
-     <option value="pipa">Pipa (berongga)</option>
-     <option value="bulat">Batang Bulat (solid)</option>
-     <option value="kotak">Batang Kotak (solid)</option>
-     <option value="hex">Batang Segi Enam</option>
-    </select>
+    <select id="st-profile"></select>
     <label for="st-mat">Material</label>
     <select id="st-mat">
      <option value="7850">Baja karbon — 7.850 kg/m³</option>
@@ -169,17 +170,20 @@ footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align
     </select>
     <div id="st-fields"></div>
     <div class="row">
-     <div><label for="st-len">Panjang (m)</label><input id="st-len" inputmode="decimal" value="6"></div>
+     <div id="st-len-wrap"><label for="st-len">Panjang (m)</label><input id="st-len" inputmode="decimal" value="6"></div>
      <div><label for="st-qty">Jumlah (pcs)</label><input id="st-qty" inputmode="numeric" value="1"></div>
     </div>
     <div class="actions"><button class="btn primary" id="st-go" type="button">CALCULATE</button></div>
     <div class="err" id="st-err" role="alert"></div>
    </fieldset>
-   <fieldset><legend>Hasil</legend>
-    <div class="result" id="st-out" aria-live="polite"></div>
+   <fieldset><legend>Model Bentuk &amp; Hasil</legend>
+    <svg class="diagram" id="st-svg" viewBox="0 0 360 232" role="img" aria-label="Gambar model penampang bentuk terpilih"></svg>
+    <p class="model-cap">Gambar proporsional mengikuti dimensi yang diisi; dinding yang sangat tipis dipertebal sedikit agar tetap terlihat.</p>
+    <div class="result" id="st-out" aria-live="polite" style="margin-top:10px"></div>
     <div class="formula" id="st-formula"></div>
    </fieldset>
   </div>
+  <p class="hint">Bentuk tersedia seperti tool aslinya: plat, pipa baja berongga, batang bulat/kotak/segi enam, siku (angle L), kanal (channel C/U), I-beam/H-beam, T-beam, pipa kotak/persegi panjang, elbow/bend pipa, dan flange. Hasil mencakup luas penampang, keliling, momen inersia Ix/Iy, volume, dan berat.</p>
  </div>
 </section>
 
@@ -261,31 +265,35 @@ footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align
  <div class="titlebar"><span aria-hidden="true">△</span><span class="t">Geometri — Geometry Calculator</span><span class="winbtns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
  <div class="body">
   <div class="grid">
-   <fieldset><legend>Bentuk</legend>
+   <fieldset><legend>Bentuk / Model</legend>
+    <label id="ge-picker-label">Pilih bentuk (galeri model)</label>
+    <div class="shape-picker" id="ge-picker" role="group" aria-labelledby="ge-picker-label"></div>
     <label for="ge-shape">Pilih bentuk / hitungan</label>
-    <select id="ge-shape">
-     <option value="lingkaran">Lingkaran</option>
-     <option value="persegi">Persegi</option>
-     <option value="persegipanjang">Persegi Panjang</option>
-     <option value="segitiga">Segitiga</option>
-     <option value="trapesium">Trapesium</option>
-     <option value="kubus">Kubus</option>
-     <option value="balok">Balok</option>
-     <option value="tabung">Tabung / Silinder</option>
-     <option value="bola">Bola</option>
-     <option value="kerucut">Kerucut</option>
-     <option value="jarak">Jarak Dua Titik (x₁,y₁)–(x₂,y₂)</option>
-    </select>
+    <select id="ge-shape"></select>
+    <div class="row">
+     <div><label for="ge-unit">Satuan dimensi</label>
+      <select id="ge-unit"><option value="mm">mm</option><option value="cm" selected>cm</option><option value="m">m</option></select></div>
+     <div><label for="ge-mat">Material (untuk berat)</label>
+      <select id="ge-mat">
+       <option value="7850">Baja karbon</option>
+       <option value="7900">Stainless 304</option>
+       <option value="8000">Stainless 316</option>
+       <option value="2700">Aluminium</option>
+       <option value="0">Tanpa berat</option>
+      </select></div>
+    </div>
     <div id="ge-fields"></div>
     <div class="actions"><button class="btn primary" id="ge-go" type="button">CALCULATE</button></div>
     <div class="err" id="ge-err" role="alert"></div>
    </fieldset>
-   <fieldset><legend>Hasil</legend>
-    <div class="result" id="ge-out" aria-live="polite"></div>
+   <fieldset><legend>Model Bentuk &amp; Hasil</legend>
+    <svg class="diagram" id="ge-svg" viewBox="0 0 360 232" role="img" aria-label="Gambar model bentuk geometri terpilih"></svg>
+    <p class="model-cap">Gambar proporsional mengikuti dimensi yang diisi. Bentuk 2D: isi tebal bila ingin volume &amp; beratnya ikut dihitung.</p>
+    <div class="result" id="ge-out" aria-live="polite" style="margin-top:10px"></div>
     <div class="formula" id="ge-formula"></div>
    </fieldset>
   </div>
-  <p class="hint">Satuan mengikuti input: bila sisi dalam cm, luas dalam cm² dan volume dalam cm³.</p>
+  <p class="hint">Bentuk 2D: lingkaran, persegi, persegi panjang, segitiga, trapesium. Bentuk 3D: kubus, balok, tabung/silinder, bola, kerucut, prisma segitiga, limas segiempat, torus — plus jarak dua titik. Hasil mencakup luas, keliling, luas permukaan, volume, momen inersia (bentuk 2D), dan berat material.</p>
  </div>
 </section>
 
@@ -360,11 +368,11 @@ footer{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);font-size:13px;text-align
    <tr><td>Calc_UT.exe</td><td>UT angle-beam: sound path, surface travel, kedalaman indikasi</td><td>Calc UT</td></tr>
    <tr><td>ATOMS.EXE</td><td>Tabel periodik + data unsur</td><td>Tabel Periodik</td></tr>
    <tr><td>Unitc.exe</td><td>Konversi satuan lapangan (panjang, tekanan, gradien, rasio…)</td><td>Konversi Satuan</td></tr>
-   <tr><td>SteelCal.exe</td><td>Berat baja dari diameter/tebal/panjang</td><td>Berat Baja</td></tr>
+   <tr><td>SteelCal.exe</td><td>Berat baja dari diameter/tebal/panjang + model bentuk profil</td><td>Berat Baja (galeri bentuk: pipa, siku, kanal, I/H/T-beam, pipa kotak, elbow, flange)</td></tr>
    <tr><td>SteelCal_-_Shortcut.lnk</td><td>Hanya shortcut ke SteelCal — bukan tool terpisah</td><td>—</td></tr>
    <tr><td>Metricalc.exe</td><td>Konversi metrik, luas produk pipa, kalkulator</td><td>Luas Produk Pipa + Kalkulator</td></tr>
    <tr><td>change_units.EXE</td><td>Konversi satuan lengkap (area s.d. daya)</td><td>Konversi Satuan</td></tr>
-   <tr><td>Geometry.exe</td><td>Luas, volume, luas permukaan, jarak</td><td>Geometri</td></tr>
+   <tr><td>Geometry.exe</td><td>Luas, volume, luas permukaan, jarak + model bentuk</td><td>Geometri (galeri bentuk 2D/3D incl. prisma, limas, torus)</td></tr>
    <tr><td>hitungan_pipa.exe</td><td>Pressure drop / ukuran jalur cairan</td><td>Hitungan Pipa</td></tr>
   </table>
   <p class="note" style="margin:14px 0 0"><strong>Catatan:</strong> semua modul di halaman ini dibangun ulang secara orisinal dengan rumus teknik standar — bukan salinan program aslinya. Hasil hitungan bersifat bantuan perencanaan; untuk pekerjaan kritis (pengangkatan, tekanan, inspeksi, konstruksi) selalu verifikasi dengan standar, tabel resmi, dan penanggung jawab teknis.</p>
@@ -452,43 +460,257 @@ $("cv-to").addEventListener("change",convert);
 $("cv-swap").addEventListener("click",function(){var a=$("cv-from").value;$("cv-from").value=$("cv-to").value;$("cv-to").value=a;convert()});
 fillUnits();
 
-/* ---------- 2. Berat Baja ---------- */
-var STEEL_FIELDS={
- plat:[["lebar","Lebar plat (mm)",1000],["tebal","Tebal plat (mm)",10]],
- pipa:[["od","Diameter luar OD (mm)",114.3],["dinding","Tebal dinding (mm)",6.02]],
- bulat:[["dia","Diameter batang (mm)",50]],
- kotak:[["sisi","Sisi penampang (mm)",50]],
- hex:[["flats","Jarak antar sisi datar (mm)",36]]
+/* ---------- Pembantu gambar model bentuk (SVG proporsional) ---------- */
+var SVG_FILL="#b9c9d6",SVG_FILL2="#8fb0c9",SVG_LINE="#000080";
+function makeTransform(minx,miny,w,h){
+ w=Math.max(w,1e-9);h=Math.max(h,1e-9);
+ var s=Math.min(296/w,158/h);
+ var ox=180-(minx+w/2)*s, oy=96+(miny+h/2)*s;
+ return{s:s,x:function(v){return ox+v*s},y:function(v){return oy-v*s}};
+}
+function ptsAttr(tr,pts){return pts.map(function(p){return tr.x(p[0]).toFixed(1)+","+tr.y(p[1]).toFixed(1)}).join(" ")}
+function svgPoly(tr,pts,fill){return "<polygon points='"+ptsAttr(tr,pts)+"' fill='"+(fill||SVG_FILL)+"' stroke='"+SVG_LINE+"' stroke-width='2' stroke-linejoin='round'/>"}
+function svgRect(tr,x,y,w,h,fill){return svgPoly(tr,[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],fill)}
+function svgCirc(tr,cx,cy,r,fill,extra){return "<circle cx='"+tr.x(cx).toFixed(1)+"' cy='"+tr.y(cy).toFixed(1)+"' r='"+Math.max(r*tr.s,0.5).toFixed(1)+"' fill='"+(fill||SVG_FILL)+"' stroke='"+SVG_LINE+"' stroke-width='2'"+(extra||"")+"/>"}
+function svgLine(tr,x1,y1,x2,y2,extra){return "<line x1='"+tr.x(x1).toFixed(1)+"' y1='"+tr.y(y1).toFixed(1)+"' x2='"+tr.x(x2).toFixed(1)+"' y2='"+tr.y(y2).toFixed(1)+"' stroke='"+SVG_LINE+"' stroke-width='1.4'"+(extra||"")+"/>"}
+function svgText(tr,x,y,str,anchor,size,fill){return "<text x='"+tr.x(x).toFixed(1)+"' y='"+tr.y(y).toFixed(1)+"' text-anchor='"+(anchor||"middle")+"' font-size='"+(size||12)+"' font-weight='bold' fill='"+(fill||"#111")+"'>"+str+"</text>"}
+function svgCaption(text){return "<text x='180' y='196' text-anchor='middle' font-size='13' font-weight='bold' fill='#000080'>"+text+"</text>"}
+function rectProps(rects){
+ var A=0,mx=0,my=0;
+ rects.forEach(function(r){var a=r[2]*r[3];A+=a;mx+=a*(r[0]+r[2]/2);my+=a*(r[1]+r[3]/2)});
+ var cx=mx/A,cy=my/A,Ix=0,Iy=0;
+ rects.forEach(function(r){var a=r[2]*r[3];
+  Ix+=r[2]*Math.pow(r[3],3)/12+a*Math.pow(r[1]+r[3]/2-cy,2);
+  Iy+=r[3]*Math.pow(r[2],3)/12+a*Math.pow(r[0]+r[2]/2-cx,2)});
+ return{A:A,cx:cx,cy:cy,Ix:Ix,Iy:Iy};
+}
+function iconSvg(inner){return "<svg viewBox='0 0 48 36' aria-hidden='true' focusable='false'>"+inner+"</svg>"}
+var IC='fill="#b9c9d6" stroke="#000080" stroke-width="2" stroke-linejoin="round"';
+var ICW='fill="#fff" stroke="#000080" stroke-width="2"';
+
+/* ---------- 2. Berat Baja + Galeri Bentuk ---------- */
+/* fields: [kunci, label, nilai awal, label singkat] */
+var STEEL_DEFS={
+ plat:{label:"Plat",icon:iconSvg("<rect x='4' y='14' width='40' height='8' "+IC+"/>"),
+  fields:[["lebar","Lebar plat B (mm)",1000,"B"],["tebal","Tebal plat t (mm)",10,"t"]],
+  calc:function(d){var p=rectProps([[0,0,d[0],d[1]]]);
+   return{A:p.A,P:2*(d[0]+d[1]),Ix:p.Ix,Iy:p.Iy,H:d[1],
+    formula:"A = B × t · Ix = B·t³/12 · Iy = t·B³/12"}}},
+ pipa:{label:"Pipa Baja",icon:iconSvg("<circle cx='24' cy='18' r='14' "+IC+"/><circle cx='24' cy='18' r='8.5' "+ICW+"/>"),
+  fields:[["od","Diameter luar OD (mm)",114.3,"OD"],["dinding","Tebal dinding t (mm)",6.02,"t"]],
+  check:function(d){return d[1]*2<d[0]?null:"Tebal dinding harus kurang dari setengah diameter luar (2t < OD)."},
+  calc:function(d){var id=d[0]-2*d[1],I=Math.PI/64*(Math.pow(d[0],4)-Math.pow(id,4));
+   return{A:Math.PI/4*(d[0]*d[0]-id*id),P:Math.PI*d[0],P2:Math.PI*id,Plabel:"Keliling luar / dalam",Ix:I,Iy:I,H:d[0],
+    extra:[["Diameter dalam ID",fmt(id,2)+" mm"]],
+    formula:"ID = OD − 2t · A = π/4·(OD² − ID²) · I = π/64·(OD⁴ − ID⁴)"}}},
+ bulat:{label:"Batang Bulat",icon:iconSvg("<circle cx='24' cy='18' r='14' "+IC+"/>"),
+  fields:[["dia","Diameter batang d (mm)",50,"d"]],
+  calc:function(d){var I=Math.PI*Math.pow(d[0],4)/64;
+   return{A:Math.PI*d[0]*d[0]/4,P:Math.PI*d[0],Ix:I,Iy:I,H:d[0],
+    formula:"A = π/4·d² · Keliling = π·d · I = π·d⁴/64"}}},
+ kotak:{label:"Batang Kotak",icon:iconSvg("<rect x='11' y='4' width='26' height='28' "+IC+"/>"),
+  fields:[["sisi","Sisi penampang s (mm)",50,"s"]],
+  calc:function(d){var I=Math.pow(d[0],4)/12;
+   return{A:d[0]*d[0],P:4*d[0],Ix:I,Iy:I,H:d[0],
+    formula:"A = s² · Keliling = 4s · Ix = Iy = s⁴/12"}}},
+ hex:{label:"Segi Enam",icon:iconSvg("<polygon points='12,18 18,6 30,6 36,18 30,30 18,30' "+IC+"/>"),
+  fields:[["flats","Jarak antar sisi datar s (mm)",36,"s"]],
+  calc:function(d){var I=5*Math.sqrt(3)/144*Math.pow(d[0],4);
+   return{A:Math.sqrt(3)/2*d[0]*d[0],P:2*Math.sqrt(3)*d[0],Ix:I,Iy:I,H:d[0],
+    formula:"A = (√3/2)·s² · Keliling = 2√3·s · I = (5√3/144)·s⁴  (s = jarak antar sisi datar)"}}},
+ siku:{label:"Siku (L)",icon:iconSvg("<polygon points='12,4 20,4 20,24 38,24 38,32 12,32' "+IC+"/>"),
+  fields:[["h","Tinggi kaki H (mm)",75,"H"],["b","Lebar kaki B (mm)",75,"B"],["t","Tebal t (mm)",8,"t"]],
+  check:function(d){return d[2]<Math.min(d[0],d[1])?null:"Tebal t harus lebih kecil dari H dan B."},
+  calc:function(d){var p=rectProps([[0,0,d[2],d[0]],[d[2],0,d[1]-d[2],d[2]]]);
+   return{A:p.A,P:2*(d[0]+d[1]),Ix:p.Ix,Iy:p.Iy,H:d[0],cy:p.cy,
+    extra:[["Titik berat dari bawah / kiri","y = "+fmt(p.cy,2)+" mm · x = "+fmt(p.cx,2)+" mm"]],
+    formula:"A = t·(H + B − t) · Ix, Iy dari gabungan dua persegi panjang (teorema sumbu sejajar)"}}},
+ kanal:{label:"Kanal (C/U)",icon:iconSvg("<polygon points='12,4 38,4 38,11 20,11 20,25 38,25 38,32 12,32' "+IC+"/>"),
+  fields:[["h","Tinggi kanal H (mm)",200,"H"],["b","Lebar sayap B (mm)",75,"B"],["tw","Tebal badan tw (mm)",7,"tw"],["tf","Tebal sayap tf (mm)",10,"tf"]],
+  check:function(d){return (2*d[3]<d[0]&&d[2]<d[1])?null:"Periksa: 2·tf harus < H dan tw harus < B."},
+  calc:function(d){var p=rectProps([[0,0,d[2],d[0]],[d[2],0,d[1]-d[2],d[3]],[d[2],d[0]-d[3],d[1]-d[2],d[3]]]);
+   return{A:p.A,P:2*d[0]+4*d[1]-2*d[2],Ix:p.Ix,Iy:p.Iy,H:d[0],cy:p.cy,
+    extra:[["Titik berat dari punggung badan","x = "+fmt(p.cx,2)+" mm"]],
+    formula:"A = H·tw + 2·(B − tw)·tf · Ix, Iy dari gabungan badan + 2 sayap"}}},
+ ibeam:{label:"I/H-Beam",icon:iconSvg("<polygon points='10,4 38,4 38,11 28,11 28,25 38,25 38,32 10,32 10,25 20,25 20,11 10,11' "+IC+"/>"),
+  fields:[["h","Tinggi profil H (mm)",200,"H"],["b","Lebar sayap B (mm)",150,"B"],["tw","Tebal badan tw (mm)",7,"tw"],["tf","Tebal sayap tf (mm)",10,"tf"]],
+  check:function(d){return (2*d[3]<d[0]&&d[2]<d[1])?null:"Periksa: 2·tf harus < H dan tw harus < B."},
+  calc:function(d){var p=rectProps([[0,0,d[1],d[3]],[0,d[0]-d[3],d[1],d[3]],[(d[1]-d[2])/2,d[3],d[2],d[0]-2*d[3]]]);
+   return{A:p.A,P:4*d[1]+2*d[0]-2*d[2]-2*d[3],Ix:p.Ix,Iy:p.Iy,H:d[0],cy:p.cy,
+    formula:"A = 2·B·tf + (H − 2tf)·tw · Ix = [B·H³ − (B − tw)(H − 2tf)³]/12"}}},
+ tbeam:{label:"T-Beam",icon:iconSvg("<polygon points='8,4 40,4 40,12 28,12 28,32 20,32 20,12 8,12' "+IC+"/>"),
+  fields:[["h","Tinggi total H (mm)",150,"H"],["b","Lebar sayap B (mm)",150,"B"],["tw","Tebal badan tw (mm)",8,"tw"],["tf","Tebal sayap tf (mm)",10,"tf"]],
+  check:function(d){return (d[3]<d[0]&&d[2]<d[1])?null:"Periksa: tf harus < H dan tw harus < B."},
+  calc:function(d){var p=rectProps([[0,d[0]-d[3],d[1],d[3]],[(d[1]-d[2])/2,0,d[2],d[0]-d[3]]]);
+   return{A:p.A,P:2*(d[0]+d[1]),Ix:p.Ix,Iy:p.Iy,H:d[0],cy:p.cy,
+    extra:[["Titik berat dari bawah","y = "+fmt(p.cy,2)+" mm"]],
+    formula:"A = B·tf + (H − tf)·tw · Ix, Iy dari gabungan sayap + badan"}}},
+ pipakotak:{label:"Pipa Kotak",icon:iconSvg("<rect x='10' y='5' width='28' height='26' "+IC+"/><rect x='17' y='11' width='14' height='14' "+ICW+"/>"),
+  fields:[["b","Lebar luar B (mm)",100,"B"],["h","Tinggi luar H (mm)",50,"H"],["t","Tebal dinding t (mm)",5,"t"]],
+  check:function(d){return 2*d[2]<Math.min(d[0],d[1])?null:"Tebal dinding harus kurang dari setengah sisi terkecil (2t < B dan 2t < H)."},
+  calc:function(d){var bi=d[0]-2*d[2],hi=d[1]-2*d[2];
+   return{A:d[0]*d[1]-bi*hi,P:2*(d[0]+d[1]),P2:2*(bi+hi),Plabel:"Keliling luar / dalam",
+    Ix:(d[0]*Math.pow(d[1],3)-bi*Math.pow(hi,3))/12,
+    Iy:(d[1]*Math.pow(d[0],3)-hi*Math.pow(bi,3))/12,H:d[1],
+    extra:[["Ukuran dalam",fmt(bi,1)+" × "+fmt(hi,1)+" mm"]],
+    formula:"A = B·H − (B − 2t)(H − 2t) · Ix = [B·H³ − (B − 2t)(H − 2t)³]/12"}}},
+ elbow:{label:"Elbow Pipa",icon:iconSvg("<path d='M10 32 L10 20 A14 14 0 0 1 24 6 L38 6 L38 14 L27 14 A6 6 0 0 0 18 20 L18 32 Z' "+IC+"/>"),
+  fields:[["od","Diameter luar pipa OD (mm)",114.3,"OD"],["dinding","Tebal dinding t (mm)",6.02,"t"],["r","Radius tekuk R, garis tengah (mm)",152,"R"],["sudut","Sudut tekuk (°)",90,"sudut"]],
+  check:function(d){
+   if(d[1]*2>=d[0])return "Tebal dinding harus kurang dari setengah diameter luar (2t < OD).";
+   if(d[2]<=d[0]/2)return "Radius tekuk R harus lebih besar dari OD/2.";
+   if(d[3]<=0||d[3]>180)return "Sudut tekuk harus di antara 0° dan 180° (umumnya 45° atau 90°).";
+   return null},
+  calc:function(d){var id=d[0]-2*d[1],A=Math.PI/4*(d[0]*d[0]-id*id);
+   var arc=d[2]*d[3]*Math.PI/180,I=Math.PI/64*(Math.pow(d[0],4)-Math.pow(id,4));
+   return{A:A,P:Math.PI*d[0],P2:Math.PI*id,Plabel:"Keliling penampang luar / dalam",Ix:I,Iy:I,H:d[0],
+    kind:"fitting",volMm3:A*arc,
+    extra:[["Diameter dalam ID",fmt(id,2)+" mm"],["Panjang busur garis tengah",fmt(arc,1)+" mm"],
+           ["Luas permukaan luar (perkiraan)",fmt(Math.PI*d[0]*arc/1e6,4)+" m²"]],
+    formula:"A logam = π/4·(OD² − ID²) · Panjang busur = R × sudut(rad) · Volume = A × busur"}}},
+ flange:{label:"Flange",icon:iconSvg("<circle cx='24' cy='18' r='15' "+IC+"/><circle cx='24' cy='18' r='6' "+ICW+"/><circle cx='24' cy='8' r='2.2' "+ICW+"/><circle cx='24' cy='28' r='2.2' "+ICW+"/><circle cx='14' cy='18' r='2.2' "+ICW+"/><circle cx='34' cy='18' r='2.2' "+ICW+"/>"),
+  fields:[["od","Diameter luar flange OD (mm)",220,"OD"],["bore","Diameter lubang tengah (mm)",114.3,"bore"],["tebal","Tebal flange t (mm)",20,"t"],["pcd","Diameter lingkaran baut PCD (mm)",180,"PCD"],["n","Jumlah lubang baut",8,"n"],["dh","Diameter lubang baut (mm)",18,"d baut"]],
+  check:function(d){
+   if(d[1]>=d[0])return "Diameter lubang tengah harus lebih kecil dari OD flange.";
+   if(Math.round(d[4])!==d[4]||d[4]<0)return "Jumlah lubang baut harus bilangan bulat ≥ 0.";
+   if(d[4]>0&&(d[3]+d[5]>=d[0]||d[3]-d[5]<=d[1]))return "Lubang baut keluar dari muka flange / menembus lubang tengah — periksa PCD dan diameter lubang.";
+   return null},
+  calc:function(d){var A=Math.PI/4*(d[0]*d[0]-d[1]*d[1]-d[4]*d[5]*d[5]);
+   return{A:A,Alabel:"Luas muka bersih (setelah lubang)",P:Math.PI*d[0],Plabel:"Keliling luar flange",
+    kind:"fitting",volMm3:A*d[2],
+    extra:[["Lubang baut",fmt(d[4],0)+" × ⌀"+fmt(d[5],1)+" mm pada PCD "+fmt(d[3],1)+" mm"]],
+    formula:"A muka = π/4·(OD² − bore² − n·d²) · Volume = A × tebal"}}}
 };
+var STEEL_ORDER=["plat","pipa","bulat","kotak","hex","siku","kanal","ibeam","tbeam","pipakotak","elbow","flange"];
+
+function steelDraw(key,d){
+ var cap=STEEL_DEFS[key].fields.map(function(f,i){return f[3]+"="+fmt(d[i],2)}).join(" · ")+" mm";
+ var s="",tr,tv;
+ function thin(t,ref){return Math.max(t,ref*0.035)}
+ if(key==="plat"){
+  var hv=thin(d[1],d[0]);tr=makeTransform(0,0,d[0],hv);
+  s=svgRect(tr,0,0,d[0],hv)+svgText(tr,d[0]/2,hv+Math.max(d[0],hv)*0.09,"B = "+fmt(d[0],1)+" mm");
+ }else if(key==="pipa"||key==="bulat"){
+  var od=d[0];tr=makeTransform(-od/2,-od/2,od,od);
+  s=svgCirc(tr,0,0,od/2);
+  if(key==="pipa"){var id=od-2*d[1];s+=svgCirc(tr,0,0,Math.max(id,od*0.12)/2,"#fff");
+   s+=svgText(tr,0,od*0.60,"OD "+fmt(od,1))+svgText(tr,0,-od*0.07,"ID "+fmt(id,1),null,11,"#a40000");}
+  else s+=svgLine(tr,-od/2,0,od/2,0," stroke-dasharray='5 4'")+svgText(tr,0,od*0.60,"d = "+fmt(od,1)+" mm");
+ }else if(key==="kotak"){
+  tr=makeTransform(0,0,d[0],d[0]);s=svgRect(tr,0,0,d[0],d[0])+svgText(tr,d[0]/2,d[0]*1.10,"s = "+fmt(d[0],1)+" mm");
+ }else if(key==="hex"){
+  var a=d[0]/Math.sqrt(3),pts=[];
+  for(var i=0;i<6;i++){var ang=i*Math.PI/3;pts.push([a*Math.cos(ang),a*Math.sin(ang)])}
+  tr=makeTransform(-a,-d[0]/2,2*a,d[0]);
+  s=svgPoly(tr,pts)+svgLine(tr,-a*0.5,d[0]/2,a*0.5,d[0]/2," stroke-dasharray='5 4'")+svgText(tr,0,d[0]*0.62,"s = "+fmt(d[0],1)+" mm");
+ }else if(key==="siku"){
+  tv=thin(d[2],Math.max(d[0],d[1]));tr=makeTransform(0,0,d[1],d[0]);
+  s=svgPoly(tr,[[0,0],[d[1],0],[d[1],tv],[tv,tv],[tv,d[0]],[0,d[0]]]);
+ }else if(key==="kanal"){
+  var twv=thin(d[2],d[0]),tfv=thin(d[3],d[0]);tr=makeTransform(0,0,d[1],d[0]);
+  s=svgPoly(tr,[[0,0],[d[1],0],[d[1],tfv],[twv,tfv],[twv,d[0]-tfv],[d[1],d[0]-tfv],[d[1],d[0]],[0,d[0]]]);
+ }else if(key==="ibeam"){
+  var tw2=thin(d[2],d[0]),tf2=thin(d[3],d[0]),xc=d[1]/2;tr=makeTransform(0,0,d[1],d[0]);
+  s=svgPoly(tr,[[0,0],[d[1],0],[d[1],tf2],[xc+tw2/2,tf2],[xc+tw2/2,d[0]-tf2],[d[1],d[0]-tf2],[d[1],d[0]],[0,d[0]],[0,d[0]-tf2],[xc-tw2/2,d[0]-tf2],[xc-tw2/2,tf2],[0,tf2]]);
+ }else if(key==="tbeam"){
+  var tw3=thin(d[2],d[0]),tf3=thin(d[3],d[0]),xc3=d[1]/2;tr=makeTransform(0,0,d[1],d[0]);
+  s=svgPoly(tr,[[0,d[0]],[d[1],d[0]],[d[1],d[0]-tf3],[xc3+tw3/2,d[0]-tf3],[xc3+tw3/2,0],[xc3-tw3/2,0],[xc3-tw3/2,d[0]-tf3],[0,d[0]-tf3]]);
+ }else if(key==="pipakotak"){
+  tv=thin(d[2],Math.max(d[0],d[1]));tr=makeTransform(0,0,d[0],d[1]);
+  s=svgRect(tr,0,0,d[0],d[1])+svgRect(tr,tv,tv,Math.max(d[0]-2*tv,1),Math.max(d[1]-2*tv,1),"#fff");
+ }else if(key==="elbow"){
+  var R=d[2],ro=R+d[0]/2,ri=Math.max(R-d[0]/2,R*0.15),a0=-Math.PI/2,a1=a0+d[3]*Math.PI/180;
+  var outer=[],inner=[],center=[],bore1=[],bore2=[],idE=d[0]-2*d[1];
+  for(var j=0;j<=40;j++){var t=a0+(a1-a0)*j/40;
+   outer.push([ro*Math.cos(t),ro*Math.sin(t)]);
+   inner.unshift([ri*Math.cos(t),ri*Math.sin(t)]);
+   center.push([R*Math.cos(t),R*Math.sin(t)]);
+   bore1.push([(R+idE/2)*Math.cos(t),(R+idE/2)*Math.sin(t)]);
+   bore2.push([(R-idE/2)*Math.cos(t),(R-idE/2)*Math.sin(t)]);}
+  var all=outer.concat(inner),xs=all.map(function(p){return p[0]}),ys=all.map(function(p){return p[1]});
+  var mnx=Math.min.apply(null,xs.concat([0])),mxx=Math.max.apply(null,xs.concat([0]));
+  var mny=Math.min.apply(null,ys.concat([0])),mxy=Math.max.apply(null,ys.concat([0]));
+  tr=makeTransform(mnx,mny,mxx-mnx,mxy-mny);
+  s=svgPoly(tr,outer.concat(inner));
+  s+="<polyline points='"+ptsAttr(tr,center)+"' fill='none' stroke='#a40000' stroke-width='1.4' stroke-dasharray='6 4'/>";
+  s+="<polyline points='"+ptsAttr(tr,bore1)+"' fill='none' stroke='"+SVG_LINE+"' stroke-width='1.2' stroke-dasharray='4 3'/>";
+  s+="<polyline points='"+ptsAttr(tr,bore2)+"' fill='none' stroke='"+SVG_LINE+"' stroke-width='1.2' stroke-dasharray='4 3'/>";
+  s+=svgCirc(tr,0,0,Math.max(ro,1)*0.018,"#a40000")+svgText(tr,0,ro*0.10,"R = "+fmt(R,0),null,11,"#a40000");
+ }else if(key==="flange"){
+  var odF=d[0];tr=makeTransform(-odF/2,-odF/2,odF,odF);
+  s=svgCirc(tr,0,0,odF/2);
+  s+=svgCirc(tr,0,0,d[3]/2,"none"," stroke-dasharray='5 4' stroke-width='1.2'");
+  var n=Math.round(d[4]);
+  for(var k=0;k<n;k++){var aa=Math.PI/2+k*2*Math.PI/n;
+   s+=svgCirc(tr,d[3]/2*Math.cos(aa),d[3]/2*Math.sin(aa),d[5]/2,"#fff");}
+  s+=svgCirc(tr,0,0,d[1]/2,"#fff");
+  s+=svgText(tr,0,odF*0.58,"OD "+fmt(odF,0)+" · PCD "+fmt(d[3],0));
+ }
+ return s+svgCaption(cap);
+}
+
 function steelFields(){
- var p=$("st-profile").value,html="";
- STEEL_FIELDS[p].forEach(function(f){html+="<label for='st-"+f[0]+"'>"+f[1]+"</label><input id='st-"+f[0]+"' inputmode='decimal' value='"+f[2]+"'>"});
+ var key=$("st-profile").value,def=STEEL_DEFS[key],html="";
+ def.fields.forEach(function(f){html+="<label for='st-"+f[0]+"'>"+f[1]+"</label><input id='st-"+f[0]+"' inputmode='decimal' value='"+f[2]+"'>"});
  $("st-fields").innerHTML=html;
+ $("st-len-wrap").style.display=(def.calc&&key==="elbow"||key==="flange")?"none":"";
+ document.querySelectorAll("#st-picker button").forEach(function(b){
+  b.setAttribute("aria-pressed",b.getAttribute("data-shape")===key?"true":"false")});
  steelCalc();
 }
 function steelCalc(){
- var p=$("st-profile").value,rho=Number($("st-mat").value),len=num("st-len"),qty=num("st-qty");
- var dims=STEEL_FIELDS[p].map(function(f){return num("st-"+f[0])});
- if(!needPos("st-err",dims.concat([len,qty]))){$("st-out").innerHTML="";return}
- var area,formula; /* mm2 */
- if(p==="plat"){area=dims[0]*dims[1];formula="A = lebar × tebal"}
- else if(p==="pipa"){
-  if(dims[1]*2>=dims[0]){$("st-err").textContent="Tebal dinding harus kurang dari setengah diameter luar.";$("st-out").innerHTML="";return}
-  var id=dims[0]-2*dims[1];area=Math.PI/4*(dims[0]*dims[0]-id*id);formula="ID = OD − 2t = "+fmt(id,2)+" mm · A = π/4·(OD² − ID²)";
+ var key=$("st-profile").value,def=STEEL_DEFS[key];
+ var rho=Number($("st-mat").value),len=num("st-len"),qty=num("st-qty");
+ var dims=def.fields.map(function(f){return num("st-"+f[0])});
+ var fitting=(key==="elbow"||key==="flange");
+ if(!needPos("st-err",dims.concat(fitting?[qty]:[len,qty]))){
+  $("st-out").innerHTML="";$("st-formula").textContent="";return}
+ var err=def.check?def.check(dims):null;
+ if(err){$("st-err").textContent=err;$("st-out").innerHTML="";$("st-formula").textContent="";
+  $("st-svg").innerHTML=steelDraw(key,dims);return}
+ $("st-err").textContent="";
+ var r=def.calc(dims);
+ $("st-svg").innerHTML=steelDraw(key,dims);
+ var pairs=[];
+ pairs.push([r.Alabel||"Luas penampang",fmt(r.A,2)+" mm² · "+fmt(r.A/100,3)+" cm²"]);
+ pairs.push([r.Plabel||"Keliling penampang",fmt(r.P,2)+" mm"+(r.P2?" / "+fmt(r.P2,2)+" mm":"")]);
+ if(r.Ix!==undefined){
+  pairs.push(["Momen inersia Ix",fmt(r.Ix/1e4,3)+" cm⁴"]);
+  pairs.push(["Momen inersia Iy",fmt(r.Iy/1e4,3)+" cm⁴"]);
+  if(r.H){var c=Math.max(r.cy!==undefined?r.cy:r.H/2,r.H-(r.cy!==undefined?r.cy:r.H/2));
+   pairs.push(["Modulus penampang Sx = Ix/c",fmt(r.Ix/c/1000,3)+" cm³"]);
+   pairs.push(["Jari-jari girasi rx = √(Ix/A)",fmt(Math.sqrt(r.Ix/r.A),2)+" mm"]);}
  }
- else if(p==="bulat"){area=Math.PI/4*dims[0]*dims[0];formula="A = π/4·d²"}
- else if(p==="kotak"){area=dims[0]*dims[0];formula="A = sisi²"}
- else{area=(Math.sqrt(3)/2)*dims[0]*dims[0];formula="A = (√3/2)·s²  (s = jarak antar sisi datar)"}
- var kgPerM=area*1e-6*rho,perPcs=kgPerM*len,total=perPcs*qty;
- $("st-out").innerHTML=rows([
-  ["Luas penampang",fmt(area,2)+" mm²"],
-  ["Berat per meter",fmt(kgPerM,3)+" kg/m"],
-  ["Berat per pcs ("+fmt(len,2)+" m)",fmt(perPcs,3)+" kg"],
-  ["Total "+fmt(qty,0)+" pcs",fmt(total,3)+" kg"],
-  ["Total",fmt(total/1000,4)+" ton"]
- ]);
- $("st-formula").textContent=formula+" · Berat = A(m²) × panjang(m) × densitas("+fmt(rho,0)+" kg/m³)";
+ (r.extra||[]).forEach(function(e){pairs.push(e)});
+ var perPcs,volL;
+ if(fitting){
+  volL=r.volMm3/1e6;perPcs=r.volMm3*1e-9*rho;
+  pairs.push(["Volume per pcs",fmt(r.volMm3/1000,2)+" cm³ · "+fmt(volL,4)+" liter"]);
+  pairs.push(["Berat per pcs",fmt(perPcs,3)+" kg"]);
+ }else{
+  var kgPerM=r.A*1e-6*rho;perPcs=kgPerM*len;volL=r.A*1e-6*len*1000;
+  pairs.push(["Berat per meter",fmt(kgPerM,3)+" kg/m"]);
+  pairs.push(["Volume per pcs ("+fmt(len,2)+" m)",fmt(volL,3)+" liter"]);
+  pairs.push(["Berat per pcs ("+fmt(len,2)+" m)",fmt(perPcs,3)+" kg"]);
+ }
+ var total=perPcs*qty;
+ pairs.push(["Total "+fmt(qty,0)+" pcs",fmt(total,3)+" kg"]);
+ pairs.push(["Total",fmt(total/1000,4)+" ton"]);
+ $("st-out").innerHTML=rows(pairs);
+ $("st-formula").textContent=r.formula+" · Berat = volume × densitas ("+fmt(rho,0)+" kg/m³)"+(fitting?"":" · Berat/m = A(m²) × densitas");
 }
+(function initSteel(){
+ var sel=$("st-profile"),picker=$("st-picker");
+ STEEL_ORDER.forEach(function(key){
+  var o=document.createElement("option");o.value=key;o.textContent=STEEL_DEFS[key].label;sel.appendChild(o);
+  var b=document.createElement("button");b.type="button";b.setAttribute("data-shape",key);
+  b.setAttribute("aria-pressed",key==="plat"?"true":"false");
+  b.innerHTML=STEEL_DEFS[key].icon+"<span>"+STEEL_DEFS[key].label+"</span>";
+  b.addEventListener("click",function(){sel.value=key;steelFields()});
+  picker.appendChild(b);
+ });
+ sel.value="pipa";
+})();
 $("st-profile").addEventListener("change",steelFields);
 $("st-mat").addEventListener("change",steelCalc);
 $("st-go").addEventListener("click",steelCalc);
@@ -602,42 +824,228 @@ $("ut-go").addEventListener("click",utCalc);
 $("ut-unit").addEventListener("change",utCalc);
 utCalc();
 
-/* ---------- 5. Geometri ---------- */
+/* ---------- 5. Geometri + Galeri Bentuk ---------- */
+/* fields: [kunci, label, nilai awal, label singkat]; fn -> {rows:[[label,nilai,pangkat satuan]], vol, formula} */
 var GEO={
- lingkaran:{f:[["r","Jari-jari r",10]],fn:function(a){return[["Luas",Math.PI*a[0]*a[0]],["Keliling",2*Math.PI*a[0]],["Diameter",2*a[0]]]},formula:"Luas = πr² · Keliling = 2πr"},
- persegi:{f:[["s","Sisi s",10]],fn:function(a){return[["Luas",a[0]*a[0]],["Keliling",4*a[0]],["Diagonal",a[0]*Math.SQRT2]]},formula:"Luas = s² · Keliling = 4s · Diagonal = s√2"},
- persegipanjang:{f:[["p","Panjang p",12],["l","Lebar l",8]],fn:function(a){return[["Luas",a[0]*a[1]],["Keliling",2*(a[0]+a[1])],["Diagonal",Math.hypot(a[0],a[1])]]},formula:"Luas = p×l · Keliling = 2(p+l)"},
- segitiga:{f:[["a","Alas a",10],["t","Tinggi t",8],["b","Sisi b (untuk keliling, opsional)",0],["c","Sisi c (untuk keliling, opsional)",0]],fn:function(a){var r=[["Luas",a[0]*a[1]/2]];if(a[2]>0&&a[3]>0)r.push(["Keliling",a[0]+a[2]+a[3]]);return r},formula:"Luas = ½·a·t · Keliling = a+b+c"},
- trapesium:{f:[["a","Sisi sejajar a",12],["b","Sisi sejajar b",8],["t","Tinggi t",6]],fn:function(a){return[["Luas",(a[0]+a[1])/2*a[2]]]},formula:"Luas = ½·(a+b)·t"},
- kubus:{f:[["s","Sisi s",10]],fn:function(a){return[["Volume",Math.pow(a[0],3)],["Luas permukaan",6*a[0]*a[0]]]},formula:"Volume = s³ · Luas permukaan = 6s²"},
- balok:{f:[["p","Panjang p",12],["l","Lebar l",8],["t","Tinggi t",6]],fn:function(a){return[["Volume",a[0]*a[1]*a[2]],["Luas permukaan",2*(a[0]*a[1]+a[0]*a[2]+a[1]*a[2])]]},formula:"Volume = p·l·t · LP = 2(pl+pt+lt)"},
- tabung:{f:[["r","Jari-jari r",7],["t","Tinggi t",15]],fn:function(a){return[["Volume",Math.PI*a[0]*a[0]*a[1]],["Luas permukaan total",2*Math.PI*a[0]*(a[0]+a[1])],["Luas selimut",2*Math.PI*a[0]*a[1]]]},formula:"Volume = πr²t · LP = 2πr(r+t)"},
- bola:{f:[["r","Jari-jari r",10]],fn:function(a){return[["Volume",4/3*Math.PI*Math.pow(a[0],3)],["Luas permukaan",4*Math.PI*a[0]*a[0]]]},formula:"Volume = 4/3·πr³ · LP = 4πr²"},
- kerucut:{f:[["r","Jari-jari alas r",7],["t","Tinggi t",15]],fn:function(a){var s=Math.hypot(a[0],a[1]);return[["Volume",Math.PI*a[0]*a[0]*a[1]/3],["Garis pelukis s",s],["Luas permukaan total",Math.PI*a[0]*(a[0]+s)]]},formula:"Volume = ⅓πr²t · s = √(r²+t²) · LP = πr(r+s)"},
- jarak:{f:[["x1","x₁",0],["y1","y₁",0],["x2","x₂",3],["y2","y₂",4]],any:true,fn:function(a){return[["Jarak",Math.hypot(a[2]-a[0],a[3]-a[1])],["Δx",a[2]-a[0]],["Δy",a[3]-a[1]]]},formula:"Jarak = √[(x₂−x₁)² + (y₂−y₁)²]"}
+ lingkaran:{label:"Lingkaran",icon:iconSvg("<circle cx='24' cy='18' r='13' "+IC+"/><line x1='24' y1='18' x2='37' y2='18' stroke='#a40000' stroke-width='2'/>"),
+  f:[["r","Jari-jari r",10,"r"],["tebal","Tebal (opsional, untuk volume & berat)",0,"tebal"]],opt:[1],
+  fn:function(a){var A=Math.PI*a[0]*a[0];
+   return{rows:[["Luas",A,2],["Keliling",2*Math.PI*a[0],1],["Diameter",2*a[0],1],
+    ["Momen inersia I = πr⁴/4",Math.PI*Math.pow(a[0],4)/4,4]],
+    vol:a[1]>0?A*a[1]:null,formula:"Luas = πr² · Keliling = 2πr · I = πr⁴/4"}}},
+ persegi:{label:"Persegi",icon:iconSvg("<rect x='11' y='5' width='26' height='26' "+IC+"/>"),
+  f:[["s","Sisi s",10,"s"],["tebal","Tebal (opsional, untuk volume & berat)",0,"tebal"]],opt:[1],
+  fn:function(a){var A=a[0]*a[0];
+   return{rows:[["Luas",A,2],["Keliling",4*a[0],1],["Diagonal",a[0]*Math.SQRT2,1],
+    ["Momen inersia I = s⁴/12",Math.pow(a[0],4)/12,4]],
+    vol:a[1]>0?A*a[1]:null,formula:"Luas = s² · Keliling = 4s · Diagonal = s√2 · I = s⁴/12"}}},
+ persegipanjang:{label:"Persegi Panjang",icon:iconSvg("<rect x='5' y='9' width='38' height='18' "+IC+"/>"),
+  f:[["p","Panjang p",12,"p"],["l","Lebar l",8,"l"],["tebal","Tebal (opsional, untuk volume & berat)",0,"tebal"]],opt:[2],
+  fn:function(a){var A=a[0]*a[1];
+   return{rows:[["Luas",A,2],["Keliling",2*(a[0]+a[1]),1],["Diagonal",Math.hypot(a[0],a[1]),1],
+    ["Momen inersia Ix = p·l³/12",a[0]*Math.pow(a[1],3)/12,4],
+    ["Momen inersia Iy = l·p³/12",a[1]*Math.pow(a[0],3)/12,4]],
+    vol:a[2]>0?A*a[2]:null,formula:"Luas = p×l · Keliling = 2(p+l) · Ix = p·l³/12 · Iy = l·p³/12"}}},
+ segitiga:{label:"Segitiga",icon:iconSvg("<polygon points='24,4 42,31 6,31' "+IC+"/>"),
+  f:[["a","Alas a",10,"a"],["t","Tinggi t",8,"t"],["b","Sisi b (untuk keliling, opsional)",0,"b"],["c","Sisi c (untuk keliling, opsional)",0,"c"],["tebal","Tebal (opsional, untuk volume & berat)",0,"tebal"]],opt:[2,3,4],
+  fn:function(a){var A=a[0]*a[1]/2,r=[["Luas",A,2]];
+   if(a[2]>0&&a[3]>0)r.push(["Keliling",a[0]+a[2]+a[3],1]);
+   r.push(["Momen inersia I = a·t³/36",a[0]*Math.pow(a[1],3)/36,4]);
+   return{rows:r,vol:a[4]>0?A*a[4]:null,formula:"Luas = ½·a·t · Keliling = a+b+c · I = a·t³/36 (sumbu melalui titik berat sejajar alas)"}}},
+ trapesium:{label:"Trapesium",icon:iconSvg("<polygon points='14,7 34,7 42,29 6,29' "+IC+"/>"),
+  f:[["a","Sisi sejajar a (bawah)",12,"a"],["b","Sisi sejajar b (atas)",8,"b"],["t","Tinggi t",6,"t"],["tebal","Tebal (opsional, untuk volume & berat)",0,"tebal"]],opt:[3],
+  fn:function(a){var A=(a[0]+a[1])/2*a[2];
+   var I=Math.pow(a[2],3)*(a[0]*a[0]+4*a[0]*a[1]+a[1]*a[1])/(36*(a[0]+a[1]));
+   return{rows:[["Luas",A,2],["Momen inersia I (sumbu titik berat)",I,4]],
+    vol:a[3]>0?A*a[3]:null,formula:"Luas = ½·(a+b)·t · I = t³(a²+4ab+b²) / [36(a+b)]"}}},
+ kubus:{label:"Kubus",icon:iconSvg("<rect x='8' y='11' width='24' height='21' "+IC+"/><polygon points='8,11 16,4 40,4 32,11' "+IC+"/><polygon points='32,11 40,4 40,25 32,32' fill='#8fb0c9' stroke='#000080' stroke-width='2' stroke-linejoin='round'/>"),
+  f:[["s","Sisi s",10,"s"]],
+  fn:function(a){return{rows:[["Volume",Math.pow(a[0],3),3],["Luas permukaan",6*a[0]*a[0],2],
+    ["Luas satu sisi",a[0]*a[0],2],["Diagonal ruang",a[0]*Math.sqrt(3),1]],
+    vol:Math.pow(a[0],3),formula:"Volume = s³ · Luas permukaan = 6s²"}}},
+ balok:{label:"Balok",icon:iconSvg("<rect x='5' y='13' width='30' height='17' "+IC+"/><polygon points='5,13 13,6 43,6 35,13' "+IC+"/><polygon points='35,13 43,6 43,23 35,30' fill='#8fb0c9' stroke='#000080' stroke-width='2' stroke-linejoin='round'/>"),
+  f:[["p","Panjang p",12,"p"],["l","Lebar l",8,"l"],["t","Tinggi t",6,"t"]],
+  fn:function(a){var V=a[0]*a[1]*a[2];
+   return{rows:[["Volume",V,3],["Luas permukaan",2*(a[0]*a[1]+a[0]*a[2]+a[1]*a[2]),2],
+    ["Diagonal ruang",Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]),1]],
+    vol:V,formula:"Volume = p·l·t · Luas permukaan = 2(pl+pt+lt)"}}},
+ tabung:{label:"Tabung",icon:iconSvg("<path d='M13 8 L13 28 A11 4 0 0 0 35 28 L35 8' "+IC+"/><ellipse cx='24' cy='8' rx='11' ry='4' "+IC+"/>"),
+  f:[["r","Jari-jari r",7,"r"],["t","Tinggi t",15,"t"]],
+  fn:function(a){var V=Math.PI*a[0]*a[0]*a[1];
+   return{rows:[["Volume",V,3],["Luas permukaan total",2*Math.PI*a[0]*(a[0]+a[1]),2],
+    ["Luas selimut",2*Math.PI*a[0]*a[1],2],["Luas alas",Math.PI*a[0]*a[0],2]],
+    vol:V,formula:"Volume = πr²t · Luas permukaan = 2πr(r+t) · Selimut = 2πrt"}}},
+ bola:{label:"Bola",icon:iconSvg("<circle cx='24' cy='18' r='14' "+IC+"/><ellipse cx='24' cy='18' rx='14' ry='4.5' fill='none' stroke='#000080' stroke-width='1.6'/>"),
+  f:[["r","Jari-jari r",10,"r"]],
+  fn:function(a){var V=4/3*Math.PI*Math.pow(a[0],3);
+   return{rows:[["Volume",V,3],["Luas permukaan",4*Math.PI*a[0]*a[0],2],["Diameter",2*a[0],1]],
+    vol:V,formula:"Volume = 4/3·πr³ · Luas permukaan = 4πr²"}}},
+ kerucut:{label:"Kerucut",icon:iconSvg("<polygon points='24,3 39,28 9,28' "+IC+"/><ellipse cx='24' cy='28' rx='15' ry='4.5' "+IC+"/>"),
+  f:[["r","Jari-jari alas r",7,"r"],["t","Tinggi t",15,"t"]],
+  fn:function(a){var s=Math.hypot(a[0],a[1]),V=Math.PI*a[0]*a[0]*a[1]/3;
+   return{rows:[["Volume",V,3],["Garis pelukis s",s,1],
+    ["Luas permukaan total",Math.PI*a[0]*(a[0]+s),2],["Luas selimut",Math.PI*a[0]*s,2]],
+    vol:V,formula:"Volume = ⅓πr²t · s = √(r²+t²) · Luas permukaan = πr(r+s)"}}},
+ prisma:{label:"Prisma Segitiga",icon:iconSvg("<polygon points='8,28 20,10 32,28' "+IC+"/><polygon points='20,10 36,5 44,23 32,28' fill='#8fb0c9' stroke='#000080' stroke-width='2' stroke-linejoin='round'/>"),
+  f:[["a","Alas segitiga a",10,"a"],["t","Tinggi segitiga t",8,"t"],["l","Panjang prisma L",15,"L"]],
+  fn:function(a){var sisi=Math.hypot(a[0]/2,a[1]),V=a[0]*a[1]/2*a[2];
+   return{rows:[["Volume",V,3],
+    ["Luas permukaan (segitiga sama kaki)",a[0]*a[1]+(a[0]+2*sisi)*a[2],2],
+    ["Luas penampang segitiga",a[0]*a[1]/2,2],["Sisi miring segitiga",sisi,1]],
+    vol:V,formula:"Volume = ½·a·t·L · Luas permukaan = a·t + keliling segitiga × L (dianggap sama kaki)"}}},
+ limas:{label:"Limas Segiempat",icon:iconSvg("<polygon points='24,3 42,27 24,33 6,27' "+IC+"/><line x1='24' y1='3' x2='24' y2='27' stroke='#000080' stroke-width='1.6'/><line x1='6' y1='27' x2='42' y2='27' stroke='#000080' stroke-width='1.2' stroke-dasharray='3 2'/>"),
+  f:[["s","Sisi alas s",10,"s"],["t","Tinggi limas t",12,"t"]],
+  fn:function(a){var slant=Math.hypot(a[1],a[0]/2),V=a[0]*a[0]*a[1]/3;
+   return{rows:[["Volume",V,3],["Tinggi sisi miring (apotema)",slant,1],
+    ["Luas permukaan total",a[0]*a[0]+2*a[0]*slant,2],["Luas alas",a[0]*a[0],2]],
+    vol:V,formula:"Volume = ⅓·s²·t · Apotema = √(t²+(s/2)²) · LP = s² + 2·s·apotema"}}},
+ torus:{label:"Torus",icon:iconSvg("<circle cx='24' cy='18' r='14' "+IC+"/><circle cx='24' cy='18' r='6' "+ICW+"/>"),
+  f:[["R","Jari-jari utama R (pusat ke garis tengah tabung)",20,"R"],["r","Jari-jari tabung r",6,"r"]],
+  check:function(a){return a[0]>a[1]?null:"Jari-jari utama R harus lebih besar dari jari-jari tabung r."},
+  fn:function(a){var V=2*Math.PI*Math.PI*a[0]*a[1]*a[1];
+   return{rows:[["Volume",V,3],["Luas permukaan",4*Math.PI*Math.PI*a[0]*a[1],2],
+    ["Diameter luar",2*(a[0]+a[1]),1],["Diameter lubang dalam",2*(a[0]-a[1]),1],
+    ["Luas penampang tabung",Math.PI*a[1]*a[1],2]],
+    vol:V,formula:"Volume = 2π²·R·r² · Luas permukaan = 4π²·R·r"}}},
+ jarak:{label:"Jarak 2 Titik",icon:iconSvg("<circle cx='9' cy='27' r='3.5' fill='#a40000'/><circle cx='39' cy='9' r='3.5' fill='#a40000'/><line x1='9' y1='27' x2='39' y2='9' stroke='#000080' stroke-width='2' stroke-dasharray='4 3'/>"),
+  f:[["x1","x₁",0,"x₁"],["y1","y₁",0,"y₁"],["x2","x₂",3,"x₂"],["y2","y₂",4,"y₂"]],any:true,
+  fn:function(a){return{rows:[["Jarak",Math.hypot(a[2]-a[0],a[3]-a[1]),1],
+    ["Δx",a[2]-a[0],1],["Δy",a[3]-a[1],1]],
+    vol:null,formula:"Jarak = √[(x₂−x₁)² + (y₂−y₁)²]"}}}
 };
+var GEO_ORDER=["lingkaran","persegi","persegipanjang","segitiga","trapesium","kubus","balok","tabung","bola","kerucut","prisma","limas","torus","jarak"];
+
+function geoDraw(key,a,unit){
+ var cap=GEO[key].f.map(function(f,i){return f[3]+"="+fmt(a[i],2)}).join(" · ")+" "+unit;
+ var s="",tr,dx,dy;
+ function iso(w,h,d){dx=d*0.42;dy=d*0.30;return makeTransform(0,0,w+dx,h+dy)}
+ if(key==="lingkaran"){
+  tr=makeTransform(-a[0],-a[0],2*a[0],2*a[0]);
+  s=svgCirc(tr,0,0,a[0])+svgLine(tr,0,0,a[0],0," stroke='#a40000'")+svgText(tr,a[0]/2,a[0]*0.16,"r",null,13,"#a40000");
+ }else if(key==="persegi"){
+  tr=makeTransform(0,0,a[0],a[0]);s=svgRect(tr,0,0,a[0],a[0]);
+ }else if(key==="persegipanjang"){
+  tr=makeTransform(0,0,a[0],a[1]);s=svgRect(tr,0,0,a[0],a[1]);
+ }else if(key==="segitiga"){
+  tr=makeTransform(0,0,a[0],a[1]);
+  s=svgPoly(tr,[[0,0],[a[0],0],[a[0]/2,a[1]]])+svgLine(tr,a[0]/2,0,a[0]/2,a[1]," stroke-dasharray='5 4'");
+ }else if(key==="trapesium"){
+  var off=(a[0]-a[1])/2;tr=makeTransform(0,0,a[0],a[2]);
+  s=svgPoly(tr,[[0,0],[a[0],0],[off+a[1],a[2]],[off,a[2]]]);
+ }else if(key==="kubus"||key==="balok"){
+  var p=a[0],l=(key==="kubus"?a[0]:a[1]),t=(key==="kubus"?a[0]:a[2]);
+  tr=iso(p,t,l);
+  s=svgPoly(tr,[[dx,dy],[p+dx,dy],[p+dx,t+dy],[dx,t+dy]],SVG_FILL2);
+  s+=svgPoly(tr,[[0,t],[dx,t+dy],[p+dx,t+dy],[p,t]]);
+  s+=svgPoly(tr,[[p,0],[p+dx,dy],[p+dx,t+dy],[p,t]],SVG_FILL2);
+  s+=svgRect(tr,0,0,p,t);
+ }else if(key==="tabung"){
+  var r=a[0],h=a[1],ry=r*0.30;tr=makeTransform(-r,-ry,2*r,h+2*ry);
+  s=svgRect(tr,-r,0,2*r,h);
+  s+="<ellipse cx='"+tr.x(0)+"' cy='"+tr.y(0)+"' rx='"+(r*tr.s)+"' ry='"+(ry*tr.s)+"' fill='"+SVG_FILL2+"' stroke='"+SVG_LINE+"' stroke-width='2'/>";
+  s+="<ellipse cx='"+tr.x(0)+"' cy='"+tr.y(h)+"' rx='"+(r*tr.s)+"' ry='"+(ry*tr.s)+"' fill='"+SVG_FILL+"' stroke='"+SVG_LINE+"' stroke-width='2'/>";
+ }else if(key==="bola"){
+  tr=makeTransform(-a[0],-a[0],2*a[0],2*a[0]);
+  s=svgCirc(tr,0,0,a[0]);
+  s+="<ellipse cx='"+tr.x(0)+"' cy='"+tr.y(0)+"' rx='"+(a[0]*tr.s)+"' ry='"+(a[0]*0.30*tr.s)+"' fill='none' stroke='"+SVG_LINE+"' stroke-width='1.5'/>";
+  s+=svgLine(tr,0,0,a[0]*0.72,a[0]*0.72," stroke='#a40000'")+svgText(tr,a[0]*0.42,a[0]*0.55,"r",null,13,"#a40000");
+ }else if(key==="kerucut"){
+  var rc=a[0],hc=a[1],ryc=rc*0.30;tr=makeTransform(-rc,-ryc,2*rc,hc+2*ryc);
+  s=svgPoly(tr,[[-rc,0],[rc,0],[0,hc]]);
+  s+="<ellipse cx='"+tr.x(0)+"' cy='"+tr.y(0)+"' rx='"+(rc*tr.s)+"' ry='"+(ryc*tr.s)+"' fill='"+SVG_FILL2+"' stroke='"+SVG_LINE+"' stroke-width='2'/>";
+  s+=svgLine(tr,0,0,0,hc," stroke-dasharray='5 4'");
+ }else if(key==="prisma"){
+  tr=iso(a[0],a[1],a[2]);
+  var tri=[[0,0],[a[0],0],[a[0]/2,a[1]]];
+  var tri2=tri.map(function(pt){return[pt[0]+dx,pt[1]+dy]});
+  s=svgPoly(tr,tri2,SVG_FILL2);
+  s+=svgPoly(tr,[tri[1],tri2[1],tri2[2],tri[2]],SVG_FILL2);
+  s+=svgPoly(tr,[tri[0],tri2[0],tri2[2],tri[2]]);
+  s+=svgPoly(tr,tri);
+ }else if(key==="limas"){
+  var sd=a[0],hd=a[1];dx=sd*0.42;dy=sd*0.30;
+  tr=makeTransform(0,0,sd+dx,hd+dy);
+  var b1=[0,0],b2=[sd,0],b3=[sd+dx,dy],b4=[dx,dy],apex=[(sd+dx)/2,hd+dy];
+  s=svgPoly(tr,[b1,b2,b3,b4],SVG_FILL2);
+  s+=svgPoly(tr,[b4,b3,apex],SVG_FILL2);
+  s+=svgPoly(tr,[b1,b2,apex]);
+  s+=svgLine(tr,(sd+dx)/2,dy,(sd+dx)/2,hd+dy," stroke-dasharray='5 4'");
+ }else if(key==="torus"){
+  var R=a[0],rr=a[1],ro=R+rr;tr=makeTransform(-ro,-ro,2*ro,2*ro);
+  s=svgCirc(tr,0,0,ro)+svgCirc(tr,0,0,Math.max(R-rr,ro*0.05),"#fff");
+  s+=svgCirc(tr,0,0,R,"none"," stroke-dasharray='6 4' stroke-width='1.3'");
+  s+=svgCirc(tr,R,0,rr,"none"," stroke='#a40000' stroke-width='1.8'");
+  s+=svgText(tr,0,ro*1.10,"R = "+fmt(R,1)+" · r = "+fmt(rr,1),null,12,"#a40000");
+ }else if(key==="jarak"){
+  var mnx=Math.min(a[0],a[2]),mxx=Math.max(a[0],a[2]),mny=Math.min(a[1],a[3]),mxy=Math.max(a[1],a[3]);
+  var pad=Math.max(mxx-mnx,mxy-mny,1)*0.25;
+  tr=makeTransform(mnx-pad,mny-pad,(mxx-mnx)+2*pad,(mxy-mny)+2*pad);
+  s=svgLine(tr,a[0],a[1],a[2],a[3]," stroke-dasharray='6 4' stroke-width='2'");
+  s+=svgLine(tr,a[0],a[1],a[2],a[1]," stroke-width='1.2'");
+  s+=svgLine(tr,a[2],a[1],a[2],a[3]," stroke-width='1.2'");
+  var pr=Math.max(mxx-mnx,mxy-mny,1)*0.035;
+  s+=svgCirc(tr,a[0],a[1],pr,"#a40000")+svgCirc(tr,a[2],a[3],pr,"#a40000");
+  s+=svgText(tr,a[0],a[1]+pad*0.55,"P₁ ("+fmt(a[0],1)+", "+fmt(a[1],1)+")",null,12,"#a40000");
+  s+=svgText(tr,a[2],a[3]+pad*0.55,"P₂ ("+fmt(a[2],1)+", "+fmt(a[3],1)+")",null,12,"#a40000");
+ }
+ return s+svgCaption(cap);
+}
+
 function geoFields(){
- var g=GEO[$("ge-shape").value],html="";
+ var key=$("ge-shape").value,g=GEO[key],html="";
  g.f.forEach(function(f){html+="<label for='ge-"+f[0]+"'>"+f[1]+"</label><input id='ge-"+f[0]+"' inputmode='decimal' value='"+f[2]+"'>"});
  $("ge-fields").innerHTML=html;
+ document.querySelectorAll("#ge-picker button").forEach(function(b){
+  b.setAttribute("aria-pressed",b.getAttribute("data-shape")===key?"true":"false")});
  geoCalc();
 }
 function geoCalc(){
- var key=$("ge-shape").value,g=GEO[key];
+ var key=$("ge-shape").value,g=GEO[key],unit=$("ge-unit").value;
  var vals=g.f.map(function(f){return num("ge-"+f[0])});
  var ok=vals.every(function(v,i){
-   if(!isFinite(v))return false;
-   if(g.any)return true;
-   if(key==="segitiga"&&i>=2)return v>=0;
-   return v>0;
+  if(!isFinite(v))return false;
+  if(g.any)return true;
+  if(g.opt&&g.opt.indexOf(i)>-1)return v>=0;
+  return v>0;
  });
- if(!ok){$("ge-err").textContent="Periksa input: dimensi harus angka lebih besar dari 0.";$("ge-out").innerHTML="";$("ge-formula").textContent=g.formula;return}
+ if(!ok){$("ge-err").textContent="Periksa input: dimensi harus angka lebih besar dari 0 (isian opsional boleh 0).";
+  $("ge-out").innerHTML="";$("ge-formula").textContent=g.fn(vals.map(function(v){return isFinite(v)&&v>0?v:1})).formula;return}
+ var err=g.check?g.check(vals):null;
+ if(err){$("ge-err").textContent=err;$("ge-out").innerHTML="";$("ge-svg").innerHTML=geoDraw(key,vals,unit);return}
  $("ge-err").textContent="";
- var res=g.fn(vals);
- $("ge-out").innerHTML=rows(res.map(function(r){return[r[0],fmt(r[1],4)]}));
- $("ge-formula").textContent=g.formula;
+ var r=g.fn(vals);
+ $("ge-svg").innerHTML=geoDraw(key,vals,unit);
+ var sup={1:"",2:"²",3:"³",4:"⁴"};
+ var pairs=r.rows.map(function(row){return[row[0],fmt(row[1],4)+" "+unit+(sup[row[2]]||"")]});
+ var rho=Number($("ge-mat").value);
+ if(r.vol!==null&&r.vol!==undefined){
+  if(!r.rows.some(function(row){return row[0]==="Volume"}))
+   pairs.push(["Volume (luas × tebal)",fmt(r.vol,4)+" "+unit+"³"]);
+  if(rho>0){
+   var unitM=unit==="mm"?0.001:unit==="cm"?0.01:1;
+   var kg=r.vol*Math.pow(unitM,3)*rho;
+   var matName=$("ge-mat").options[$("ge-mat").selectedIndex].textContent.split(" (")[0];
+   pairs.push(["Berat ("+matName+")",fmt(kg,4)+" kg"]);
+  }
+ }
+ $("ge-out").innerHTML=rows(pairs);
+ $("ge-formula").textContent=r.formula+(rho>0&&r.vol?" · Berat = volume × densitas ("+fmt(rho,0)+" kg/m³)":"");
 }
+(function initGeo(){
+ var sel=$("ge-shape"),picker=$("ge-picker");
+ GEO_ORDER.forEach(function(key){
+  var o=document.createElement("option");o.value=key;o.textContent=GEO[key].label;sel.appendChild(o);
+  var b=document.createElement("button");b.type="button";b.setAttribute("data-shape",key);
+  b.setAttribute("aria-pressed",key==="lingkaran"?"true":"false");
+  b.innerHTML=GEO[key].icon+"<span>"+GEO[key].label+"</span>";
+  b.addEventListener("click",function(){sel.value=key;geoFields()});
+  picker.appendChild(b);
+ });
+ sel.value="tabung";
+})();
 $("ge-shape").addEventListener("change",geoFields);
+$("ge-unit").addEventListener("change",geoCalc);
+$("ge-mat").addEventListener("change",geoCalc);
 $("ge-go").addEventListener("click",geoCalc);
 $("ge-fields").addEventListener("input",geoCalc);
 geoFields();
