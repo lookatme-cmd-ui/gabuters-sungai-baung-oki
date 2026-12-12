@@ -310,6 +310,28 @@
       }
       .diff-btn.on { border-color: #ffd23f; background: rgba(255,210,63,0.18); color: #ffd23f; }
       #chipDiff .val { font-size: 0.72rem; }
+      .mode-desc { margin: 0.5rem 0 0; font-size: 0.82rem; font-weight: 800; color: #cdeed3; line-height: 1.45; }
+      .diff-btn.mode-bantai.on { border-color: #ff5a47; background: rgba(255, 90, 71, 0.22); color: #ffb3a7; }
+      #chipKill { background: rgba(120, 10, 5, 0.75); border-color: rgba(255, 120, 100, 0.6); }
+      #chipKill[hidden], #killBoard[hidden] { display: none; }
+      #killBoard {
+        margin-top: 0.45rem; width: fit-content; max-width: 100%;
+        background: rgba(60, 8, 5, 0.66); border: 1px solid rgba(255, 120, 100, 0.45);
+        color: #ffe3dc; border-radius: 999px; padding: 0.3rem 0.8rem;
+        font-weight: 900; font-size: 0.78rem; backdrop-filter: blur(3px);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .standings { max-width: 26rem; margin: 0.8rem auto 0.2rem; text-align: left; }
+      .standings[hidden] { display: none; }
+      .standings h3 { margin: 0 0 0.45rem; text-align: center; font-family: "Bungee", "Nunito", sans-serif; font-weight: 400; font-size: 0.95rem; color: #ffb3a7; }
+      .stand-row {
+        display: flex; justify-content: space-between; gap: 0.6rem;
+        background: rgba(255,255,255,0.07); border-radius: 10px;
+        padding: 0.42rem 0.7rem; margin: 0.3rem 0; font-weight: 800; font-size: 0.86rem; color: #e6f4e8;
+      }
+      .stand-row.me { background: rgba(255, 210, 63, 0.2); border: 1px solid rgba(255, 210, 63, 0.65); color: #ffe9a8; }
+      .stand-row .sk { white-space: nowrap; color: #ffb3a7; }
+      .stand-row.me .sk { color: #ffd23f; }
 
       /* ---------- Teriakan skill ---------- */
       #shout {
@@ -383,6 +405,7 @@
         <div class="hud-row">
           <span class="chip" id="chipChar"><canvas id="hudFace" width="64" height="64"></canvas><span><small>KARAKTER</small><span class="val" id="hudCharName">—</span></span></span>
           <span class="chip" id="chipDiff"><span><small>MODE</small><span class="val" id="hudDiff">Normal (Gas Ae Dulu)</span></span></span>
+          <span class="chip" id="chipKill" hidden>💀<span><small>KILL KAMU</small><span class="val" id="hudKills">0</span></span></span>
           <span class="chip" id="chipSpeed"><span><small>KECEPATAN</small><span class="val" id="hudSpeed">0</span> km/j</span></span>
           <span class="chip"><span><small>JARAK</small><span class="val" id="hudDist">0</span> m</span></span>
           <span class="chip"><span><small>SKOR</small><span class="val" id="hudScore">0</span></span></span>
@@ -398,6 +421,7 @@
             <svg id="icoSoundOff" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16.6 9.2l5.2 5.6-1.4 1.3-5.2-5.6-5.2 5.6-1.4-1.3 5.2-5.6-5.2-5.6 1.4-1.3 5.2 5.6 5.2-5.6 1.4 1.3-5.2 5.6z" transform="scale(0.92) translate(1,1)"/></svg>
           </button>
         </div>
+        <div id="killBoard" hidden></div>
       </div>
 
       <!-- Countdown -->
@@ -432,6 +456,14 @@
         <div class="panel">
           <h1 class="game-title">GABUT'ers<br />SUNGAI BAUNG <span class="kabur">KABUR!</span></h1>
           <p class="tagline">Turun gunung kamera belakang — balapan 2.500 m lawan 3 COM, rebut tabung energi, serang sesuai jalur, dan capai garis finish!</p>
+          <div class="diff-box" style="margin-top:0.2rem">
+            <small>MODE PERMAINAN</small>
+            <div class="diff-grid" id="modeGrid">
+              <button type="button" class="diff-btn" data-mode="balap">🏁 BALAP BIASA</button>
+              <button type="button" class="diff-btn mode-bantai" data-mode="bantai">💀 MODE BANTAI</button>
+            </div>
+            <p class="mode-desc" id="modeDesc"></p>
+          </div>
           <div class="diff-box">
             <small>MODE KESULITAN</small>
             <div class="diff-grid" id="diffGrid">
@@ -450,7 +482,8 @@
           </div>
           <div class="best-box">
             <small>REKOR TERBAIK</small>
-            Jarak <span id="bestDist">0</span> m &nbsp;•&nbsp; Skor <span id="bestScore">0</span>
+            Jarak <span id="bestDist">0</span> m &nbsp;•&nbsp; Skor <span id="bestScore">0</span><br />
+            💀 Rekor Mode Bantai: <span id="bestBantai">0</span> kill
           </div>
           <p class="fine">Kontrol: panah / WASD di keyboard, sapu &amp; tombol di layar sentuh.</p>
         </div>
@@ -571,6 +604,7 @@
             <li><b>Balapan &amp; peta:</b> capai garis finish <b>2.500 m</b>. Peta kecil di kanan menunjukkan posisimu, COM, tabung energi, posisi balapan, dan jarak tersisa ke finish.</li>
             <li><b>Skor</b> = jarak (meter) + koin + bonus nyaris + rintangan hancur + KO. Di tikungan, sepedamu terdorong ke luar — lawan dengan pindah jalur!</li>
             <li><b>Lawan COM:</b> 3 pembalap komputer berlomba, merebut tabung, menghindari rintangan, dan menyerang dengan aturan jalur yang sama. Pindah jalur untuk menghindar!</li>
+            <li><b>💀 Mode Bantai:</b> pilih di menu utama — <b>tidak ada rintangan sama sekali</b> di jalur, murni tempur skill J/K/L dengan aturan jalur yang sama. Tabung energi tetap jatuh (lebih sering) dan semua pembalap mulai dengan <b>50% energi</b>. Setiap KO dari seranganmu = <b>1 kill</b>; COM juga mengumpulkan kill dan jauh lebih agresif. Balapan tetap sampai finish 2.500 m, tapi <b>pemenangnya kill terbanyak</b> — seri kill dimenangkan yang finish lebih dulu. Hitungan kill semua pembalap tampil di papan 💀 di HUD, di peta kecil, dan di atas kepala COM.</li>
             <li><b>Mode &amp; arena:</b> pilih mode kesulitan di menu utama; atur rintangan, latar &amp; efek suasana (badai, romantis, perang, salju, kembang api) di menu ARENA &amp; EFEK. Mode <b>Training (Di Ospek Dulu)</b> tanpa game over — menabrak hanya memperlambat, pas untuk latihan skill.</li>
           </ul>
           <div class="btn-row">
@@ -586,16 +620,17 @@
           <h2 class="over-title" id="overTitle">🏁 FINISH!</h2>
           <div class="new-record" id="newRecord">★ REKOR BARU! ★</div>
           <div class="stat-grid">
-            <div class="stat"><small>POSISI AKHIR</small><span class="v gold" id="ovPos">—</span></div>
+            <div class="stat"><small id="ovPosLabel">POSISI AKHIR</small><span class="v gold" id="ovPos">—</span></div>
             <div class="stat"><small>SKOR AKHIR</small><span class="v gold" id="ovScore">0</span></div>
             <div class="stat"><small>JARAK</small><span class="v" id="ovDist">0 m</span></div>
-            <div class="stat"><small>COM DIJATUHKAN (KO)</small><span class="v" id="ovKO">0×</span></div>
+            <div class="stat"><small id="ovKOLabel">COM DIJATUHKAN (KO)</small><span class="v" id="ovKO">0×</span></div>
             <div class="stat"><small>KOIN</small><span class="v" id="ovCoins">0</span></div>
             <div class="stat"><small>NYARIS!</small><span class="v" id="ovNear">0×</span></div>
           </div>
+          <div class="standings" id="ovStandings" hidden></div>
           <div class="best-box">
-            <small>REKOR TERBAIK</small>
-            Jarak <span id="ovBestDist">0</span> m &nbsp;•&nbsp; Skor <span id="ovBestScore">0</span>
+            <small id="ovBestTitle">REKOR TERBAIK</small>
+            <span id="ovBestDistLabel">Jarak</span> <span id="ovBestDist">0</span><span id="ovBestDistUnit"> m</span> &nbsp;•&nbsp; <span id="ovBestScoreLabel">Skor</span> <span id="ovBestScore">0</span>
           </div>
           <div class="btn-row">
             <button class="btn" id="btnAgain">↻ MAIN LAGI</button>
@@ -877,6 +912,22 @@ try { diffKey = localStorage.getItem('gabutersKabur.difficulty') || 'normal'; } 
 if (!DIFFS[diffKey]) diffKey = 'normal';
 let DIFF = DIFFS[diffKey];
 
+/* Mode permainan: 'balap' (biasa) atau 'bantai' (tanpa rintangan, kill terbanyak menang) */
+let gameMode = 'balap';
+try { gameMode = localStorage.getItem('gabutersKabur.mode') || 'balap'; } catch (e) {}
+if (gameMode !== 'bantai') gameMode = 'balap';
+const isBantai = () => gameMode === 'bantai';
+function hudModeLabel() { return (isBantai() ? '💀 BANTAI — ' : '') + DIFF.label; }
+let playerKills = 0;
+let bantaiBest = { kills: 0 };
+try {
+  const rawB = localStorage.getItem('gabutersKabur.bantaiBest');
+  if (rawB) { const bb = JSON.parse(rawB); if (bb) bantaiBest.kills = +bb.kills || 0; }
+} catch (e) {}
+function saveBantaiBest() {
+  try { localStorage.setItem('gabutersKabur.bantaiBest', JSON.stringify(bantaiBest)); } catch (e) {}
+}
+
 const BG_THEMES = {
   siang: { sky: ['#4f9fd8', '#a8d8ea', '#fdf0c0'], sun: '#ffecaa', ridges: ['#7fb069', '#588157', '#3a6b35'], grassA: '#5da244', grassB: '#54953d', night: false },
   senja: { sky: ['#2e3a67', '#e2703a', '#ffd29d'], sun: '#ffb703', ridges: ['#6b4e71', '#54395e', '#3c2a47'], grassA: '#4a7a3a', grassB: '#427033', night: false },
@@ -980,7 +1031,7 @@ function placeContent(seg) {
   // Rintangan (jenis & kepadatan mengikuti pengaturan arena + mode kesulitan)
   const enabledObs = ['rock', 'log', 'barrier'].filter(t => arena.obstacles[t]);
   const gapNeed = Math.max(5, Math.round((12 - Math.floor(i / 320)) * DIFF.gapMul / arena.density));
-  if (enabledObs.length && i > lastObstacleIdx + gapNeed && Math.random() < 0.6 * DIFF.spawnMul * arena.density) {
+  if (!isBantai() && enabledObs.length && i > lastObstacleIdx + gapNeed && Math.random() < 0.6 * DIFF.spawnMul * arena.density) {
     const type = choice(enabledObs);
     const ln = randInt(0, 2);
     seg.sprites.push({ type, offset: LANES_X[ln], obstacle: true, passed: false });
@@ -1036,7 +1087,7 @@ function resetWorld() {
   jumpY = 0; jumpVel = 0; squash = 0; pedal = 0; lean = 0; braking = false;
   distM = 0; coinsGot = 0; nearCount = 0; score = 0;
   prevPlayerSeg = -1; crashT = 0; floaters = []; streaks = [];
-  energy = 0; playerHealth = 100; playerDownT = 0; koCount = 0;
+  energy = isBantai() ? 50 : 0; playerHealth = 100; playerDownT = 0; koCount = 0; playerKills = 0;
   finishCounter = 0; playerFinishPlace = 0; hitStopT = 0; toastT = 0;
   document.getElementById('toast').classList.remove('on');
   cd1 = 0; cd2 = 0; cd3 = 0; meleeT = 0; destroyedCount = 0;
@@ -1054,7 +1105,7 @@ function resetWorld() {
     rivals.push({
       ch: rc, distM: gap, z: PLAYER_Z + gap * WORLD_PER_M,
       lane: ln, targetLane: ln, offset: LANES_X[ln], targetOffset: LANES_X[ln],
-      health: 100, energy: 0, downT: 0, invulnT: 0, skillCd: 0,
+      health: 100, energy: isBantai() ? 50 : 0, kills: 0, downT: 0, invulnT: 0, skillCd: 0,
       vel: 0, speedF: rand(0.94, 1.04), aiT: rand(0.7, 1.6), laneT: rand(1.5, 3.5),
       wob: rand(0, 6), lastObsSeg: -1, finished: false, finishPlace: 0,
       screenX: null, screenY: null, screenSize: 0
@@ -2326,7 +2377,7 @@ function render() {
       ctx.font = '800 ' + Math.round(clamp(rs * 0.21, 10, 22)) + 'px Nunito, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,25,12,0.7)';
-      const lbl = r.ch.name + ' (COM)' + (r.downT > 0 ? ' • JATUH' : '');
+      const lbl = r.ch.name + ' (COM)' + (isBantai() ? ' • 💀' + (r.kills || 0) : '') + (r.downT > 0 ? ' • JATUH' : '');
       const labelY = ry - rs * 1.16;
       ctx.strokeText(lbl, rx, labelY);
       ctx.fillStyle = r.downT > 0 ? '#ff9d5c' : '#ffe9a8';
@@ -2487,7 +2538,7 @@ function drawMinimap() {
   ctx.fillText('PETA', px + pw / 2, py + 15);
   ctx.fillStyle = '#ffffff';
   ctx.font = '900 11px Nunito, sans-serif';
-  ctx.fillText('POSISI ' + racePosition() + '/' + (rivals.length + 1), px + pw / 2, py + 32);
+  ctx.fillText(isBantai() ? '💀 KILL ' + playerKills + ' • #' + killRank() : 'POSISI ' + racePosition() + '/' + (rivals.length + 1), px + pw / 2, py + 32);
 
   const mapX = px + 17, mapW = pw - 25;
   const mapY = py + 48, mapH = ph - 92;
@@ -2552,6 +2603,10 @@ function drawMinimap() {
     ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#ffffff'; ctx.font = '900 8px Nunito, sans-serif';
     ctx.fillText(r.ch.name.charAt(0), cx, cy + 0.5);
+    if (isBantai()) {
+      ctx.fillStyle = '#ffb3a7'; ctx.font = '900 8px Nunito, sans-serif';
+      ctx.fillText('💀' + (r.kills || 0), cx, cy + 15);
+    }
   }
   // pemain: segitiga emas berkedip saat jatuh
   const pcx = laneX(laneTarget);
@@ -2561,7 +2616,7 @@ function drawMinimap() {
   ctx.moveTo(pcx, playerMapY - 10); ctx.lineTo(pcx - 8, playerMapY + 7); ctx.lineTo(pcx + 8, playerMapY + 7);
   ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#2a1503'; ctx.font = '900 8px Nunito, sans-serif';
-  ctx.fillText('KAMU', pcx, playerMapY + 15);
+  ctx.fillText(isBantai() ? 'KAMU 💀' + playerKills : 'KAMU', pcx, playerMapY + 15);
   // rel progres keseluruhan balapan di sisi kiri panel
   const railX = px + 8;
   ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
@@ -2624,22 +2679,54 @@ function burstAtScreen(x, y, color, count) {
     });
   }
 }
+/* Klasemen Mode Bantai: kill terbanyak di atas; seri kill → finish lebih dulu menang.
+   Yang belum finish diurutkan dari jarak terjauh sebagai perkiraan urutan finish. */
+function bantaiStandings() {
+  const rows = [{
+    name: char.name, isPlayer: true, kills: playerKills,
+    finishPlace: playerFinishPlace || 0, finished: playerFinishPlace > 0, dist: distM
+  }];
+  for (const r of rivals) rows.push({
+    name: r.ch.name, isPlayer: false, kills: r.kills || 0,
+    finishPlace: r.finishPlace || 0, finished: !!r.finished, dist: r.distM
+  });
+  let next = finishCounter + 1;
+  rows.filter(r => !r.finished).sort((a, b) => b.dist - a.dist).forEach(r => { r.finishPlace = next++; });
+  rows.sort((a, b) => (b.kills - a.kills) || (a.finishPlace - b.finishPlace));
+  return rows;
+}
+function killRank() {
+  const rows = bantaiStandings();
+  for (let i = 0; i < rows.length; i++) if (rows[i].isPlayer) return i + 1;
+  return rows.length;
+}
 function knockDown(ent, source) {
   const pos = entScreenPos(ent);
+  // KO karena serangan seseorang = 1 kill untuk penyerang (bukan tabrakan rintangan)
+  const credited = source && source !== ent;
+  if (credited) {
+    if (source === 'player') { playerKills++; koCount++; }
+    else source.kills = (source.kills || 0) + 1;
+  }
   if (ent === 'player') {
     playerHealth = 0; playerDownT = DOWN_TIME; playerDownDir = Math.random() < 0.5 ? -1 : 1;
     speed = Math.min(speed, 2600);
     shakeT = Math.max(shakeT, 0.45);
     showSkillName('JATUH!');
-    showToast('Nyawa habis — melambat, bangun sebentar lagi…');
+    showToast(credited && isBantai()
+      ? 'Di-KO ' + source.ch.name + '! Kill dia sekarang 💀' + source.kills
+      : 'Nyawa habis — melambat, bangun sebentar lagi…');
   } else {
     ent.health = 0; ent.downT = DOWN_TIME; ent.downDir = Math.random() < 0.5 ? -1 : 1;
     ent.vel = Math.min(ent.vel || 0, 2200);
     if (source === 'player') {
-      koCount++;
       hitStopT = Math.max(hitStopT, 0.09);
       shakeT = Math.max(shakeT, 0.4);
-      showToast('KO! ' + ent.ch.name + ' jatuh melambat!');
+      showToast(isBantai()
+        ? '💀 KILL! ' + ent.ch.name + ' tumbang — kill kamu ' + playerKills + '!'
+        : 'KO! ' + ent.ch.name + ' jatuh melambat!');
+    } else if (credited && isBantai()) {
+      showToast('💀 ' + source.ch.name + ' kill ' + ent.ch.name + '! (kill ' + source.kills + ')');
     } else if (Math.abs(ent.distM - distM) < 45) {
       showToast(ent.ch.name + ' jatuh!');
     }
@@ -2727,7 +2814,7 @@ function updateCanisters(dt) {
   if (state === 'play' && distM < FINISH_DIST - 25) {
     canisterTimer -= dt;
     if (canisterTimer <= 0) {
-      canisterTimer = rand(2.0, 3.8);
+      canisterTimer = isBantai() ? rand(1.1, 2.2) : rand(2.0, 3.8);
       spawnCanister(false);
     }
   }
@@ -2818,7 +2905,7 @@ function useSkill(attacker, n) {
     showSkillName(n === 3 && ch.id === 'technowandri' ? 'MODE BENCANA TOTAL!' : ch['s' + n] + (n === 3 ? ' — ' + ch.s3label + '!' : ''));
     showShout(ch['shout' + n] || ch['s' + n] + '!!');
   } else {
-    attacker.skillCd = 1.1;
+    attacker.skillCd = isBantai() ? 0.65 : 1.1;
     if (Math.abs(attacker.distM - distM) < 45) addFloater(ch['s' + n] + '!', '#ff9d5c', W / 2, H * 0.3, 1.05);
   }
   if (n === 1) {
@@ -3054,8 +3141,19 @@ function updateRivals(dt) {
           const g = can.distM - r.distM;
           if (g > 2 && g < bestGap) { bestGap = g; bestCan = can; }
         }
-        if (bestCan && r.energy < 100 && Math.random() < 0.78) {
+        // Mode Bantai: buru posisi serang — sejajar jalur lawan (skill 2/3) atau di sampingnya (skill 1)
+        const prey = isBantai() && r.energy >= 20
+          ? ['player'].concat(rivals.filter(o => o !== r))
+              .filter(o => !entDown(o) && !entFinished(o) && Math.abs(entDist(o) - r.distM) < 55)
+              .sort((a, b) => Math.abs(entDist(a) - r.distM) - Math.abs(entDist(b) - r.distM))[0]
+          : null;
+        if (prey && r.energy >= 50 && Math.random() < 0.85) {
+          r.targetLane = entLane(prey);
+        } else if (bestCan && r.energy < 100 && Math.random() < 0.78) {
           r.targetLane = bestCan.lane;
+        } else if (prey && Math.random() < 0.8) {
+          const pl = entLane(prey);
+          r.targetLane = pl === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1;
         } else if (r.energy >= 100) {
           const ahead = ['player'].concat(rivals.filter(o => o !== r))
             .filter(o => !entDown(o) && entDist(o) > r.distM && entDist(o) - r.distM < 65)
@@ -3067,14 +3165,15 @@ function updateRivals(dt) {
         }
       }
       r.targetOffset = LANES_X[r.targetLane];
-      // pakai skill sesekali dengan aturan jalur yang sama (mati di Training)
-      if (DIFF.comAtk && r.aiT <= 0) {
-        r.aiT = rand(0.9, 1.8);
-        const aggression = diffKey === 'hard' ? 0.72 : diffKey === 'mudah' ? 0.38 : 0.55;
+      // pakai skill sesekali dengan aturan jalur yang sama (mati di Training, kecuali Mode Bantai)
+      if ((DIFF.comAtk || isBantai()) && r.aiT <= 0) {
+        r.aiT = isBantai() ? rand(0.45, 0.9) : rand(0.9, 1.8);
+        let aggression = diffKey === 'hard' ? 0.72 : diffKey === 'mudah' ? 0.38 : diffKey === 'training' ? 0.45 : 0.55;
+        if (isBantai()) aggression = Math.min(0.95, aggression + 0.35);
         if (Math.random() < aggression) {
           if (r.energy >= 100 && skillTargets(r, 3).length) useSkill(r, 3);
-          else if (r.energy >= 50 && skillTargets(r, 2).length && (r.energy >= 100 || Math.random() < 0.72)) useSkill(r, 2);
-          else if (r.energy >= 20 && skillTargets(r, 1).length && Math.random() < 0.8) useSkill(r, 1);
+          else if (r.energy >= 50 && skillTargets(r, 2).length && (r.energy >= 100 || Math.random() < (isBantai() ? 0.92 : 0.72))) useSkill(r, 2);
+          else if (r.energy >= 20 && skillTargets(r, 1).length && Math.random() < (isBantai() ? 0.97 : 0.8)) useSkill(r, 1);
         }
       }
     }
@@ -3115,12 +3214,15 @@ function startGame() {
   document.getElementById('touch').classList.add('on');
   // profil karakter terpilih di HUD
   document.getElementById('hudCharName').textContent = char.name;
-  document.getElementById('hudDiff').textContent = DIFF.label;
+  document.getElementById('hudDiff').textContent = hudModeLabel();
+  document.getElementById('chipKill').hidden = !isBantai();
+  document.getElementById('killBoard').hidden = !isBantai();
+  if (isBantai()) showToast('💀 MODE BANTAI — tanpa rintangan, kill terbanyak menang!');
   drawFace(document.getElementById('hudFace').getContext('2d'), char, 64);
   // efek suasana acak mulai dari efek acak pertama
   if (arena.fxMode === 'random') { fxCurrent = choice(MOOD_LIST); fxRotateT = 7; }
   moodParts = []; moodExplosions = [];
-  hudCache.energy = -1; hudCache.health = -1; hudCache.cdState = '';
+  hudCache.energy = -1; hudCache.health = -1; hudCache.cdState = ''; hudCache.kills = ''; hudCache.board = '';
   state = 'count'; countT = 0; lastCount = 4;
   document.getElementById('count').classList.add('on');
 }
@@ -3131,20 +3233,56 @@ function finishGame() {
   AudioSys.setWind(0);
   AudioSys.pickup(true);
   score = Math.floor(distM) + coinsGot * 10 + nearCount * 25 + destroyedCount * 30 + koCount * 150;
-  const isNew = score > best.score || distM > best.dist;
-  if (score > best.score) best.score = Math.floor(score);
-  if (distM > best.dist) best.dist = Math.floor(distM);
-  saveBest();
-  document.getElementById('overTitle').textContent = playerFinishPlace === 1 ? '🏆 JUARA 1!' : '🏁 FINISH #' + playerFinishPlace;
-  document.getElementById('ovPos').textContent = '#' + playerFinishPlace + ' / ' + (rivals.length + 1);
+  const bantai = isBantai();
+  let isNew, rank = playerFinishPlace, standings = null;
+  if (bantai) {
+    standings = bantaiStandings();
+    rank = standings.findIndex(r => r.isPlayer) + 1;
+    isNew = playerKills > bantaiBest.kills;
+    if (isNew) { bantaiBest.kills = playerKills; saveBantaiBest(); }
+  } else {
+    isNew = score > best.score || distM > best.dist;
+    if (score > best.score) best.score = Math.floor(score);
+    if (distM > best.dist) best.dist = Math.floor(distM);
+    saveBest();
+  }
+  document.getElementById('overTitle').textContent = bantai
+    ? (rank === 1 ? '💀 RAJA BANTAI!' : '💀 MODE BANTAI #' + rank)
+    : (playerFinishPlace === 1 ? '🏆 JUARA 1!' : '🏁 FINISH #' + playerFinishPlace);
+  document.getElementById('ovPosLabel').textContent = bantai ? 'PERINGKAT KILL' : 'POSISI AKHIR';
+  document.getElementById('ovPos').textContent = '#' + rank + ' / ' + (rivals.length + 1);
   document.getElementById('ovScore').textContent = fmt(score);
   document.getElementById('ovDist').textContent = fmt(distM) + ' m';
-  document.getElementById('ovKO').textContent = koCount + '×';
+  document.getElementById('ovKOLabel').textContent = bantai ? 'KILL KAMU' : 'COM DIJATUHKAN (KO)';
+  document.getElementById('ovKO').textContent = bantai ? playerKills + ' 💀' : koCount + '×';
   document.getElementById('ovCoins').textContent = coinsGot;
   document.getElementById('ovNear').textContent = nearCount + '×';
-  document.getElementById('ovBestDist').textContent = fmt(best.dist);
-  document.getElementById('ovBestScore').textContent = fmt(best.score);
-  document.getElementById('newRecord').classList.toggle('on', isNew && score > 0);
+  const standEl = document.getElementById('ovStandings');
+  standEl.hidden = !bantai;
+  if (bantai) {
+    standEl.innerHTML = '';
+    const h = document.createElement('h3');
+    h.textContent = '💀 KLASEMEN KILL';
+    standEl.appendChild(h);
+    standings.forEach((r, i) => {
+      const row = document.createElement('div');
+      row.className = 'stand-row' + (r.isPlayer ? ' me' : '');
+      const left = document.createElement('span');
+      left.textContent = (i + 1) + '. ' + r.name + (r.isPlayer ? ' (Kamu)' : '');
+      const right = document.createElement('span');
+      right.className = 'sk';
+      right.textContent = '💀 ' + r.kills + ' kill • ' + (r.finished ? 'finish' : 'posisi') + ' #' + r.finishPlace;
+      row.appendChild(left); row.appendChild(right);
+      standEl.appendChild(row);
+    });
+  }
+  document.getElementById('ovBestTitle').textContent = bantai ? 'REKOR MODE BANTAI' : 'REKOR TERBAIK';
+  document.getElementById('ovBestDistLabel').textContent = bantai ? 'Kill terbanyak' : 'Jarak';
+  document.getElementById('ovBestDist').textContent = bantai ? bantaiBest.kills : fmt(best.dist);
+  document.getElementById('ovBestDistUnit').textContent = bantai ? ' kill' : ' m';
+  document.getElementById('ovBestScoreLabel').textContent = bantai ? 'Kill kamu' : 'Skor';
+  document.getElementById('ovBestScore').textContent = bantai ? playerKills : fmt(best.score);
+  document.getElementById('newRecord').classList.toggle('on', isNew && (bantai ? playerKills > 0 : score > 0));
   document.getElementById('over').hidden = false;
   document.getElementById('touch').classList.remove('on');
   refreshMenuBest();
@@ -3167,6 +3305,7 @@ function goMenu() {
 function refreshMenuBest() {
   document.getElementById('bestDist').textContent = fmt(best.dist);
   document.getElementById('bestScore').textContent = fmt(best.score);
+  document.getElementById('bestBantai').textContent = bantaiBest.kills;
 }
 function doJump() {
   if (state !== 'play' || jumpY > 0 || playerDownT > 0) return;
@@ -3351,7 +3490,7 @@ const hudEls = {
   score: document.getElementById('hudScore'),
   coins: document.getElementById('hudCoins')
 };
-const hudCache = { speed: '', dist: '', score: '', coins: '', energy: -1, health: -1, cdState: '' };
+const hudCache = { speed: '', dist: '', score: '', coins: '', energy: -1, health: -1, cdState: '', kills: '', board: '' };
 const energyFillEl = document.getElementById('energyFill');
 const energyValEl = document.getElementById('energyVal');
 const chipEnergyEl = document.getElementById('chipEnergy');
@@ -3366,6 +3505,16 @@ function updateHUD() {
   if (d !== hudCache.dist) { hudEls.dist.textContent = d; hudCache.dist = d; }
   if (sc !== hudCache.score) { hudEls.score.textContent = sc; hudCache.score = sc; }
   if (c !== hudCache.coins) { hudEls.coins.textContent = c; hudCache.coins = c; }
+  if (isBantai()) {
+    const k = String(playerKills);
+    if (k !== hudCache.kills) { hudCache.kills = k; document.getElementById('hudKills').textContent = k; }
+    const board = '💀 ' + bantaiStandings().map(r =>
+      (r.isPlayer ? 'Kamu' : r.name.split(' ')[0]) + ' ' + r.kills).join('  •  ');
+    if (board !== hudCache.board) {
+      hudCache.board = board;
+      document.getElementById('killBoard').textContent = board;
+    }
+  }
   const hp = Math.round(playerHealth);
   if (hp !== hudCache.health) {
     hudCache.health = hp;
@@ -3733,8 +3882,23 @@ document.getElementById('btnArenaBack').addEventListener('click', () => {
 document.getElementById('btnChars').addEventListener('click', () => { AudioSys.init(); AudioSys.click(); showCharSelect(); });
 function refreshDiffUI() {
   document.querySelectorAll('#diffGrid .diff-btn').forEach(b => b.classList.toggle('on', b.dataset.diff === diffKey));
-  document.getElementById('hudDiff').textContent = DIFF.label;
+  document.getElementById('hudDiff').textContent = hudModeLabel();
 }
+function refreshModeUI() {
+  document.querySelectorAll('#modeGrid .diff-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === gameMode));
+  document.getElementById('modeDesc').textContent = isBantai()
+    ? '💀 Tanpa rintangan sama sekali — murni tempur skill. Kill terbanyak yang menang; seri kill, yang finish lebih dulu menang.'
+    : 'Balapan 2.500 m lawan 3 COM melewati rintangan — posisi finish menentukan juara.';
+  document.getElementById('hudDiff').textContent = hudModeLabel();
+}
+document.querySelectorAll('#modeGrid .diff-btn').forEach(b => b.addEventListener('click', () => {
+  AudioSys.init(); AudioSys.click();
+  gameMode = b.dataset.mode === 'bantai' ? 'bantai' : 'balap';
+  try { localStorage.setItem('gabutersKabur.mode', gameMode); } catch (e) {}
+  refreshModeUI();
+  resetWorld(); // jalan latar menu langsung mengikuti mode (bantai = bersih dari rintangan)
+}));
+refreshModeUI();
 document.querySelectorAll('#diffGrid .diff-btn').forEach(b => b.addEventListener('click', () => {
   AudioSys.init(); AudioSys.click();
   diffKey = b.dataset.diff; DIFF = DIFFS[diffKey];
