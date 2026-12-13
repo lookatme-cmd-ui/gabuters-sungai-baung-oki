@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lookatme-cmd-ui.github.io/gabuters-sungai-baung-oki/sitemap.xml
